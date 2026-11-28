@@ -35,7 +35,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=75e54056">
+<link rel="stylesheet" href="app.css?v=e360b258">
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
@@ -66,6 +66,10 @@
       <div class="drawinfo"><p id="drawNext"></p><button type="button" class="bellbtn" id="bellBtn" hidden aria-pressed="false" aria-label="Notify me when draw results are in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.4c-.9 0-1.6.7-1.6 1.6v.5A6.6 6.6 0 0 0 5.4 11v4.4l-1.9 2.5c-.3.4 0 .9.5.9h16c.5 0 .8-.5.5-.9l-1.9-2.5V11a6.6 6.6 0 0 0-5-6.5V4c0-.9-.7-1.6-1.6-1.6z"/><path d="M9.4 20.1h5.2a2.6 2.6 0 0 1-5.2 0z"/></svg><span id="bellTxt">Notify me</span><span class="bell-chev" aria-hidden="true"></span></button><button type="button" class="more" data-more="drawFine" aria-expanded="false" aria-controls="drawFine">More info</button></div>
     </div>
     <p class="fine" id="drawFine" hidden></p>
+    <div class="talkrow" id="talkRow">
+      <button type="button" class="talkbtn" id="talkLike" aria-pressed="false" aria-label="Like this draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 7.9 3.6 4.5 7 4.5c2 0 3.6 1.1 5 3 1.4-1.9 3-3 5-3 3.4 0 5.6 3.4 4.3 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span>Like</span><b id="talkLikeN"></b></button>
+      <button type="button" class="talkbtn" id="talkOpen" aria-haspopup="dialog" aria-controls="talkSheet" aria-label="Comments on this draw"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><span>Comments</span><b id="talkComN"></b></button>
+    </div>
   </section>
 
   <section class="panel" id="secMiss" aria-labelledby="missTitle">
@@ -180,6 +184,29 @@
       <div class="pickdots" id="pickDots" aria-hidden="true"></div>
       <div class="pickbtns"><button type="button" class="btn ghost" id="pickBack">Back</button><button type="button" class="btn" id="pickNext">Continue</button></div>
       <button type="button" class="pickdone" id="pickDone">Done</button>
+    </div>
+  </div>
+  <div class="sheet talk-sheet" id="talkSheet" hidden role="dialog" aria-modal="true" aria-labelledby="tkTitle">
+    <div class="sheet-in">
+      <span class="sheet-grab" aria-hidden="true"></span>
+      <div class="sheet-head"><div class="sheet-txt"><h2 id="tkTitle">Comments</h2><p id="tkSub"></p></div><button type="button" class="sheet-x" id="tkClose" aria-label="Close comments">×</button></div>
+      <p class="tk-rules">Be kind. No obscenities, phone numbers or links. Every draw is random.</p>
+      <ul class="tk-list" id="tkList" aria-live="polite"></ul>
+      <p class="tk-empty" id="tkEmpty" hidden>No comments yet. Be the first!</p>
+      <button type="button" class="btn ghost small tk-more" id="tkMore" hidden>Show older comments</button>
+      <div class="tk-compose" id="tkCompose">
+        <div class="tk-emoji" id="tkEmoji" role="group" aria-label="Add an emoji"></div>
+        <form class="tk-form" id="tkForm" novalidate>
+          <label class="sr" for="tkText">Write a comment</label>
+          <textarea id="tkText" rows="1" maxlength="280" placeholder="Say something about this draw…" enterkeyhint="send"></textarea>
+          <button type="submit" class="btn" id="tkPost">Post</button>
+        </form>
+        <div class="tk-foot"><p class="ac-msg" id="tkMsg" aria-live="polite"></p><span class="tk-count" id="tkCount">0 / 280</span></div>
+      </div>
+      <div class="tk-join" id="tkJoin" hidden>
+        <p>Members can like and comment. It's free and takes a minute.</p>
+        <div class="tk-joinbtns"><button type="button" class="btn" id="tkJoinUp">Join free</button><button type="button" class="btn ghost" id="tkJoinIn">Sign in</button></div>
+      </div>
     </div>
   </div>
   <div class="sheet acct-sheet" id="acctSheet" hidden role="dialog" aria-modal="true" aria-labelledby="acTitle">
@@ -341,8 +368,9 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=48c948de"></script>
+<script src="app.js?v=4584e336"></script>
 <script src="alerts.js?v=2"></script>
+<script src="talk.js?v=1"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2d68bb40cc3649e2bfbaef4248ad0dd8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
