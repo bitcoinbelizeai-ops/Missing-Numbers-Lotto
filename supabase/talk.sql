@@ -156,7 +156,11 @@ create or replace function public.talk_delete(p_id bigint)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
 begin
   if auth.uid() is null then raise exception 'Please sign in first'; end if;
-  delete from public.comments where id = p_id and user_id = auth.uid();
+  -- a comment that was reported or hidden is kept for the owner to review (hidden from everyone else);
+  -- deleting the whole account still removes it
+  update public.comments set hidden = true, hidden_by = coalesce(hidden_by, 'author')
+   where id = p_id and user_id = auth.uid() and (hidden or report_count > 0);
+  delete from public.comments where id = p_id and user_id = auth.uid() and not hidden and report_count = 0;
 end $$;
 
 create or replace function public.talk_like_comment(p_id bigint)

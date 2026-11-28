@@ -179,7 +179,7 @@ function adminTools(c,li,meta,acts){
   const a=c.admin;
   const tag=document.createElement('span');tag.className='tk-flag';meta.appendChild(tag);
   const paint=()=>{li.classList.toggle('hid',!!a.hidden);
-    tag.textContent=a.hidden?'Hidden'+(a.hidden_by==='reports'?' by reports':''):(a.report_count?a.report_count+' report'+(a.report_count>1?'s':''):'');
+    tag.textContent=a.hidden?(a.hidden_by==='author'?'Deleted by author':'Hidden'+(a.hidden_by==='reports'?' by reports':'')):(a.report_count?a.report_count+' report'+(a.report_count>1?'s':''):'');
     tag.hidden=!tag.textContent;hide.textContent=a.hidden?'Show again':'Hide'};
   const hide=document.createElement('button');hide.type='button';hide.className='tk-act tk-admin';
   hide.addEventListener('click',async()=>{hide.disabled=true;const want=!a.hidden;
