@@ -1058,6 +1058,10 @@ function render(){
       if(!d.nodraw&&(state.game==='boledo'||state.game==='pick3'))addRecent(last,all,bi);
     }
   }else{ldSig=ldNew;last.classList.remove('roll','hold');last.innerHTML='<p class="empty">No '+esc(G.label)+' results yet.</p>';$('shareBtn').hidden=true}
+  // tell the Like / Comments row (talk.js) which draw is on show
+  { const d=all.length&&!state.sample?all[all.length-1]:null;
+    window.bzDraw=d?{id:d.id,game:state.game,label:G.label,date:d.date,nodraw:!!d.nodraw}:null;
+    document.dispatchEvent(new Event('bz:draw')) }
   { const nx=nextDrawDate(state.game),S=SCHEDULE[state.game],tonight=nx===bzNow().iso;
     // one box, two equal halves (owner, Nov 27, 2026): countdown on the left, the draw's day and time on the right
     $('drawNext').innerHTML='<span class="cd" id="cdChip"><span class="cd-main"><span class="cd-lbl"><span class="cd-dot" aria-hidden="true"></span><span id="cdLbl">Next draw in</span></span> <b id="cdTime">--:--:--</b></span>'+
@@ -1707,6 +1711,13 @@ function explain(err){
 
 let sb=null,user=null,profile=null,offline=false,glowOn=false;
 
+/* shared with talk.js (Like + Comments): the Supabase client, who is signed in, and a way to open this sheet.
+   'bz:acct' fires when the library is ready and whenever the signed-in member changes. */
+let acctKey=null;
+window.bzAcct={client:()=>sb,member:()=>(user&&profile)?{id:user.id,nickname:profile.nickname}:null,
+  signedIn:()=>!!user,offline:()=>offline,open:v=>openSheet(v||(user?'finish':'up'))};
+function acctChanged(){const k=(sb?'1':'0')+(offline?'x':'')+((user&&profile)?user.id:'');if(k===acctKey)return;acctKey=k;document.dispatchEvent(new Event('bz:acct'))}
+
 /* ---------- the strip in My Lucky Numbers ---------- */
 function luckyCount(){const m=(window.bzLucky&&window.bzLucky.get())||{};return Object.values(m).reduce((n,L)=>n+(Array.isArray(L)?L.length:0),0)}
 const hbtn=$('acctBtn');
@@ -1719,7 +1730,7 @@ function drawHeader(){
 if(hbtn)hbtn.onclick=()=>{if(offline){window.bzToast&&window.bzToast('Accounts need an internet connection.');return}
   window.bzSnd&&window.bzSnd.open&&window.bzSnd.open();openSheet(user&&profile?'me':user?'finish':'up')};
 function drawStrip(){
-  drawHeader();
+  drawHeader();acctChanged();
   // the box under My Lucky Numbers only shows for people who aren't signed in and have 3 or more numbers
   const show=!offline&&((user&&!profile)||(!user&&luckyCount()>=3));
   strip.hidden=!show;if(!show)return;
