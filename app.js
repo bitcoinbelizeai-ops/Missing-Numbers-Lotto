@@ -320,6 +320,8 @@ const SND=(()=>{
   function tone(f,dur,vol,type,f2,delay){const t=ctx.currentTime+(delay||0),o=ctx.createOscillator(),g=ctx.createGain();
     o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+dur);
     env(g,t,vol,dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.03)}
+  let motor=null,motorAt=0;
+  function stopMotor(){if(!motor)return;const m=motor;motor=null;try{m.g.gain.setTargetAtTime(0,ctx.currentTime,.08)}catch(e){}setTimeout(()=>{try{m.src.stop()}catch(e){}},500)}
   function stopHiss(){if(!hiss)return;const h=hiss,hg=hissGain;hiss=null;try{hg.gain.setTargetAtTime(0,ctx.currentTime,.06)}catch(e){}setTimeout(()=>{try{h.stop()}catch(e){}},400)}
   return{
     init,isMuted:()=>muted,
@@ -327,7 +329,7 @@ const SND=(()=>{
     // inside a tap: switch sound on, then run cb once it is really playing
     unlock(cb){init();if(!ctx||muted)return;if(ctx.state==='running'){cb();return}
       try{const r=ctx.resume();if(r&&r.then)r.then(()=>{if(ctx.state==='running')cb()},()=>{})}catch(e){}},
-    setMuted(m){muted=m;try{localStorage.setItem('bz-sound',m?'off':'on')}catch(e){}if(m)stopHiss();else init()},
+    setMuted(m){muted=m;try{localStorage.setItem('bz-sound',m?'off':'on')}catch(e){}if(m){stopHiss();stopMotor()}else init()},
     // ball hits ball: a hard plastic clack
     clack(v){if(!ok()||v<60||!gap('clack',24))return;const vol=Math.min(.42,.05+v/2600);
       noise(.03,2400+Math.random()*2200,7,vol);tone(1500+Math.random()*1300,.035,vol*.45,'triangle')},
@@ -342,6 +344,21 @@ const SND=(()=>{
         hissGain=ctx.createGain();hissGain.gain.value=0;hiss.connect(fl);fl.connect(hissGain);hissGain.connect(master);hiss.start()}
       if(hiss)hissGain.gain.setTargetAtTime(level*.1,ctx.currentTime,.08)},
     stopHiss,
+    /* lottery drum (Nov 28, 2026): a low rolling rumble, a swish as the paddle sweeps past, balls rattling
+       against each other, and a dull knock when the paddle catches a ball (no motor hum: owner said no buzzing) */
+    // a low rumble of balls rolling on the glass (filtered noise, no tone), louder with the paddle speed
+    motor(level){if(!ok()){stopMotor();return}const n=performance.now();if(n-motorAt<60)return;motorAt=n;
+      if(!motor&&level>0){const t=ctx.currentTime,src=ctx.createBufferSource(),fl=ctx.createBiquadFilter(),g=ctx.createGain();
+        src.buffer=noiseBuf;src.loop=true;fl.type='lowpass';fl.frequency.value=220;fl.Q.value=.7;g.gain.value=0;
+        src.connect(fl);fl.connect(g);g.connect(master);src.start(t,Math.random()*.5);motor={src,fl,g}}
+      if(motor){const t=ctx.currentTime;motor.fl.frequency.setTargetAtTime(200+380*level,t,.15);motor.g.gain.setTargetAtTime(level*.16,t,.12)}},
+    // the paddle sweeping through: a soft airy swish
+    swish(level){if(!ok()||level<.15||!gap('swish',140))return;noise(.26,520,1.1,.05+.07*level,'bandpass',1500+600*level)},
+    stopMotor:()=>stopMotor(),
+    rattle(level){if(!ok()||level<.05||!gap('rattle',28))return;const k=1+Math.floor(level*3*Math.random());
+      for(let i=0;i<k;i++){const dl=Math.random()*.03,v=.03+.07*level*Math.random();noise(.012,3000+Math.random()*3500,9,v,'bandpass',null,dl);
+        if(Math.random()<.5)tone(1700+Math.random()*1800,.02,v*.5,'triangle',null,dl)}},
+    knock(v){if(!ok()||v<50||!gap('knock',45))return;const vol=Math.min(.3,.05+v/2400);tone(240+Math.random()*60,.06,vol,'sine',140);noise(.025,1400,3,vol*.6)},
     tick(){if(!ok()||!gap('tick',60))return;tone(2300+Math.random()*200,.016,.06,'square')},
     lock(){if(!ok())return;tone(190,.13,.38,'sine',65);noise(.03,3200,3,.22)},
     ding(){if(!ok())return;[1318.5,1975.5,2637].forEach((f,i)=>tone(f,1.2-i*.25,.2/(i+1)))},
@@ -494,69 +511,66 @@ function runMixer(){
   if(!reduceMotion())box.classList.add('swirl');
   const labels=mineList().map(k=>state.game==='pick3'?k.split(':')[1]:k);
   if(reduceMotion()){stage.hidden=true;showMixResults();return}
-  // A lottery air-mix drum: balls drop in through the top tube, then high-pressure jets blast
-  // them around the glass globe in chaos. The air dies, the balls fall, and the results roll in.
-  stage.innerHTML='<div class="globe"><span class="globe-tube"></span><span class="globe-shine"></span><span class="globe-vent"></span>'+
-    '<span class="globe-jet" style="--a:-28deg;--d:0s"></span><span class="globe-jet" style="--a:0deg;--d:-.12s"></span><span class="globe-jet" style="--a:28deg;--d:-.23s"></span>'+
-    '<span class="globe-jet" style="--a:-12deg;--d:-.3s"></span><span class="globe-jet" style="--a:14deg;--d:-.06s"></span></div>';
+  // A lottery drum (Nov 28, 2026): balls drop in through the top tube and settle on the bottom of a
+  // clear glass globe. A paddle arm on a chrome hub spins up, scoops them and tosses them around the glass,
+  // then slows and stops, the balls fall back, and the results roll in.
+  stage.innerHTML='<div class="globe"><span class="globe-tube"></span><span class="globe-seam"></span><span class="globe-neck"></span><span class="globe-shine"></span></div>'+
+    '<span class="drum-paddle" id="drumPaddle"><i></i></span><span class="drum-hub"></span>';
   const copies=labels.length<4?3:labels.length<7?2:1,balls=[];
   for(let c=0;c<copies;c++)labels.forEach(l=>{const b=ballEl(l,true);b.classList.add('mixball');b.style.opacity='0';stage.appendChild(b);
-    balls.push({el:b,x:0,y:0,vx:0,vy:0,rot:0,spin:0,inAt:0,live:false})});
-  const N=balls.length,DROP=Math.min(1500,170*N),RAMP=700,CHAOS=5200+Math.random()*1600,SETTLE=900;
-  const airOn=DROP+150,airFull=airOn+RAMP,airOff=airFull+CHAOS,dur=airOff+SETTLE,t0=performance.now();
+    balls.push({el:b,x:0,y:0,vx:0,vy:0,rot:0,inAt:0,live:false})});
+  const paddle=$('drumPaddle');
+  const N=balls.length,DROP=Math.min(1300,140*N),RAMP=650,SPIN=4300+Math.random()*1200,SLOW=1100,SETTLE=950;
+  const spinOn=DROP+250,spinFull=spinOn+RAMP,slowAt=spinFull+SPIN,stopAt=slowAt+SLOW,dur=stopAt+SETTLE,t0=performance.now();
   balls.forEach((b,i)=>b.inAt=i*(DROP/N));
-  const r=18;let last=t0,swirlDir=1,nextFlip=airOn+700,nextGust=airFull+300,shake=0;
+  const r=18,HUB=13,PW=5,WMAX=6.2,dir0=Math.random()<.5?1:-1,flipAt=spinFull+SPIN*(.4+.2*Math.random());let last=t0,ang=Math.random()*Math.PI,wNow=0;
   const step=now=>{
-    const W=stage.clientWidth,H=stage.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-10-r;
-    const el=now-t0,dt=Math.min(.03,(now-last)/1000);last=now;
-    // air level: ramps up, roars, then cuts out
-    const air=el<airOn?0:el<airFull?(el-airOn)/RAMP:el<airOff?1:0;
-    stage.classList.toggle('blowing',air>0);stage.style.setProperty('--air',air.toFixed(2));
-    if(air>0&&el>nextFlip){swirlDir=-swirlDir;nextFlip=el+500+Math.random()*900}
-    let gust=null;
-    if(air>.6&&el>nextGust){const ang=-Math.PI/2+(Math.random()-.5)*2.2;gust={x:Math.cos(ang),y:Math.sin(ang),p:700+Math.random()*700};nextGust=el+380+Math.random()*700;shake=1}
-    // a jet fires from one of the nozzles at the bottom
-    const jet=air>.3&&Math.random()<.35?(Math.random()-.5)*1.1:null;if(jet!==null&&Math.random()<.4)SND.jet(air);
-    SND.hiss(air);
-    for(const b of balls){
-      if(!b.live){if(el<b.inAt)continue;b.live=true;b.x=cx+(Math.random()-.5)*8;b.y=cy-R+2;b.vx=(Math.random()-.5)*90;b.vy=140;b.el.style.opacity='1'}
-      let ax=0,ay=1050;
-      if(air>0){
-        const dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy)||1,low=dy/R;
-        // the main up-draft from the vent, strongest at the bottom
-        ay-=air*(low>.3?3000+3400*Math.random():low>-.2?450+1100*Math.random():0);
-        // a swirl round the globe that flips direction now and then
-        ax+=air*swirlDir*1500*(-dy/d);ay+=air*swirlDir*1500*(dx/d);
-        // turbulence
-        ax+=air*(Math.random()-.5)*4200;ay+=air*(Math.random()-.5)*2600;
-        // a jet stream kicks balls near the bottom
-        if(jet!==null&&low>.35&&Math.abs(dx/R-jet*.6)<.35){b.vy-=air*(900+900*Math.random());b.vx+=air*jet*900;b.spin+=(Math.random()-.5)*2400}
-        if(gust){if(b===balls[0])SND.gust();b.vx+=gust.x*gust.p*air*(.6+.8*Math.random());b.vy+=gust.y*gust.p*air*(.6+.8*Math.random());b.spin+=(Math.random()-.5)*3000}
+    const W=stage.clientWidth,H=stage.clientHeight,cx=W/2,cy=H/2,R=Math.min(W,H)/2-10-r,L=R+r-4;
+    const el=now-t0,fdt=Math.min(.033,(now-last)/1000);last=now;
+    // paddle speed: eases up, turns steadily, eases down to a stop
+    const sp=el<spinOn?0:el<spinFull?(el-spinOn)/RAMP:el<slowAt?1:el<stopAt?1-(el-slowAt)/SLOW:0;
+    // the paddle reverses once in the middle of the mix (it swings through zero smoothly), which breaks the pile apart
+    const dir=el<flipAt?dir0:-dir0,wT=dir*WMAX*(sp*sp*(3-2*sp));wNow+=(wT-wNow)*Math.min(1,fdt*4);const w=wNow;
+    SND.motor(sp);
+    const SUB=3,dt=fdt/SUB;
+    for(let s=0;s<SUB;s++){
+      const half=Math.floor(ang/Math.PI);ang+=w*dt;if(Math.floor(ang/Math.PI)!==half)SND.swish(sp);const ux=Math.cos(ang),uy=Math.sin(ang);
+      for(const b of balls){
+        if(!b.live){if(el<b.inAt)continue;b.live=true;b.x=cx+(Math.random()-.5)*10;b.y=cy-R+2;b.vx=(Math.random()-.5)*80;b.vy=120;b.el.style.opacity='1'}
+        // while the paddle turns the balls float and tumble at random, so they scatter all round the globe
+        // (like the real drums); when it stops, gravity comes back and they drop to the bottom
+        b.vy+=1050*(1-.92*sp)*dt;b.vx*=.997;b.vy*=.997;
+        if(sp>0){b.vx+=(Math.random()-.5)*5200*sp*dt;b.vy+=(Math.random()-.5)*5200*sp*dt;
+          const v=Math.hypot(b.vx,b.vy),lo=170*sp,hi=620;if(v<lo&&v>.01){b.vx*=lo/v;b.vy*=lo/v}else if(v>hi){b.vx*=hi/v;b.vy*=hi/v}}
+        b.x+=b.vx*dt;b.y+=b.vy*dt;
+        // the paddle: push the ball off the arm and give it the arm's speed at that point
+        const px=b.x-cx,py=b.y-cy,t=Math.max(-L,Math.min(L,px*ux+py*uy)),qx=ux*t,qy=uy*t;
+        let dx=px-qx,dy=py-qy,d=Math.hypot(dx,dy);
+        if(d<r+PW&&d>.01&&!(b.free>el)){const nx=dx/d,ny=dy/d;b.x+=nx*(r+PW-d);b.y+=ny*(r+PW-d);
+          const vpx=-w*qy,vpy=w*qx,rvx=b.vx-vpx,rvy=b.vy-vpy,vn=rvx*nx+rvy*ny;
+          if(vn<0){const out=Math.min(560,90-vn*.75),a=Math.atan2(ny,nx)+(Math.random()-.5)*2.2;b.vx=Math.cos(a)*out;b.vy=Math.sin(a)*out;if(sp>.3)b.free=el+220;/* the arm sweeps past a ball it just kicked instead of herding them all */if(s===0)SND.knock(-vn)}}
+        // the hub in the middle
+        d=Math.hypot(b.x-cx,b.y-cy);
+        if(d<r+HUB&&d>.01){const nx=(b.x-cx)/d,ny=(b.y-cy)/d;b.x=cx+nx*(r+HUB);b.y=cy+ny*(r+HUB);const vn=b.vx*nx+b.vy*ny;if(vn<0){b.vx-=1.5*vn*nx;b.vy-=1.5*vn*ny}}
+        // bounce off the glass
+        dx=b.x-cx;dy=b.y-cy;d=Math.hypot(dx,dy);
+        if(d>R){const nx=dx/d,ny=dy/d;b.x=cx+nx*R;b.y=cy+ny*R;const vn=b.vx*nx+b.vy*ny;
+          if(vn>0){if(s===0)SND.glass(vn);const k=(Math.random()-.5)*.7*vn*Math.min(1,sp*2);b.vx-=1.9*vn*nx-k*ny;b.vy-=1.9*vn*ny+k*nx}}
       }
-      b.vx+=ax*dt;b.vy+=ay*dt;b.vx*=.993;b.vy*=.993;
-      const sp=Math.hypot(b.vx,b.vy),max=800+1100*air;if(sp>max){b.vx*=max/sp;b.vy*=max/sp}
-      b.x+=b.vx*dt;b.y+=b.vy*dt;
-      // bounce off the glass, with a kick of spin
-      const dx=b.x-cx,dy=b.y-cy,d=Math.hypot(dx,dy);
-      if(d>R){const nx=dx/d,ny=dy/d;b.x=cx+nx*R;b.y=cy+ny*R;const vn=b.vx*nx+b.vy*ny;
-        if(vn>0){SND.glass(vn);const e=air>0?1.82:1.55;b.vx-=e*vn*nx;b.vy-=e*vn*ny;b.spin+=(b.vx*ny-b.vy*nx)*1.2}}
-      b.spin*=air>0?.985:.94;
-      b.rot+=(b.spin+b.vx*1.4)*dt;
+      // balls knock into each other
+      for(let i=0;i<N;i++)for(let k=i+1;k<N;k++){const a=balls[i],c=balls[k];if(!a.live||!c.live)continue;
+        const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,min=2*r;
+        if(d<min){const nx=dx/d,ny=dy/d,o=(min-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;
+          const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){if(s===0)SND.clack(-rv);const j=-1*rv;a.vx-=j*nx;a.vy-=j*ny;c.vx+=j*nx;c.vy+=j*ny}}}
     }
-    // balls knock into each other
-    for(let i=0;i<N;i++)for(let k=i+1;k<N;k++){const a=balls[i],c=balls[k];if(!a.live||!c.live)continue;
-      const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,min=2*r;
-      if(d<min){const nx=dx/d,ny=dy/d,o=(min-d)/2;a.x-=nx*o;a.y-=ny*o;c.x+=nx*o;c.y+=ny*o;
-        const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){SND.clack(-rv);const j=-.95*rv;a.vx-=j*nx;a.vy-=j*ny;c.vx+=j*nx;c.vy+=j*ny;
-          const tw=(Math.random()-.5)*600*air;a.spin+=tw;c.spin-=tw}}}
-    // fast balls stretch along their path
-    for(const b of balls)if(b.live){const sp=Math.hypot(b.vx,b.vy),st=Math.min(.22,sp/7000),dir=Math.atan2(b.vy,b.vx)*57.3;
-      b.el.style.transform='translate('+(b.x-r).toFixed(1)+'px,'+(b.y-r).toFixed(1)+'px) rotate('+dir.toFixed(1)+'deg) scale('+(1+st).toFixed(3)+','+(1-st*.6).toFixed(3)+') rotate('+((b.rot-dir)%360).toFixed(1)+'deg)'}
-    // the globe shakes with the roar of the air, harder on each gust
-    shake*=.9;const amp=air*(1.2+4.5*shake);
-    stage.style.transform=amp>.05?'translate('+((Math.random()-.5)*amp).toFixed(1)+'px,'+((Math.random()-.5)*amp).toFixed(1)+'px)':'';
+    // the rattle of balls tumbling, louder the faster they move
+    {let e=0,n=0;for(const b of balls)if(b.live){e+=Math.hypot(b.vx,b.vy);n++}SND.rattle(n?Math.min(1,e/n/520)*Math.min(1,n/6+.3):0)}
+    paddle.style.width=(2*L).toFixed(0)+'px';paddle.style.transform='translate(-50%,-50%) rotate('+(ang*57.2958).toFixed(2)+'deg)';
+    // balls roll as they move
+    for(const b of balls)if(b.live){b.rot+=b.vx*fdt*3.2;
+      b.el.style.transform='translate('+(b.x-r).toFixed(1)+'px,'+(b.y-r).toFixed(1)+'px) rotate('+(b.rot%360).toFixed(1)+'deg)'}
     if(el<dur){mixAnim=requestAnimationFrame(step)}
-    else{SND.stopHiss();stage.style.transform='';stage.classList.remove('blowing');stage.classList.add('flash');setTimeout(()=>{stage.hidden=true;stage.innerHTML='';showMixResults()},380)}
+    else{SND.stopMotor();stage.classList.add('flash');setTimeout(()=>{stage.hidden=true;stage.innerHTML='';showMixResults()},380)}
   };
   mixAnim=requestAnimationFrame(step);
 }
@@ -564,7 +578,7 @@ $('mixBtn').addEventListener('click',()=>{SND.init();$('mixTitle').textContent='
   $('mixStage').innerHTML='';$('mixOut').hidden=true;$('mixBtns').hidden=true;$('mixBox').hidden=false;$('mixClose').focus({preventScroll:true});
   afterPaint(()=>{if(!$('mixBox').hidden)runMixer()})});
 $('mixAgain').addEventListener('click',()=>{SND.init();runMixer()});
-function closeMix(){cancelAnimationFrame(mixAnim);stopReels();SND.stopHiss();SND.close();$('mixBox').hidden=true;$('mixBtn').focus()}
+function closeMix(){cancelAnimationFrame(mixAnim);stopReels();SND.stopHiss();SND.stopMotor();SND.close();$('mixBox').hidden=true;$('mixBtn').focus()}
 $('mixClose').addEventListener('click',closeMix);
 $('mixBox').addEventListener('click',e=>{if(e.target.id==='mixBox')closeMix()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mixBox').hidden)closeMix()});

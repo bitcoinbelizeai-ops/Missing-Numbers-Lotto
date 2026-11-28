@@ -648,21 +648,27 @@ body[data-enter="flip"] .dplay .topout-list li:first-child .tile.sm{animation-na
 }
 @media (max-width:700px) and (prefers-reduced-motion:reduce){.tabbar{transition:none}}
 
-/* ---------- Mixer: lottery air-mix drum (glass globe) ---------- */
-.mixbox-in.swirl{background:radial-gradient(circle at 50% 45%,#2a78dc,#0d4ea6 70%,#082f6e)}
+/* ---------- Mixer: lottery drum with a paddle arm (clear glass globe, Nov 28, 2026) ---------- */
+.mixbox-in.swirl{background:radial-gradient(circle at 50% 42%,#2f82e6,#1460c4 62%,#0a3f8c)}
 .globe{position:absolute;inset:6px;border-radius:50%;pointer-events:none;
-  background:radial-gradient(circle at 50% 60%,rgba(255,255,255,.04),rgba(255,255,255,.10) 70%,rgba(255,255,255,.28) 96%,rgba(255,255,255,.5) 100%);
-  box-shadow:inset 0 -18px 30px rgba(0,0,0,.25),inset 0 10px 24px rgba(255,255,255,.12),0 0 0 2px rgba(255,255,255,.35)}
-.globe-shine{position:absolute;left:16%;top:9%;width:34%;height:22%;border-radius:50%;transform:rotate(-28deg);
-  background:radial-gradient(ellipse at 40% 40%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);z-index:3}
-.globe-tube{position:absolute;left:50%;top:-8px;width:44px;height:30px;margin-left:-22px;border-radius:0 0 12px 12px;
-  background:linear-gradient(90deg,rgba(255,255,255,.18),rgba(255,255,255,.45) 45%,rgba(255,255,255,.18));border:2px solid rgba(255,255,255,.45);border-top:0}
-.globe-vent{position:absolute;left:50%;bottom:4px;width:70px;height:14px;margin-left:-35px;border-radius:50%;
-  background:radial-gradient(ellipse,rgba(255,255,255,.35),rgba(255,255,255,0) 70%);opacity:.4;transition:opacity .3s}
-.mixstage.blowing .globe-vent{opacity:1;animation:vent .25s ease-in-out infinite alternate}
-@keyframes vent{to{transform:scaleX(1.25);opacity:.7}}
+  background:radial-gradient(circle at 50% 40%,rgba(255,255,255,0) 52%,rgba(255,255,255,.08) 74%,rgba(255,255,255,.24) 93%,rgba(255,255,255,.55) 100%);
+  box-shadow:inset 0 -22px 34px rgba(4,30,80,.28),inset 0 12px 22px rgba(255,255,255,.14),0 0 0 2px rgba(255,255,255,.5),0 0 0 4px rgba(255,255,255,.12)}
+.globe-shine{position:absolute;left:14%;top:8%;width:38%;height:24%;border-radius:50%;transform:rotate(-30deg);z-index:4;
+  background:radial-gradient(ellipse at 42% 42%,rgba(255,255,255,.62),rgba(255,255,255,.12) 55%,rgba(255,255,255,0) 72%)}
+.globe-shine::after{content:"";position:absolute;left:120%;top:150%;width:22%;height:30%;border-radius:50%;background:rgba(255,255,255,.28);filter:blur(2px)}
+.globe-seam{position:absolute;left:3%;right:3%;top:50%;height:12%;margin-top:-6%;border-radius:50%;border:1.5px solid rgba(255,255,255,.22);border-top-color:rgba(255,255,255,.08)}
+.globe-tube{position:absolute;left:50%;top:-8px;width:42px;height:28px;margin-left:-21px;border-radius:0 0 12px 12px;
+  background:linear-gradient(90deg,rgba(255,255,255,.16),rgba(255,255,255,.5) 45%,rgba(255,255,255,.16));border:2px solid rgba(255,255,255,.5);border-top:0}
+.globe-neck{position:absolute;left:50%;bottom:-6px;width:46px;height:20px;margin-left:-23px;border-radius:12px 12px 0 0;
+  background:linear-gradient(90deg,rgba(255,255,255,.14),rgba(255,255,255,.42) 45%,rgba(255,255,255,.14));border:2px solid rgba(255,255,255,.45);border-bottom:0}
+/* the paddle arm: a brushed-metal bar through the hub, turned by app.js */
+.drum-paddle{position:absolute;left:50%;top:50%;height:10px;z-index:1;border-radius:6px;transform:translate(-50%,-50%);will-change:transform;pointer-events:none;
+  background:linear-gradient(180deg,#f4f7fb,#b9c3d1 45%,#7d8899 55%,#c9d1dc);box-shadow:0 2px 4px rgba(0,0,0,.35),inset 0 0 0 1px rgba(40,50,70,.35)}
+.drum-paddle i{position:absolute;inset:0 6px;border-radius:4px;background:repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 10px,rgba(255,255,255,.18) 10px 11px)}
+.drum-hub{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px;border-radius:50%;z-index:3;pointer-events:none;
+  background:radial-gradient(circle at 38% 34%,#fff,#d8dee8 30%,#8e99ab 70%,#5b667a);box-shadow:0 2px 6px rgba(0,0,0,.45)}
+.drum-hub::after{content:"";position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#4a5466,#1d2430)}
 .mixstage .mixball{z-index:2}
-@media (prefers-reduced-motion:reduce){.mixstage.blowing .globe-vent{animation:none}}
 
 /* ---------- past results: balls by week ---------- */
 .reslist{display:flex;flex-direction:column;gap:8px}
@@ -738,14 +744,7 @@ body[data-enter="flip"] .dplay .topout-list li:first-child .tile.sm{animation-na
 html.easy .updbar{font-size:17px}
 @media (prefers-reduced-motion:reduce){.mine-item.armed,.pickball.pop .tile{animation:none}.mine-item{transition:none}}
 
-/* ---------- Mixer: high-pressure air jets and slot-machine reveal ---------- */
-.globe-jet{position:absolute;left:50%;bottom:6%;width:5px;height:52%;margin-left:-2.5px;border-radius:5px;opacity:0;transform-origin:50% 100%;
-  background:linear-gradient(to top,rgba(255,255,255,0),rgba(210,238,255,.75) 35%,rgba(255,255,255,.9) 60%,rgba(255,255,255,0));filter:blur(1px)}
-.mixstage.blowing .globe-jet{animation:jet .32s linear infinite;animation-delay:var(--d)}
-@keyframes jet{0%{transform:rotate(var(--a)) translateY(35%) scaleY(.2);opacity:0}
-  25%{opacity:calc(var(--air,1) * .85)}100%{transform:rotate(var(--a)) translateY(-35%) scaleY(1.1);opacity:0}}
-.mixstage.blowing .globe-vent{animation-duration:.08s}
-.mixstage.blowing .globe{box-shadow:inset 0 -18px 30px rgba(0,0,0,.25),inset 0 10px 24px rgba(255,255,255,.12),0 0 0 2px rgba(255,255,255,.35),0 0 calc(var(--air,0) * 26px) rgba(150,210,255,.55)}
+/* ---------- Mixer: slot-machine reveal ---------- */
 .mixplay .tile.reel{animation:reel .09s linear infinite}
 .mixplay .tile.reel span{filter:blur(.7px);opacity:.85}
 @keyframes reel{0%,100%{transform:translateY(-2px)}50%{transform:translateY(2px)}}
@@ -759,7 +758,7 @@ html.easy .updbar{font-size:17px}
 .mixgroup.win h3{animation:wintxt 1.2s ease-out}
 @keyframes wintxt{0%{color:#fff;text-shadow:0 0 14px rgba(254,194,7,.95)}100%{color:var(--muted);text-shadow:none}}
 .mixgroup[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.mixstage.blowing .globe-jet,.mixplay .tile.reel,.mixplay .tile.tension,.mixplay .tile.locked,.mixbox-in.thud,.mixgroup.win h3{animation:none}}
+@media (prefers-reduced-motion:reduce){.mixplay .tile.reel,.mixplay .tile.tension,.mixplay .tile.locked,.mixbox-in.thud,.mixgroup.win h3{animation:none}}
 
 /* mixer mute button: top-right of the mixer screen */
 .mixmute{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:5;width:44px;height:44px;border-radius:50%;
