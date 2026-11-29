@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-27",
+ "updated": "2026-11-28",
  "source": "BBN Belize",
  "draws": [
   {
@@ -1870,6 +1870,22 @@
    ],
    "source": "bbn",
    "added": "2026-11-28T02:32:19Z"
+  },
+  {
+   "id": "fantasy5-2026-11-28",
+   "game": "fantasy5",
+   "date": "2026-11-28",
+   "nums": [
+    "01",
+    "03",
+    "22",
+    "24",
+    "36"
+   ],
+   "letter": "Y",
+   "jackpot": 337000,
+   "source": "bbn",
+   "added": "2026-11-29T02:07:12Z"
   }
  ]
 }
