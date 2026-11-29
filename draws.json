@@ -1,5 +1,5 @@
 {
- "updated": "2026-11-28",
+ "updated": "2026-11-29",
  "source": "BBN Belize",
  "draws": [
   {
@@ -1886,6 +1886,18 @@
    "jackpot": 337000,
    "source": "bbn",
    "added": "2026-11-29T02:07:12Z"
+  },
+  {
+   "id": "lottery-2026-11-29",
+   "game": "lottery",
+   "date": "2026-11-29",
+   "nums": [
+    "5956",
+    "0737",
+    "3672"
+   ],
+   "source": "bbn",
+   "added": "2026-11-29T16:05:16Z"
   }
  ]
 }
