@@ -102,6 +102,13 @@ body[data-g="pick3"]{--b1:#cdb0ff;--b2:#7a45d6;--b3:#45208f;--gc:rgba(122,69,214
 .hol-form .wide{grid-column:1/-1}
 .item.hol .stack span:first-child b{color:var(--gold)}
 .item.past{opacity:.6}
+.item.talk{flex-direction:column;align-items:stretch;gap:8px}
+.item.talk .stack{gap:3px}
+.item.talk .why{overflow-wrap:anywhere;white-space:pre-line;font-size:15.5px}
+.item.talk .btns{justify-content:flex-start}
+.item.talk .btns button{min-height:40px;padding:4px 16px}
+.item.talk.past .why{text-decoration:line-through;text-decoration-color:rgba(255,255,255,.35)}
+#talkTabs{grid-template-columns:1fr 1fr;--gc:var(--gold);--gc2:rgba(254,194,7,.16)}
 .attn .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 @media (max-width:420px){.attn .item.red,.attn .item.gold{flex-direction:column;align-items:stretch}.attn .item .btns{justify-content:flex-start}}
 
@@ -138,7 +145,7 @@ details.fold>summary h2{margin:0}
 details.fold-help>summary{list-style:none;cursor:pointer;color:var(--yellow);font-size:15.5px;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 details.fold-help p{margin-top:8px}
 @media (prefers-reduced-motion:reduce){details.fold>summary::after{transition:none}}
-#allFold h2 .count{font:700 14px Barlow,sans-serif;letter-spacing:0;text-transform:none;color:var(--gold);border:1px solid rgba(233,196,106,.62);border-radius:999px;padding:1px 9px;vertical-align:2px}
+#talkFold h2 .count,#allFold h2 .count{font:700 14px Barlow,sans-serif;letter-spacing:0;text-transform:none;color:var(--gold);border:1px solid rgba(233,196,106,.62);border-radius:999px;padding:1px 9px;vertical-align:2px}
 #allFold h2 .count:empty{display:none}
 @media (max-width:700px){.list.all{max-height:none;overflow:visible}}
 @media (max-width:420px){.hol-form{grid-template-columns:1fr}}
@@ -244,6 +251,19 @@ h3.week:first-child{margin-top:0}
     </div></details>
   </section>
 
+  <!-- comments on draws: moderation (29 Nov 2026). Uses the admin member sign-in from the main site on this device. -->
+  <section class="panel" id="talkBox" hidden>
+    <details class="fold" id="talkFold"><summary><h2>Comments <span class="count" id="talkCount" hidden></span></h2></summary>
+    <div class="fold-body">
+    <p class="help" id="talkState">Checking your member sign-in…</p>
+    <p class="help" id="talkSignin" hidden><a href="/" target="_blank" rel="noopener">Open the site</a>, tap <b>Sign up</b> → <b>Sign in</b> with your admin member account, then come back and press Refresh.</p>
+    <div class="tabs" role="group" aria-label="Which comments" id="talkTabs"><button type="button" data-f="flag" aria-pressed="true">Reported &amp; hidden</button><button type="button" data-f="all" aria-pressed="false">All recent</button></div>
+    <div class="list" id="talkList"></div>
+    <div class="row"><button type="button" class="btn ghost" id="talkRefresh">Refresh</button></div>
+    <div class="msg" id="talkMsg" role="status"></div>
+    </div></details>
+  </section>
+
   <section class="panel" id="holBox" hidden>
     <details class="fold" id="holFold"><summary><h2>Public holidays</h2></summary>
     <div class="fold-body">
@@ -304,7 +324,9 @@ h3.week:first-child{margin-top:0}
   </section>
 </div>
 
-<script src="admin.js?v=10"></script>
+<script src="supabase-config.js?v=1"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="admin.js?v=12"></script>
 
 </body>
 </html>
