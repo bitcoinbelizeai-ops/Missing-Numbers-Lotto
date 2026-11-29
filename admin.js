@@ -392,6 +392,7 @@ function otherWarnings(){
   const out=[],now=Date.now(),today=bz().iso;
   if(loadErr)out.push([true,'Can\'t load the results file',loadErr]);
   if(sideErr)out.push([false,'Some checks could not load',sideErr]);
+  if(talkFlagged)out.push([false,talkFlagged+' comment'+(talkFlagged===1?'':'s')+' to review','Reported by members. See the Comments box below.']);
   // GitHub jobs: the newest run of each job
   if(runs){const seen={};runs.forEach(r=>{if(seen[r.name]||r.status!=='completed')return;seen[r.name]=1;
     if(['failure','timed_out','startup_failure'].includes(r.conclusion)){
@@ -511,8 +512,8 @@ $('holSave').onclick=async()=>{
 
 async function start(){
   token=getTok();if(!acted)scrollTo(0,0);
-  if(!token){$('foldCtl').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
-  $('connect').hidden=true;$('foldCtl').hidden=false;$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
+  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
+  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;talkStart();$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
   $('keyExp').value=getExp();
   try{await load();loadErr=''}catch(e){loadErr=e.message;renderAttention();msg($('msg'),e.message,'err')}
   refreshAttention(true);
@@ -529,6 +530,70 @@ $('nums').addEventListener('input',()=>{$('confirm').classList.remove('show');pr
 $('nums').addEventListener('keydown',e=>{if(e.key==='Enter')review()});
 $('review').onclick=review;
 start();
+
+/* ---------- Comments on draws: moderation (owner, 29 Nov 2026) ----------
+   Uses the member sign-in from the main site on this device (same browser storage, key mn-auth) and the
+   admin-only database functions admin_comments / admin_comment_hide / admin_suspend (supabase/talk.sql).
+   The database checks the admin role itself; this box only shows what it is allowed to. Text is shown as plain text. */
+var talkFlagged=0,talkSb=null,talkFilter="flag",talkStarted=false;   // var: read by otherWarnings before this line runs
+function talkState(t,signin){$('talkState').textContent=t;$('talkSignin').hidden=!signin}
+function talkDrawName(id){const m=/^(boledo|fantasy5|pick3|lottery)-(\d{4}-\d{2}-\d{2})$/.exec(id||'');return m?LABEL[m[1]]+' '+fmtDay(m[2]):String(id||'')}
+function talkWhen(ts){return new Date(ts).toLocaleString(undefined,{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}
+function talkStart(){if(talkStarted)return;talkStarted=true;
+  const CFG=window.MN_SUPABASE||{};
+  if(!CFG.url||!CFG.key||/PASTE/.test(CFG.url)){talkState('Comments are not set up on this site.');return}
+  let n=0;(function wait(){
+    if(!(window.supabase&&window.supabase.createClient)){if(++n>100){talkState('Could not load the sign-in library. Check your connection, then press Refresh.');talkStarted=false;return}setTimeout(wait,100);return}
+    let base;try{base=new URL(String(CFG.url).trim()).origin}catch(e){base=String(CFG.url).trim()}
+    talkSb=window.supabase.createClient(base,String(CFG.key).trim(),{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false,storageKey:'mn-auth'}});
+    talkLoad()})()}
+async function talkLoad(){
+  if(!talkSb){talkStarted=false;talkStart();return}
+  const list=$('talkList');
+  try{
+    const {data:{session}}=await talkSb.auth.getSession();
+    if(!session){list.textContent='';talkFlagged=0;talkBadge(0);talkState('Not signed in as a member on this device.',true);renderAttention();return}
+    const adm=await talkSb.rpc('is_admin');
+    if(adm.data!==true){list.textContent='';talkFlagged=0;talkBadge(0);talkState('The member account signed in on this device is not an admin, so comments can’t be moderated here.',true);renderAttention();return}
+    const flagged=await talkSb.rpc('admin_comments',{p_flagged_only:true,p_draw:null});
+    if(flagged.error)throw flagged.error;
+    const review=(flagged.data||[]).filter(r=>(r.report_count>0&&!r.hidden)||(r.hidden&&r.hidden_by==='reports'));
+    talkFlagged=review.length;talkBadge(talkFlagged);renderAttention();
+    let rows=flagged.data||[];
+    if(talkFilter==='all'){const all=await talkSb.rpc('admin_comments',{p_flagged_only:false,p_draw:null});if(all.error)throw all.error;rows=all.data||[]}
+    list.textContent='';rows.forEach(r=>list.appendChild(talkRow(r)));
+    talkState(rows.length?(talkFilter==='flag'?'Reported and hidden comments, newest first. Hidden comments stay saved so you can show them again.':'The latest comments, reported ones first.')
+      :(talkFilter==='flag'?'Nothing reported or hidden. All clear.':'No comments yet.'));
+  }catch(e){talkState('');msg($('talkMsg'),'Could not load comments: '+(e.message||e),'bad')}}
+function talkBadge(n){const c=$('talkCount');c.hidden=!n;c.textContent=n?n+' to review':''}
+function talkRow(r){
+  const it=document.createElement('div');it.className='item talk'+(r.hidden?' past':(r.report_count?' gold':''));
+  const st=document.createElement('div');st.className='stack';
+  const top=document.createElement('span');const who=document.createElement('b');who.textContent=r.nickname||'member';
+  top.append(who);
+  const meta=document.createElement('small');meta.textContent=talkDrawName(r.draw_id)+' draw · posted '+talkWhen(r.created_at);
+  if(r.hidden||r.report_count){const tg=document.createElement('b');tg.className='tag';
+    tg.textContent=r.hidden?(r.hidden_by==='author'?'Deleted by author':r.hidden_by==='reports'?'Hidden by reports':'Hidden by you'):(r.report_count+' report'+(r.report_count===1?'':'s'));top.append(' · ',tg)}
+  const body=document.createElement('span');body.className='why';body.textContent=r.body;
+  st.append(top,meta,body);
+  const btns=document.createElement('div');btns.className='btns';
+  const hide=document.createElement('button');hide.type='button';hide.textContent=r.hidden?'Show again':'Hide';
+  hide.setAttribute('aria-label',(r.hidden?'Show again':'Hide')+' comment by '+(r.nickname||'member'));
+  hide.onclick=async()=>{hide.disabled=true;const {error}=await talkSb.rpc('admin_comment_hide',{p_id:r.id,p_hide:!r.hidden});hide.disabled=false;
+    if(error){msg($('talkMsg'),'Not saved: '+error.message,'bad');return}
+    msg($('talkMsg'),(r.hidden?'Showing again: ':'Hidden: ')+(r.nickname||'member')+'’s comment.','ok');talkLoad()};
+  btns.appendChild(hide);
+  if(r.user_id){const su=document.createElement('button');su.type='button';let on=false;const lbl=()=>on?'Undo suspend':'Suspend';su.textContent=lbl();
+    su.onclick=async()=>{if(su.dataset.sure!=='1'){su.dataset.sure='1';su.textContent=on?'Tap again to undo':'Tap again to suspend';setTimeout(()=>{if(!su.disabled){su.dataset.sure='';su.textContent=lbl()}},5000);return}
+      su.disabled=true;su.dataset.sure='';const {error}=await talkSb.rpc('admin_suspend',{target:r.user_id,suspend:!on});su.disabled=false;
+      if(error){su.textContent=lbl();msg($('talkMsg'),'Not saved: '+error.message,'bad');return}
+      on=!on;su.textContent=lbl();msg($('talkMsg'),(r.nickname||'member')+(on?' is suspended: can’t sign in, like or post.':' can sign in again.'),'ok')};
+    btns.appendChild(su)}
+  it.append(st,btns);return it}
+$('talkRefresh').onclick=()=>{msg($('talkMsg'),'');talkLoad()};
+$('talkTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{talkFilter=b.dataset.f;$('talkTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));talkLoad()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&talkSb&&!$('talkBox').hidden)talkLoad()});
+
 })();
 
 /* ---------- every section folds (owner, 29 Nov 2026: avoid long scrolling) ----------
