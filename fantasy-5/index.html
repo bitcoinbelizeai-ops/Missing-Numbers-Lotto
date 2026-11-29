@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=e360b258">
+<link rel="stylesheet" href="app.css?v=4a36d9c1">
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
@@ -42,6 +42,7 @@
 <div class="wrap">
 
 
+  <main id="main">
   <div class="top" id="secGames">
     <button type="button" class="acctbtn" id="acctBtn" hidden aria-label="Sign up or sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg><span id="acctBtnTxt">Sign up</span></button>
     <button type="button" class="eyebtn" id="eyeBtn" aria-pressed="false" aria-label="Easy reading: larger, clearer text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4 20.6 20.6"/><path d="M7.9 10.5h5.2"/><path class="zv" d="M10.5 7.9v5.2"/></svg></button>
@@ -139,7 +140,7 @@
       <div class="slots" id="slots" aria-hidden="true"></div>
       <form id="addForm" class="quick">
         <div class="field"><label class="label" for="dDate">Date</label><input type="date" id="dDate" required></div>
-        <div class="field grow"><label class="label" for="quickNums" id="quickLabel">Numbers</label><input id="quickNums" autocomplete="off" required></div>
+        <div class="field grow"><label class="label" for="quickNums" id="quickLabel">Numbers</label><input type="text" id="quickNums" autocomplete="off" required></div>
         <button class="btn" type="submit">Add</button>
       </form>
       <div class="hint" id="dateHint" aria-live="polite"></div>
@@ -151,6 +152,7 @@
     </div>
   </details>
 
+  </main>
   <nav class="tabbar" aria-label="Sections">
     <button type="button" id="tabGames" class="on" aria-current="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></svg>Games</button>
     <button type="button" id="tabMiss"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" stroke-dasharray="3.2 3"/></svg>Missing</button>
@@ -294,7 +296,7 @@
       <span class="sheet-grab" aria-hidden="true"></span>
       <div class="sheet-head">
         <div class="sheet-ball" id="sheetBall"></div>
-        <div class="sheet-txt"><h2 id="sheetTitle"></h2><p id="sheetSub"></p></div>
+        <div class="sheet-txt"><h2 id="sheetTitle">Number</h2><p id="sheetSub"></p></div>
         <button type="button" class="sheet-x" id="sheetClose" aria-label="Close">×</button>
       </div>
       <p class="sheet-facts" id="sheetFacts"></p>
@@ -331,7 +333,7 @@
       <div class="iz-fx iz-pop" id="izPop"></div>
     </div>
     <div class="iz-title">
-      <div class="iz-w1" aria-label="Missing">
+      <div class="iz-w1" role="img" aria-label="Missing">
         <span style="--i:0" aria-hidden="true">M</span><span class="iz-gap" style="--d:1100ms" aria-hidden="true">I</span><span style="--i:1" aria-hidden="true">S</span><span style="--i:2" aria-hidden="true">S</span><span class="iz-gap" style="--d:1180ms" aria-hidden="true">I</span><span style="--i:3" aria-hidden="true">N</span><span style="--i:4" aria-hidden="true">G</span>
         <div class="iz-glint" id="izG1"><i style="--a:-60deg;--d:1290ms"></i><i style="--a:0deg;--d:1290ms"></i><i style="--a:60deg;--d:1290ms"></i></div>
         <div class="iz-glint" id="izG2"><i style="--a:-60deg;--d:1370ms"></i><i style="--a:0deg;--d:1370ms"></i><i style="--a:60deg;--d:1370ms"></i></div>
@@ -374,9 +376,9 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=4584e336"></script>
-<script src="alerts.js?v=2"></script>
-<script src="talk.js?v=2"></script>
+<script src="app.js?v=23f5ae15"></script>
+<script src="alerts.js?v=3"></script>
+<script src="talk.js?v=5"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2d68bb40cc3649e2bfbaef4248ad0dd8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

@@ -826,7 +826,8 @@ function pickEnter(){
 var lastScrollAt=0;
 addEventListener('scroll',()=>{lastScrollAt=performance.now()},{passive:true});
 function afterScrollSettles(fn){const w=()=>{if(performance.now()-lastScrollAt<180)setTimeout(w,90);else fn()};w()}
-function onScreen(el,need){if(!el||document.hidden)return false;const r=el.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;
+function talkOpen(){return document.documentElement.classList.contains('modal-open')}   // a pop-up covers the page
+function onScreen(el,need){if(!el||document.hidden||talkOpen())return false;const r=el.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;
   if(!r.height)return true;return Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,0))/Math.min(r.height,vh)>=need}
 
 /* ---------- drama for Missing and Hot Numbers ----------
@@ -1239,13 +1240,15 @@ let lastAnim='',ldSig='',ldPending=false;
 /* Roll in only where it can be seen (owner, Nov 25, 2026): page showing and at least a third of the
    Last Draw on screen. Until then the balls wait hidden (.hold), like during the opening splash. */
 let ldIO=null;
-function lastDrawShown(){const el=$('lastDraw');if(!el||document.hidden)return false;if(!('IntersectionObserver' in window))return true;
+function lastDrawShown(){const el=$('lastDraw');if(!el||document.hidden||talkOpen())return false;if(!('IntersectionObserver' in window))return true;
   const r=el.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;if(!r.height)return true;
   return Math.max(0,Math.min(r.bottom,vh)-Math.max(r.top,0))/Math.min(r.height,vh)>=.35}
 function waitLastRoll(){const last=$('lastDraw');last.classList.add('hold');ldPending=true;
   if(ldIO)ldIO.disconnect();
   if('IntersectionObserver' in window){ldIO=new IntersectionObserver(()=>{if(ldPending&&lastDrawShown()){ldIO.disconnect();ldIO=null;startLastRoll()}},{threshold:[0,.35,.6,1]});ldIO.observe(last)}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ldPending&&!introRunning()&&lastDrawShown())startLastRoll()});
+// a result that arrived while a pop-up was open rolls in once the last pop-up closes
+document.addEventListener('bz:overlaysclosed',()=>{if(ldPending&&!introRunning()&&lastDrawShown())startLastRoll()});
 function startLastRoll(){
   if(!lastDrawShown()){waitLastRoll();return}
   if(performance.now()-lastScrollAt<180){$('lastDraw').classList.add('hold');ldPending=true;afterScrollSettles(()=>{if(ldPending)startLastRoll()});return}
@@ -1357,11 +1360,7 @@ function closeBallSheet(){const sh=$('ballSheet');if(sh.hidden)return;sh.hidden=
 $('sheetClose').addEventListener('click',closeBallSheet);
 $('ballSheet').addEventListener('click',e=>{if(e.target.id==='ballSheet')closeBallSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('ballSheet').hidden)closeBallSheet()});
-// swipe the card down to close it
-(()=>{const inn=$('ballSheet').querySelector('.sheet-in')||document.createElement('div');let y0=null,dy=0;
-  inn.addEventListener('touchstart',e=>{if(inn.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;inn.style.transition='none'},{passive:true});
-  inn.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);inn.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
-  inn.addEventListener('touchend',()=>{if(y0==null)return;inn.style.transition='';if(dy>90)closeBallSheet();else inn.style.transform='';y0=null})})();
+// swipe down to close: shared handler for every pop-up at the end of this file
 function starLabel(sb){const on=isMine(sb.dataset.key);sb.classList.toggle('on',on);sb.setAttribute('aria-pressed',on);
   sb.innerHTML=on?'<span aria-hidden="true">★</span> In My Lucky Numbers · tap to remove':'<span aria-hidden="true">☆</span> Add to My Lucky Numbers'}
 document.addEventListener('click',e=>{
@@ -1925,7 +1924,7 @@ $('acDelGo').onclick=async()=>{
    the box pulses gold and the Create account button shines. Waits until the number picker is closed. */
 let lastCount=null,dramaDone=false,dramaWait=0;
 const reduce=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
-function overlayOpen(){return ['pickBox','ballSheet','mixBox','shareBox'].some(id=>$(id)&&!$(id).hidden)||!sheet.hidden}
+function overlayOpen(){return ['pickBox','ballSheet','mixBox','shareBox','talkSheet','bellSheet'].some(id=>$(id)&&!$(id).hidden)||!sheet.hidden}
 function maybeDrama(){
   const n=luckyCount(),prev=lastCount;lastCount=n;
   if(!user)drawStrip();
@@ -2005,4 +2004,46 @@ whenLibrary(async ok=>{
   const q=()=>{if(!raf)raf=requestAnimationFrame(fit)};
   vv.addEventListener('resize',q);vv.addEventListener('scroll',q);
   document.addEventListener('focusin',e=>{if(e.target.closest&&e.target.closest('.sheet-in')){q();setTimeout(q,350)}});
+})();
+
+/* ---------- every pop-up: the page behind stays still, and a swipe down closes it (owner, 29 Nov 2026) ----------
+   While any pop-up is open, html gets .modal-open: the page can't scroll behind it, so the bottom menu, the section
+   highlighter and the roll-in animations don't move or play underneath. Dragging down anywhere on a pop-up's screen (its panel, when its
+   content is scrolled to the top, or the dark area around it) slides it away and presses its own close button, so each pop-up closes exactly
+   as it does with the X. Typing fields and the emoji row never start a swipe. */
+(()=>{
+  const POPS=[['talkSheet','tkClose'],['acctSheet','acClose'],['bellSheet','bsClose'],['ballSheet','sheetClose'],
+    ['mixBox','mixClose'],['shareBox','shareClose'],['resBox','resClose'],['pickBox','pickDone']];
+  const root=document.documentElement;
+  const pops=POPS.map(([id,c])=>({ov:document.getElementById(id),closeId:c})).filter(p=>p.ov);
+  let anyOpen=false;
+  function sync(){const any=pops.some(p=>!p.ov.hidden);root.classList.toggle('modal-open',any);
+    if(anyOpen&&!any)document.dispatchEvent(new Event('bz:overlaysclosed'));anyOpen=any}
+  const mo=new MutationObserver(sync);pops.forEach(p=>mo.observe(p.ov,{attributes:true,attributeFilter:['hidden']}));sync();
+  const still=()=>window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  pops.forEach(({ov,closeId})=>{
+    const panel=ov.querySelector('.sheet-in,.mixbox-in,.sharebox-in');if(!panel)return;
+    let y0=null,x0=0,t0=0,dy=0,dragging=false,scroller=null;
+    const reset=()=>{panel.style.transition='';panel.style.transform='';ov.style.removeProperty('--swipe')};
+    ov.addEventListener('touchstart',e=>{
+      y0=null;if(e.touches.length!==1)return;const t=e.target;
+      if(t.closest&&t.closest('input,textarea,select,[contenteditable],.tk-emoji'))return;
+      scroller=null;for(let n=t;n&&n!==ov;n=n.parentElement){if(n.scrollHeight>n.clientHeight+1&&/(auto|scroll)/.test(getComputedStyle(n).overflowY)){scroller=n;break}}
+      if(scroller&&scroller.scrollTop>0)return;     // let the content scroll back up first
+      y0=e.touches[0].clientY;x0=e.touches[0].clientX;t0=performance.now();dy=0;dragging=false},{passive:true});
+    ov.addEventListener('touchmove',e=>{
+      if(y0==null)return;const y=e.touches[0].clientY,x=e.touches[0].clientX;dy=y-y0;
+      if(!dragging){if(Math.abs(dy)<8&&Math.abs(x-x0)<8)return;
+        if(dy<=0||Math.abs(x-x0)>Math.abs(dy)||(scroller&&scroller.scrollTop>0)){y0=null;return}
+        dragging=true;panel.style.transition='none'}
+      panel.style.transform='translateY('+Math.max(0,dy)+'px)';ov.style.setProperty('--swipe',Math.min(1,Math.max(0,dy)/320).toFixed(3))},{passive:true});
+    ov.addEventListener('touchend',()=>{
+      if(y0==null||!dragging){y0=null;return}y0=null;const v=dy/Math.max(1,performance.now()-t0);
+      if(dy>Math.min(140,panel.offsetHeight*.25)||(dy>50&&v>.6)){const btn=document.getElementById(closeId);
+        if(still()){reset();if(btn)btn.click();return}
+        panel.style.transition='transform .18s cubic-bezier(.4,0,1,1)';panel.style.transform='translateY('+innerHeight+'px)';
+        setTimeout(()=>{if(btn)btn.click();reset()},170)}
+      else{panel.style.transition='transform .2s cubic-bezier(.2,.8,.3,1)';panel.style.transform='';ov.style.removeProperty('--swipe');setTimeout(reset,220)}});
+    ov.addEventListener('touchcancel',()=>{y0=null;reset()});
+  });
 })();

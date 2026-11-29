@@ -132,6 +132,9 @@ details.fold>summary::-webkit-details-marker,details.fold-help>summary::-webkit-
 details.fold>summary::after{content:"";width:10px;height:10px;border-right:2px solid var(--gold);border-bottom:2px solid var(--gold);transform:rotate(45deg);margin:-4px 6px 0 0;transition:transform .15s}
 details.fold[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
 details.fold .fold-body{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+details.fold>summary h2{margin:0}
+.foldctl{display:flex;justify-content:flex-end;gap:8px;margin:0 0 12px}
+.foldctl .btn{min-height:40px;padding:0 14px;font-size:14px}
 details.fold-help>summary{list-style:none;cursor:pointer;color:var(--yellow);font-size:15.5px;text-decoration:underline;text-underline-offset:3px;min-height:44px;display:inline-flex;align-items:center}
 details.fold-help p{margin-top:8px}
 @media (prefers-reduced-motion:reduce){details.fold>summary::after{transition:none}}
@@ -168,6 +171,7 @@ h3.week:first-child{margin-top:0}
 <body data-g="boledo">
 <div class="wrap">
   <header><h1>Results <em>Admin</em></h1><p class="sub-title">Missing Numbers · private page</p></header>
+  <div class="foldctl" id="foldCtl" hidden><button type="button" class="btn ghost" id="foldOpen">Open all</button><button type="button" class="btn ghost" id="foldClose">Close all</button></div>
 
   <!-- step 1: connect (only once per device) -->
   <section class="panel" id="connect" hidden>
@@ -187,14 +191,17 @@ h3.week:first-child{margin-top:0}
 
   <!-- Needs attention: waiting results and anything else that needs the admin (Nov 20, 2026) -->
   <section class="panel attn clear" id="attnBox" hidden>
-    <h2 id="attnTitle" aria-live="polite">All results are in</h2>
+    <details class="fold" id="attnFold" open><summary><h2 id="attnTitle" aria-live="polite">All results are in</h2></summary>
+    <div class="fold-body">
     <div class="list" id="attnList"></div>
     <div class="foot"><span class="help" id="attnWhen"></span><button class="btn ghost" id="attnRefresh">Refresh</button></div>
+    </div></details>
   </section>
 
   <!-- step 2: enter a result -->
   <section class="panel" id="entry" hidden>
-    <h2>Post a result</h2>
+    <details class="fold" id="entryFold" open><summary><h2>Post a result</h2></summary>
+    <div class="fold-body">
     <div class="tabs" role="group" aria-label="Game">
       <button data-g="boledo" aria-pressed="true">Boledo</button>
       <button data-g="lottery" aria-pressed="false">Jackpot</button>
@@ -202,7 +209,7 @@ h3.week:first-child{margin-top:0}
       <button data-g="pick3" aria-pressed="false">Pick 3</button>
     </div>
     <label>Draw date<input type="date" id="date"></label>
-    <label><span id="numsLbl">Winning number</span><input id="nums" autocomplete="off" inputmode="numeric" placeholder="41"></label>
+    <label><span id="numsLbl">Winning number</span><input type="text" id="nums" autocomplete="off" inputmode="numeric" placeholder="41"></label>
     <div class="balls" id="preview" aria-live="polite"></div>
     <div class="row"><button class="btn" id="review">Review</button><span class="help" id="sched"></span></div>
     <div class="confirm" id="confirm">
@@ -210,11 +217,13 @@ h3.week:first-child{margin-top:0}
       <div class="row"><button class="btn" id="publish">Publish to everyone</button><button class="btn ghost" id="cancel">Change</button></div>
     </div>
     <div class="msg" id="msg" role="status"></div>
+    </div></details>
   </section>
 
   <!-- recent -->
   <section class="panel" id="bbnBox" hidden>
-    <h2>BBN &amp; Love FM (Facebook)</h2>
+    <details class="fold" id="bbnFold"><summary><h2>BBN &amp; Love FM (Facebook)</h2></summary>
+    <div class="fold-body">
     <details class="fold-help"><summary>How BBN and Love FM work</summary>
     <p class="help">Results read from BBN Belize's Facebook posts. A good result for a draw the site doesn't have yet is <b>added to the site automatically</b> within about a minute. It never replaces a result already on the site: anything that doesn't fit stays here with "Add to site", and disagreements show in red at the top. Love FM's Facebook text posts are a second source for <b>Boledo only</b>, with the same rules; their rows say "Love FM".</p>
     </details>
@@ -224,16 +233,19 @@ h3.week:first-child{margin-top:0}
     <div class="list" id="bbnList"></div>
     <div class="row"><button class="btn ghost" id="bbnMore" hidden>Show earlier week</button></div>
     <div class="msg" id="bbnMsg" role="status"></div>
+    </div></details>
   </section>
 
   <section class="panel" id="recentBox" hidden>
-    <h2>Last 7 days on the site</h2>
+    <details class="fold" id="recentFold"><summary><h2>Last 7 days on the site</h2></summary>
+    <div class="fold-body">
     <div class="list" id="recent"></div>
     <p class="help">Results posted here reach phones within about 1 to 10 minutes (GitHub keeps the file cached for up to 10 minutes). A result you post is never replaced by BBN or Love FM.</p>
+    </div></details>
   </section>
 
   <section class="panel" id="holBox" hidden>
-    <details class="fold"><summary><h2>Public holidays</h2></summary>
+    <details class="fold" id="holFold"><summary><h2>Public holidays</h2></summary>
     <div class="fold-body">
     <p class="help">No Boledo, Pick 3 or Fantasy 5 draw on these days. Members see the greeting in the app ("No draw today · Happy Independence Day! 🇧🇿"), and the results jobs save "no draw" automatically. Use the dates the government <b>observes</b> (some holidays move to a Monday). The yearly list is on <a href="https://www.pressoffice.gov.bz/" target="_blank" rel="noopener">pressoffice.gov.bz</a>.</p>
     <div class="list" id="holList"></div>
@@ -241,8 +253,8 @@ h3.week:first-child{margin-top:0}
     <h2 id="holFormTitle">Add a holiday</h2>
     <div class="hol-form">
       <label>Date<input type="date" id="holDate"></label>
-      <label>Name<input id="holName" maxlength="60" placeholder="Garifuna Settlement Day"></label>
-      <label class="wide">Greeting members see<input id="holGreet" maxlength="80" placeholder="Happy Garifuna Settlement Day! 🪘"></label>
+      <label>Name<input type="text" id="holName" maxlength="60" placeholder="Garifuna Settlement Day"></label>
+      <label class="wide">Greeting members see<input type="text" id="holGreet" maxlength="80" placeholder="Happy Garifuna Settlement Day! 🪘"></label>
     </div>
     <div class="row"><button class="btn" id="holSave">Add holiday</button><button class="btn ghost" id="holCancel" hidden>Cancel</button></div>
     <div class="msg" id="holMsg" role="status"></div>
@@ -260,7 +272,7 @@ h3.week:first-child{margin-top:0}
   </section>
 
   <section class="panel" id="backupBox" hidden>
-    <details class="fold"><summary><h2>Backups &amp; restore</h2></summary>
+    <details class="fold" id="backupFold"><summary><h2>Backups &amp; restore</h2></summary>
     <div class="fold-body">
     <p class="help">Download everything that is on the site. Keep a backup somewhere safe (email it to yourself, or save it to a USB stick).</p>
     <div class="row"><button class="btn" id="dlJson">Save a backup (.json)</button><button class="btn ghost" id="dlCsv">Download spreadsheet (.csv)</button></div>
@@ -273,7 +285,7 @@ h3.week:first-child{margin-top:0}
       <div id="planText"></div>
       <label class="opt"><input type="radio" name="rmode" value="merge" checked> <span><b>Add only what is missing</b> (safe). Results already on the site are never changed or removed.</span></label>
       <label class="opt"><input type="radio" name="rmode" value="replace"> <span><b>Replace everything on the site</b> with this backup. Results not in the backup are removed.</span></label>
-      <label id="replaceWrap" hidden><span>Type <b>REPLACE</b> to confirm</span><input id="replaceWord" autocomplete="off" spellcheck="false" placeholder="REPLACE"></label>
+      <label id="replaceWrap" hidden><span>Type <b>REPLACE</b> to confirm</span><input type="text" id="replaceWord" autocomplete="off" spellcheck="false" placeholder="REPLACE"></label>
       <p class="help">Before anything changes, a safety copy of what is on the site now is saved to this device, and you can press Undo right after.</p>
       <div class="row"><button class="btn" id="restoreGo" disabled>Restore</button><button class="btn ghost" id="restoreCancel">Cancel</button></div>
     </div>
@@ -283,7 +295,7 @@ h3.week:first-child{margin-top:0}
   </section>
 
   <section class="panel" id="deviceBox" hidden>
-    <details class="fold"><summary><h2>This device</h2></summary>
+    <details class="fold" id="deviceFold"><summary><h2>This device</h2></summary>
     <div class="fold-body">
     <label id="expWrap">This key expires on <small>(GitHub shows the date when you make the key. You'll get a warning 30 days before.)</small><input type="date" id="keyExp"></label>
     <div class="row"><button class="btn ghost" id="forget">Disconnect this device</button></div>
@@ -292,7 +304,7 @@ h3.week:first-child{margin-top:0}
   </section>
 </div>
 
-<script src="admin.js?v=8"></script>
+<script src="admin.js?v=10"></script>
 
 </body>
 </html>
