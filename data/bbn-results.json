@@ -735,7 +735,41 @@
     ],
     "letter": null
    }
+  },
+  {
+   "received": "2026-11-29T02:07:12Z",
+   "source": "bbn",
+   "post_id": "300184130690312_2115425116076943",
+   "post_time": "2026-11-29T02:06:34.000Z",
+   "game": "fantasy5",
+   "date": "2026-11-28",
+   "read_as": {
+    "nums": [
+     "01",
+     "03",
+     "36",
+     "24",
+     "22"
+    ],
+    "letter": "Y"
+   },
+   "draw": {
+    "id": "fantasy5-2026-11-28",
+    "game": "fantasy5",
+    "date": "2026-11-28",
+    "nums": [
+     "01",
+     "03",
+     "22",
+     "24",
+     "36"
+    ],
+    "letter": "Y",
+    "jackpot": 337000
+   },
+   "status": "only-bbn",
+   "published": true
   }
  ],
- "updated": "2026-11-28T03:14:13Z"
+ "updated": "2026-11-29T02:07:12Z"
 }
