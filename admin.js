@@ -23,7 +23,8 @@ let acted=false;['pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{act
 try{history.scrollRestoration='manual'}catch(e){}
 function msg(el,text,kind){el.textContent=text;el.className='msg '+(kind||'info');
   // design pass: make sure the message is seen (open its folded section, bring it into view)
-  const fold=el.closest('details');if(fold)fold.open=true;
+  // only after the admin did something, or for a problem; status lines written while loading leave folded sections closed
+  const fold=el.closest('details');if(fold&&text&&(acted||kind==='bad'||kind==='err'))fold.open=true;
   const r=el.getBoundingClientRect();if(acted&&text&&(r.top<0||r.bottom>innerHeight))el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 const toks=()=>$('nums').value.trim().split(/[\s,;\-\/.]+/).filter(Boolean);
 const digits=t=>t.map(x=>x.replace(/\D/g,'')).filter(Boolean);
@@ -383,7 +384,7 @@ function tapTwice(label,sure,act){const b=document.createElement('button');b.tex
   b.onclick=async()=>{if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=sure;setTimeout(()=>{if(!b.disabled){b.dataset.sure='';b.textContent=label}},5000);return}
     b.disabled=true;try{msg($('msg'),'Saving…');await act()}catch(e){msg($('msg'),'Not saved: '+e.message,'err');b.disabled=false;b.dataset.sure='';b.textContent=label}};
   return b}
-function enterFor(g,iso){setGame(g);$('date').value=iso;$('entry').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('nums').focus({preventScroll:true}),350)}
+function enterFor(g,iso){setGame(g);$('date').value=iso;$('entryFold').open=true;$('entry').scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>$('nums').focus({preventScroll:true}),350)}
 function warnRow(red,title,text){const it=document.createElement('div');it.className='item '+(red?'red':'gold');
   it.innerHTML='<div class="stack"><span><b>'+esc(title)+'</b></span>'+(text?'<span class="why">'+esc(text)+'</span>':'')+'</div>';return it}
 
@@ -427,6 +428,7 @@ function renderAttention(){
   if(warns.length){const h=document.createElement('p');h.className='sub';h.textContent='Other warnings';list.appendChild(h);
     warns.sort((a,b)=>b[0]-a[0]).forEach(([red,t,x])=>list.appendChild(warnRow(red,t,x)))}
   box.className='panel attn '+(redCount?'':total?'calm':'clear');
+  if(redCount)$('attnFold').open=true;   // something red: always show it
   $('attnTitle').innerHTML=total?'Needs attention <span class="count">'+total+'</span>':'✓ All results are in';
   if(!total)list.innerHTML='<p class="help">Nothing is waiting and nothing needs you. This box checks again every 2 minutes.</p>';
   $('attnWhen').textContent='Checked '+bzClock(Date.now())+' Belize time';
@@ -509,8 +511,8 @@ $('holSave').onclick=async()=>{
 
 async function start(){
   token=getTok();if(!acted)scrollTo(0,0);
-  if(!token){$('attnBox').hidden=true;$('holBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
-  $('connect').hidden=true;$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
+  if(!token){$('foldCtl').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
+  $('connect').hidden=true;$('foldCtl').hidden=false;$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
   $('keyExp').value=getExp();
   try{await load();loadErr=''}catch(e){loadErr=e.message;renderAttention();msg($('msg'),e.message,'err')}
   refreshAttention(true);
@@ -528,3 +530,13 @@ $('nums').addEventListener('keydown',e=>{if(e.key==='Enter')review()});
 $('review').onclick=review;
 start();
 })();
+
+/* ---------- every section folds (owner, 29 Nov 2026: avoid long scrolling) ----------
+   Each section remembers on this device whether it was left open or closed. "Needs attention" and "Post a result"
+   start open; the rest start closed. Open all / Close all at the top. */
+(()=>{const folds=[...document.querySelectorAll('details.fold[id]')];const KEY='adm-fold:';
+  folds.forEach(d=>{let v=null;try{v=localStorage.getItem(KEY+d.id)}catch(e){}
+    if(v==='1')d.open=true;else if(v==='0')d.open=false;
+    d.addEventListener('toggle',()=>{try{localStorage.setItem(KEY+d.id,d.open?'1':'0')}catch(e){}})});
+  const all=open=>folds.forEach(d=>{if(d.closest('section')&&!d.closest('section').hidden)d.open=open});
+  document.getElementById('foldOpen').onclick=()=>all(true);document.getElementById('foldClose').onclick=()=>all(false)})();

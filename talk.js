@@ -28,7 +28,7 @@ function explain(e){const m=(e&&(e.message||String(e)))||'Something went wrong';
   if(/schema cache|does not exist/i.test(m))return 'Comments aren\'t switched on yet.';
   return m.replace(/^.*?ERROR:\s*/,'')}
 
-let draw=null,counts={},pendingLike=null,opener=null,oldest=null,busyLike=false,loadSeq=0,isAdmin=false;
+let draw=null,sheetDraw=null,counts={},pendingLike=null,opener=null,oldest=null,busyLike=false,loadSeq=0,isAdmin=false;
 
 /* ---------- the row on the card ---------- */
 function showCounts(){
@@ -48,7 +48,8 @@ function setDraw(){
   draw=usable?d:null;
   showCounts();
   if(changed&&draw)loadCounts();
-  if(changed&&!sheet.hidden)closeSheet();
+  // a new result while the sheet is open: keep the sheet (and anything being typed) on the draw it opened for
+  if(changed&&!sheet.hidden&&sheetDraw&&draw&&draw.id!==sheetDraw.id)$('tkSub').textContent='A newer draw is in. Close this to see it.';
 }
 let countTimer=0;
 function loadCounts(){clearTimeout(countTimer);countTimer=setTimeout(fetchCounts,120)}
@@ -87,9 +88,10 @@ function ago(ts){const s=Math.max(0,(Date.now()-new Date(ts).getTime())/1000);
 
 function openSheet(){
   if(!draw)return;
+  sheetDraw=draw;
   opener=document.activeElement;sheet.hidden=false;
   const inn=sheet.querySelector('.sheet-in');inn.classList.remove('up');void inn.offsetWidth;inn.classList.add('up');
-  $('tkTitle').textContent=draw.label+' · '+fmtDay(draw.date);
+  $('tkTitle').textContent=sheetDraw.label+' · '+fmtDay(sheetDraw.date);
   $('tkSub').textContent='Talk about this draw';
   msg('');drawCompose();loadList(false);
   setTimeout(()=>$('tkClose').focus({preventScroll:true}),60);
@@ -110,7 +112,7 @@ async function loadList(older){
   const sb=client();
   if(!sb){list.textContent='';empty.hidden=false;empty.textContent=acct()&&acct().offline()?'Comments need an internet connection.':'Connecting…';more.hidden=true;return}
   if(!older){oldest=null;list.setAttribute('aria-busy','true');if(!list.children.length){empty.hidden=false;empty.textContent='Loading comments…'}}
-  const seq=++loadSeq,id=draw.id;
+  if(!sheetDraw)return;const seq=++loadSeq,id=sheetDraw.id;
   let {data,error}=await sb.rpc('talk_list',{p_draw:id,p_before:older?oldest:null});
   // the site owner also sees hidden and reported comments for this draw, with Hide / Show / Suspend
   if(!error&&isAdmin&&!older){const a=await sb.rpc('admin_comments',{p_flagged_only:true,p_draw:id});
@@ -118,7 +120,7 @@ async function loadList(older){
       data=(data||[]).map(c=>Object.assign(c,{admin:flag.get(c.id)||{id:c.id,hidden:false,report_count:0}}));
       a.data.filter(r=>r.hidden).forEach(r=>data.push({id:r.id,nickname:r.nickname,body:r.body,created_at:r.created_at,likes:0,admin:r}));
       const uids=new Map(a.data.map(r=>[r.id,r.user_id]));data.forEach(c=>{if(c.admin&&!c.admin.user_id)c.admin.user_id=uids.get(c.id)})}}
-  if(seq!==loadSeq||!draw||draw.id!==id)return;
+  if(seq!==loadSeq||!sheetDraw||sheetDraw.id!==id)return;
   list.removeAttribute('aria-busy');
   if(error){empty.hidden=false;empty.textContent=explain(error);return}
   if(!older)list.textContent='';
@@ -194,7 +196,7 @@ function adminTools(c,li,meta,acts){
     acts.appendChild(sus)}
   paint();
 }
-function bump(d){if(!draw)return;const c=counts[draw.id]||(counts[draw.id]={likes:0,comments:0,liked:false});c.comments=Math.max(0,c.comments+d);showCounts()}
+function bump(d){const sd=sheetDraw||draw;if(!sd)return;const c=counts[sd.id]||(counts[sd.id]={likes:0,comments:0,liked:false});c.comments=Math.max(0,c.comments+d);showCounts()}
 
 /* ---------- writing ---------- */
 const emo=$('tkEmoji');
@@ -218,10 +220,10 @@ function onInput(){const n=[...text.value].length;countEl.textContent=n+' / '+MA
 text.addEventListener('input',onInput);
 text.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(hover:hover)').matches){e.preventDefault();form.requestSubmit()}});
 form.addEventListener('submit',async e=>{e.preventDefault();
-  if(!draw)return;if(!member()){drawCompose();return}
+  if(!sheetDraw)return;if(!member()){drawCompose();return}
   const v=text.value.trim(),bad=localProblem(v);if(bad){msg(bad,'bad');text.focus();return}
   postBtn.disabled=true;postBtn.textContent='Posting…';msg('');
-  const {error}=await client().rpc('talk_post',{p_draw:draw.id,p_body:v});
+  const {error}=await client().rpc('talk_post',{p_draw:sheetDraw.id,p_body:v});
   postBtn.disabled=false;postBtn.textContent='Post';
   if(error){msg(explain(error),'bad');return}
   text.value='';onInput();bump(1);loadList(false);

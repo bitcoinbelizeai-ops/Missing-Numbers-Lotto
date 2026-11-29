@@ -187,10 +187,7 @@ document.addEventListener('keydown',e=>{if(sheet.hidden)return;if(e.key==='Escap
   if(e.key!=='Tab')return;const f=[...sheet.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]')].filter(x=>x.offsetParent!==null||x.type==='checkbox');
   if(!f.length)return;const a=f[0],z=f[f.length-1];
   if(e.shiftKey&&document.activeElement===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&document.activeElement===z){e.preventDefault();a.focus()}});
-(()=>{const inn=sheet.querySelector('.sheet-in');let y0=null,dy=0;
-  inn.addEventListener('touchstart',e=>{if(inn.scrollTop>0)return;y0=e.touches[0].clientY;dy=0;inn.style.transition='none'},{passive:true});
-  inn.addEventListener('touchmove',e=>{if(y0==null)return;dy=Math.max(0,e.touches[0].clientY-y0);inn.style.transform=dy?'translateY('+dy+'px)':''},{passive:true});
-  inn.addEventListener('touchend',()=>{if(y0==null)return;inn.style.transition='';if(dy>90)close();else inn.style.transform='';y0=null})})();
+// swipe down to close: shared handler in app.js covers this sheet too
 
 /* the game on screen changed: show that game's alert state */
 new MutationObserver(()=>paint()).observe(document.body,{attributes:true,attributeFilter:['data-game']});
