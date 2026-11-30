@@ -1032,8 +1032,6 @@ function render(){
   else if(all.length){
     ldSig=ldNew;last.innerHTML='';
     const d=all[all.length-1];
-    const many=state.game!=='boledo';
-    const badge=document.createElement('p');badge.className='winbadge';badge.textContent=many?'Winning Numbers':'Winning Number';last.appendChild(badge);
     const animKey=state.game+'|'+d.id+'|'+(state.sample?'s':'r');
     const roll=animKey!==lastAnim;lastAnim=animKey;if(roll)pickEnter();
     last.classList.remove('roll','hold');ldPending=false;
