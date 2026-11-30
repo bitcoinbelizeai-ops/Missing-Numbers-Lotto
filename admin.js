@@ -235,7 +235,7 @@ $('undoRestore').onclick=async()=>{
 
 /* ---------- BBN test results (read-only unless "Add to site") ---------- */
 // when each draw is finished (Belize time, UTC-6, no daylight saving): the same times the server jobs use
-const DRAW_END={boledo:[21,0],pick3:[20,30],fantasy5:[20,0],lottery:[10,30]};
+const DRAW_END={boledo:[21,0],pick3:[20,30],fantasy5:[20,0],lottery:[10,0]};
 function drawEnd(game,date){const t=DRAW_END[game];if(!t||!/^\d{4}-\d{2}-\d{2}$/.test(date||''))return null;const [y,m,d]=date.split('-').map(Number);return Date.UTC(y,m-1,d,t[0]+6,t[1])}
 function minsAfter(game,date,iso){const e=drawEnd(game,date),a=Date.parse(iso||'');if(e==null||isNaN(a))return null;return Math.round((a-e)/60000)}
 function dur(m){if(m==null)return'';if(m<0)return'before the draw time?';if(m<60)return m+' min';const h=Math.floor(m/60),r=m%60;return h<48?h+' h'+(r?' '+r+' min':''):Math.round(h/24)+' days'}
