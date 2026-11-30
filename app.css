@@ -261,10 +261,6 @@ body[data-game="boledo"] .say b{text-shadow:none}
 /* nudge rows: one clear action, skip link under the date */
 .nudge li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;column-gap:12px;row-gap:2px}
 .nudge li .linkbtn{grid-column:2/-1;justify-self:start;padding:2px 0 0;font-size:13px;min-height:32px;margin:-6px 0 -8px;display:inline-flex;align-items:center}   /* 32px tap area, same look (29 Nov 2026 scan) */
-/* winning badge on the last draw */
-.winbadge{flex-basis:100%;margin:0 0 2px;display:inline-flex;align-items:center;gap:8px;font:700 15px var(--f-label);letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink);
-  text-shadow:0 1px 0 rgba(0,0,0,.85)}
-.winbadge::before,.winbadge::after{content:"★";color:var(--red);font-size:.85em;text-shadow:0 0 6px rgba(214,60,60,.6)}
 
 /* Sunday Jackpot last draw: one ball per digit */
 .prizerow{flex-basis:100%;display:flex;align-items:center;gap:8px}
@@ -976,7 +972,7 @@ html.easy .updbar{font-size:17px}
 
 /* ---------- contrast fix: brighter gold headings with a soft dark edge ---------- */
 .pick-title,h2,.brand-txt b{color:#ffd659}
-h1,h2,h3,.pick-title,.winbadge,.eyebrow,.when,.fresh,.cd-when{text-shadow:0 1px 2px rgba(0,10,40,.45)}
+h1,h2,h3,.pick-title,.eyebrow,.when,.fresh,.cd-when{text-shadow:0 1px 2px rgba(0,10,40,.45)}
 
 /* ---------- Easy reading: magnifier button (+ to enlarge, − when on) (top-right, beside the sound button) ---------- */
 .eyebtn{position:absolute;top:-12px;right:46px;z-index:2;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
@@ -993,7 +989,7 @@ h1,h2,h3,.pick-title,.winbadge,.eyebrow,.when,.fresh,.cd-when{text-shadow:0 1px 
 @media (prefers-reduced-motion:reduce){.eyehint{animation:none}}
 /* Easy reading: larger text everywhere comes from the generated "html.easy" rules (see build.py); these add the rest */
 html.easy body{line-height:1.6}
-html.easy .eyebrow,html.easy .lookback-lbl,html.easy .fresh,html.easy .label,html.easy .topout-h,html.easy .when,html.easy .winbadge,html.easy .pick-title{letter-spacing:.06em}
+html.easy .eyebrow,html.easy .lookback-lbl,html.easy .fresh,html.easy .label,html.easy .topout-h,html.easy .when,html.easy .pick-title{letter-spacing:.06em}
 html.easy .tabbar button{font-size:13.5px}
 
 /* very narrow phones: keep the small "Belize Lottery" line clear of the header buttons */
@@ -1055,8 +1051,6 @@ html.easy .linkbtn{font-size:15px}
 html.easy .nudge-more{font-size:15px}
 html.easy .toast b{font-size:17px}
 html.easy .nudge li .linkbtn{font-size:15px}
-html.easy .winbadge{font-size:16px}
-html.easy .winbadge::before,html.easy .winbadge::after{font-size:.85em}
 html.easy .prizelab{font-size:15.5px}
 html.easy .tile.xs span{font-size:19px}
 html.easy .addgame .gball span{font-size:17px}
@@ -1390,7 +1384,6 @@ footer{font-size:14px}
 .addgame-txt small{font-size:14px}
 .topout-h{font-size:14px;letter-spacing:.1em}
 .pick-title{letter-spacing:.16em}
-.winbadge{letter-spacing:.12em}
 @media (min-width:360px){.brand .eyebrow{font-size:13px;letter-spacing:.26em}}
 @media (max-width:700px){.tabbar button{font-size:13px}}
 
@@ -1530,10 +1523,10 @@ html.easy .cd b{font-size:19px}
    height the real content takes for that game (measured at 320/375/412/1200 px), so the
    panels below don't jump when the results land. data-sk is removed as soon as results render. */
 .fresh:empty::before{content:"0"}
-[data-sk] .lastdraw{min-height:114px;align-content:center}
-[data-sk="pick3"] .lastdraw{min-height:181px}
-[data-sk="fantasy5"] .lastdraw{min-height:144px}
-[data-sk="lottery"] .lastdraw{min-height:245px}
+[data-sk] .lastdraw{min-height:82px;align-content:center}
+[data-sk="pick3"] .lastdraw{min-height:161px}
+[data-sk="fantasy5"] .lastdraw{min-height:55px}
+[data-sk="lottery"] .lastdraw{min-height:213px}
 [data-sk="fantasy5"] .drawinfo{min-height:195px}
 [data-sk] .say{min-height:96px}
 #secLast[data-sk] .panel-head{min-height:71px}
@@ -1548,10 +1541,12 @@ html.easy .cd b{font-size:19px}
 @media (max-width:359px){
   [data-sk] .say{min-height:120px}
   [data-sk="lottery"] .say{min-height:144px}
-  [data-sk="fantasy5"] .lastdraw{min-height:156px}
+  [data-sk="fantasy5"] .lastdraw{min-height:40px}
+  [data-sk="pick3"] .lastdraw{min-height:155px}
+  [data-sk="lottery"] .lastdraw{min-height:215px}
 }
 @media (min-width:360px) and (max-width:399px){
-  [data-sk="fantasy5"] .lastdraw{min-height:156px}
+  [data-sk="fantasy5"] .lastdraw{min-height:47px}
 }
 @media (min-width:400px) and (max-width:639px){
   [data-sk="fantasy5"] #tiles{height:322px}
@@ -1560,7 +1555,7 @@ html.easy .cd b{font-size:19px}
   [data-sk] .say{min-height:72px}
   [data-sk="lottery"] .say{min-height:72px}
   [data-sk="lottery"] .notebar{min-height:34px}
-  [data-sk="fantasy5"] .lastdraw{min-height:88px}
+  [data-sk="fantasy5"] .lastdraw{min-height:68px}
   [data-sk="fantasy5"] .drawinfo{min-height:194px}
   [data-sk="pick3"] #tiles{height:448px}
   [data-sk="fantasy5"] #tiles{height:210px}
@@ -1647,3 +1642,21 @@ html.easy .tk-act{font-size:15px}
 .tk-item.hid{opacity:.55}
 .tk-flag{padding:1px 7px;border-radius:999px;background:rgba(255,176,168,.18);color:#ffb0a8;font-size:12px;font-weight:600;letter-spacing:.04em}
 .tk-act.tk-admin{color:#ffcf9a}
+
+/* "Weh Play?" without the "Winning Numbers" label (owner, Nov 30, 2026): the balls fill the row, no blank space */
+/* Fantasy 5: the five balls and the free letter always share one row */
+body[data-game="fantasy5"] .lastdraw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:6px;align-items:center;justify-items:center}
+body[data-game="fantasy5"] .lastdraw>.ldball{width:100%}
+body[data-game="fantasy5"] .lastdraw .tile.sm{width:min(100%,60px)}
+body[data-game="fantasy5"] .lastdraw .letter{width:38px;height:38px;font-size:21px}
+html.easy body[data-game="fantasy5"] .lastdraw .letter{font-size:21px}
+/* Pick 3 (past draws underneath): bigger balls, each one lined up over a past draw */
+body[data-game="pick3"] .lastdraw:has(.recent.below){display:grid;grid-template-columns:repeat(3,minmax(0,88px));justify-content:space-between;justify-items:center;max-width:400px;row-gap:14px;column-gap:0}
+body[data-game="pick3"] .lastdraw:has(.recent.below) .tile.sm{width:66px}
+body[data-game="pick3"] .lastdraw .recent.below{grid-column:1/-1;width:100%}
+@media (min-width:640px){body[data-game="fantasy5"] .lastdraw .tile.sm{width:min(100%,68px)}}
+@media (max-width:359px){
+  body[data-game="fantasy5"] .lastdraw{gap:4px}
+  body[data-game="fantasy5"] .lastdraw .letter{width:32px;height:32px;font-size:18px}
+  body[data-game="pick3"] .lastdraw:has(.recent.below) .tile.sm{width:60px}
+}
