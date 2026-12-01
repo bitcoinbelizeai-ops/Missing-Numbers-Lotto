@@ -399,7 +399,8 @@ const SND=(()=>{
       const out=c.createGain();out.gain.value=.8;out.connect(master);
       const dl=c.createDelay(1);dl.delayTime.value=.19;const fb=c.createGain();fb.gain.value=.38;const wet=c.createGain();wet.gain.value=.45;
       dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(out);
-      const bell=(f,t,dur,vol)=>[[1,1],[2.76,.28],[5.4,.1]].forEach(([m,a])=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m;
+      // overtones above what the speaker can play (and anyone can hear) are skipped: they only made the browser warn
+      const bell=(f,t,dur,vol)=>[[1,1],[2.76,.28],[5.4,.1]].forEach(([m,a])=>{if(f*m>Math.min(20000,c.sampleRate*.45))return;const o=c.createOscillator(),g=c.createGain();o.frequency.value=f*m;
         g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol*a,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur/m**.4);
         o.connect(g);g.connect(out);g.connect(dl);o.start(t);o.stop(t+dur+.1)});
       if(!gone(.02))bell(2637,T(.02),.5,.05);
@@ -1004,7 +1005,6 @@ function render(){
   const RANGE=state.missRange[state.game]||null;
   $('winSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',RANGE?b.dataset.w==='cal':b.dataset.w===W));
   $('addForm').hidden=!state.canWrite;
-  if($('readonlyNote'))$('readonlyNote').hidden=state.canWrite;
 
   renderNudge();
   // freshness line: newest result across all games
@@ -1538,7 +1538,10 @@ const INTRO=(()=>{
     t0=performance.now();soundOn=false;
     // try the chime straight away: allowed for home-screen apps on Android and installed apps on computers.
     // Elsewhere (iPhone, phone browsers) the first tap on the intro starts it.
-    if(withSound){SND.intro(0);soundOn=true}
+    // Nov 30, 2026: on phone browsers the title tap is often the first tap, and the sound is still waking up 30 ms later,
+    // so the chime used to be dropped. Wait for it to be really playing, then start the chime where the picture is.
+    if(withSound){if(SND.running()){SND.intro(0);soundOn=true}
+      else SND.unlock(()=>{if(!soundOn&&running){soundOn=true;SND.intro(elapsed())}})}
     else if(!SND.isMuted()){SND.init();const go=()=>{if(!soundOn&&running&&SND.running()&&elapsed()<.4){soundOn=true;SND.intro(elapsed())}};go();setTimeout(go,120)}
     introOn=true;fadeT=setTimeout(introFading,total-FADE-50);
     timer=setTimeout(end,total);return true;
