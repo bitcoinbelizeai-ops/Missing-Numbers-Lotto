@@ -44,10 +44,11 @@ const ORDER=['boledo','lottery','fantasy5','pick3'];
 /* Official draw days (0=Sun) and times, Belize time (UTC-6, no daylight saving).
    Boledo & Sunday Jackpot: Belize Government Lotteries Ltd. Fantasy 5 & Pick 3: the game operator. */
 const SCHEDULE={
-  boledo:{days:[1,2,3,4,5],at:'21:00',text:'Monday to Friday at 9:00 pm'},
-  pick3:{days:[1,2,3,4,5],at:'20:30',text:'Monday to Friday at 8:30 pm'},
+  boledo:{days:[1,2,3,4,5],at:'21:00',text:'Monday to Friday at 9:00 pm',pays:'Pays a fixed $3.50 per $0.05 piece (70 times your wager).'},
+  pick3:{days:[1,2,3,4,5],at:'20:30',text:'Monday to Friday at 8:30 pm',pays:'Pays a fixed $90 minimum on a straight match.'},
   fantasy5:{days:[2,4,6],at:'20:00',text:'Tuesday, Thursday and Saturday at 8:00 pm'},
-  lottery:{days:[0],at:'10:00',text:'Sunday at 10:00 am',extra:'If a Sunday draw is postponed, it can be held on Monday instead.'}
+  lottery:{days:[0],at:'10:00',text:'Sunday at 10:00 am',extra:'If a Sunday draw is postponed, it can be held on Monday instead.',
+    pays:'Ordinary Lottery pays $11.00 per $0.15 piece. Sunday Jackpot pays $150 per $0.10 piece for matching the first winning number sequence.'}
 };
 // how long each drawing lasts (minutes); the chip says "Drawing now" during it
 const DRAW_LEN={lottery:30,boledo:15,pick3:15,fantasy5:15};
@@ -1067,7 +1068,7 @@ function render(){
       ' <span class="cd-when">'+cdWhen(nx,state.game)+'</span></span>'+jackpotLine(all)+holidayLine(state.game);
     startCountdown();jackpotRoll();
     const jd=jackpotDraw(all);
-    $('drawFine').textContent=G.label+' is drawn '+S.text+', Belize time.'+(S.extra?' '+S.extra:'')+(jd?' Next jackpot as shown on BBN Belize\'s '+fmtDay(jd.date).replace(/,? \d{4}$/,'')+' result.':''); }
+    $('drawFine').textContent=G.label+' is drawn '+S.text+', Belize time.'+(S.extra?' '+S.extra:'')+(S.pays?' '+S.pays:'')+(jd?' Next jackpot as shown on BBN Belize\'s '+fmtDay(jd.date).replace(/,? \d{4}$/,'')+' result.':''); }
 
   const say=$('say');say.removeAttribute('aria-busy');
   /* while loading, the panels keep the height the real results will need (app.css "Loading
