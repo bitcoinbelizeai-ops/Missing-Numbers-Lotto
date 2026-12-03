@@ -29,6 +29,7 @@ import json
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -42,6 +43,7 @@ SPOTS = ["1st", "2nd", "3rd"]
 MAX_AGE_H = 14                  # don't alert results older than this (hours after the draw)
 QUIET = ((22, 30), (6, 0))      # Belize time: hold alerts in this window
 PAUSE_AFTER = 10                # alerts in a row not opened -> weekly roundup only
+SEND_BUDGET_S = 80              # stop sending after this many seconds so push_done always runs (2-min step limit)
 # Hook thresholds, tuned on the real results (23 Nov 2026) so each fires now and then, not every draw.
 CAME_BACK = {"boledo": 30, "lottery": 20, "fantasy5": 20, "pick3": 25}   # "came back after N draws"
 REPEAT_WINDOW = 5                 # Boledo / Sunday Jackpot / Pick 3 (whole number): "played again within 5 draws"
@@ -440,9 +442,16 @@ def main():
         fresh = []
 
     sent, gone, paused = [], [], []
+    # time budget (security review 3 Dec 2026): the workflow step stops after 2 minutes, so stop sending
+    # in time for push_done to save what was sent; otherwise one slow list would stall every later run
+    deadline = time.monotonic() + SEND_BUDGET_S
+    out_of_time = lambda: time.monotonic() > deadline
     if fresh:
         handled += [d["id"] for d in fresh]
         for s in subs:
+            if out_of_time():
+                print("Draw alerts: time budget used, saving progress")
+                break
             if s.get("mode") == "weekly":
                 continue
             if s.get("unopened", 0) >= PAUSE_AFTER:
@@ -466,6 +475,9 @@ def main():
     if weekly_due and weekly_id not in done and not quiet(now):
         handled.append(weekly_id)
         for s in subs:
+            if out_of_time():
+                print("Draw alerts: time budget used, saving progress")
+                break
             if s.get("mode") != "weekly":
                 continue
             try:
