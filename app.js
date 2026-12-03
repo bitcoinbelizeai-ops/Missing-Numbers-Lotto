@@ -184,7 +184,7 @@ function isMine(key){return mineList().includes(String(key))}
 function toggleMine(key){key=String(key);const m=prefs.mine||(prefs.mine={});const L=mineList().slice();
   const i=L.indexOf(key);if(i>=0)L.splice(i,1);else{if(L.length>=12){toast('My Lucky Numbers holds up to 12 per game');return}L.push(key)}
   m[state.game]=L;savePrefs();SND.star(i<0);
-  document.querySelectorAll('.bwrap[data-key],.resside[data-key]').forEach(b=>b.classList.toggle('is-mine',L.includes(b.dataset.key)));
+  document.querySelectorAll('.bwrap[data-key],.resside[data-key],.tile.rb[data-key]').forEach(b=>b.classList.toggle('is-mine',L.includes(b.dataset.key)));
   document.querySelectorAll('.top-star').forEach(topStarLabel);
   renderMine();}
 function topStarLabel(b){const on=isMine(b.dataset.key);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
@@ -1165,7 +1165,9 @@ function resRow(d){
     bx.innerHTML='<span class="resnone'+(h?' resholiday':'')+'">No draw'+(h?' · '+esc(holidayGreeting(h)):'')+'</span>'}
   else if(state.game==='lottery'){
     const first=document.createElement('div');first.className='resprize';
-    pad(d.nums[0],4).split('').forEach((dg,j)=>{const t=ballEl(dg,true);t.classList.add('rb');if(j>=2)t.classList.add('counted');first.appendChild(t)});
+    const k1=pad(d.nums[0],4).slice(-2);
+    pad(d.nums[0],4).split('').forEach((dg,j)=>{const t=ballEl(dg,true);t.classList.add('rb');if(j>=2)t.classList.add('counted');
+      if(j===3){t.dataset.key=k1;if(isMine(k1))t.classList.add('is-mine')}first.appendChild(t)});
     bx.appendChild(first);
     const rest=document.createElement('span');rest.className='resrest';
     // the last two digits of the 2nd/3rd prize get a star when they are one of your Lucky Numbers (not counted on the boards)
@@ -1173,7 +1175,10 @@ function resRow(d){
       return SPOTS[i]+' <b>'+esc(v.slice(0,2))+'<span class="resside'+(isMine(k)?' is-mine':'')+'" data-key="'+esc(k)+'">'+esc(k)+'</span></b>'};
     rest.innerHTML=[side(1),side(2)].filter(Boolean).join(' · ');bx.appendChild(rest);
   }else{
-    (state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String)).forEach(k=>{const t=ballEl(k,true);t.classList.add('rb');bx.appendChild(t)});
+    // a Lucky Number star on each ball that is one of yours (Pick 3: the digit saved for that spot)
+    const p3=state.game==='pick3',ks=p3?d.nums.map((n,i)=>i+':'+n):GAMES[state.game].keys(d);
+    (state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String)).forEach((k,i)=>{const t=ballEl(k,true);t.classList.add('rb');
+      if(ks[i]!=null){t.dataset.key=ks[i];if(isMine(ks[i]))t.classList.add('is-mine')}bx.appendChild(t)});
     if(d.letter){const l=document.createElement('div');l.className='letter rbl';l.textContent=d.letter;l.title='Free letter';bx.appendChild(l)}
   }
   row.append(dt,bx);return row;

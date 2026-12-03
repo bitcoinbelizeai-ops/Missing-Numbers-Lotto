@@ -217,7 +217,12 @@ def hook_for(d, seq, mine):
     ks = keys(d)
     hit = [k for k in ks if k in mine]
     if hit:
-        return "hit", f"Your Lucky Number {label(g, hit[0])} played! 🎉"
+        # Pick 3: every spot matches = the straight win; otherwise name every match, not just the first (owner, Dec 3, 2026)
+        if g == "pick3" and len(hit) == 3:
+            return "hit", f"All 3 spots match your Lucky Numbers: {shown(d)}! 🎉"
+        if len(hit) == 1:
+            return "hit", f"Your Lucky Number {label(g, hit[0])} played! 🎉"
+        return "hit", f"Your Lucky Numbers {and_list([label(g, k) for k in hit])} played! 🎉"
     # Sunday Jackpot: the last two digits of the 2nd/3rd prize are not counted, but members want to know (owner, Dec 3, 2026)
     side = [(i, k) for i, k in side_keys(d) if k in mine]
     if side:
@@ -255,7 +260,7 @@ def message(new, histories, sub):
     if len(mine_draws) == 1:
         title = f"Weh Play? {LABELS[d['game']]}: {shown(d)}"   # owner, Nov 23, 2026
         if top[2] == "hit":
-            title += " · your number hit!"
+            title += " · your numbers hit!" if top[3].startswith(("All 3", "Your Lucky Numbers")) else " · your number hit!"
         elif top[2] == "side":
             title += " · your number came up"
         body = top[3]

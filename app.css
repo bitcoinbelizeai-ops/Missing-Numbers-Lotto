@@ -682,6 +682,10 @@ body[data-enter="flip"] .dplay .topout-list li:first-child .tile.sm{animation-na
 .resballs{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:5px}
 .tile.rb{width:clamp(32px,8.8vw,38px)}
 .tile.rb span{font-size:clamp(13px,3.6vw,15px);width:66%}
+/* Past Results: a small Lucky Number star on your numbers (same star as the boards) */
+.tile.rb.is-mine{position:relative;container-type:inline-size}
+.tile.rb.is-mine::after{content:"★";position:absolute;top:-12%;right:-14%;width:48%;aspect-ratio:1;border-radius:50%;display:grid;place-items:center;
+  font-size:clamp(7px,26cqi,10px);line-height:1;color:#2a1d00;background:var(--logo-yellow);box-shadow:0 1px 3px rgba(0,0,0,.5)}
 .tile.rb.counted{box-shadow:0 0 0 2px var(--gold),0 0 10px rgba(233,196,106,.45),inset -3px -4px 8px rgba(0,0,0,.25)}
 .letter.rbl{width:clamp(28px,8vw,34px);height:clamp(30px,8.6vw,36px);font-size:17px;border-radius:8px}
 .resprize{display:flex;gap:5px}
