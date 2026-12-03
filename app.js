@@ -108,10 +108,25 @@ window.bzLucky={get:()=>JSON.parse(JSON.stringify(prefs.mine||{})),
 /* ---------- game tabs and look-back picker ---------- */
 const seg=$('gameSeg');
 const BALL={boledo:'00',lottery:'1st',fantasy5:'5',pick3:'3'};
+/* double tap on a game (owner, Dec 3, 2026): the first tap glides the page to "Weh Play?", so the second tap
+   landed on whatever slid under the finger (a ball pop-up, Sign up, the countdown, or the next game page).
+   For a moment after a game tap, taps outside the game buttons are ignored, and a repeat tap on the same
+   game does nothing. Game pages pass the tap time on, so the next page ignores that second tap too. */
+const TAP_GUARD_MS=700;
+let tapGuardUntil=0,lastTap={g:'',at:0},leavingPage=false;
+document.addEventListener('click',e=>{if(Date.now()<tapGuardUntil&&!(e.target&&e.target.closest&&e.target.closest('#gameSeg'))){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('pageshow',e=>{if(e.persisted)leavingPage=false});
 ORDER.forEach(g=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;
   b.innerHTML='<span class="tile gball" data-game="'+g+'"><span>'+BALL[g]+'</span></span><span class="gtxt"><b>'+esc(GAMES[g].label).replace(/ (\d)$/,'&nbsp;$1')+'</b><small id="gl-'+g+'">&nbsp;</small></span>';
   b.onclick=()=>{
-    if(PAGE_GAME&&g!==PAGE_GAME){state.game=g;savePrefs();try{sessionStorage.setItem('bz-skip-intro','1');sessionStorage.setItem('bz-goto-last','1')}catch(e){}location.href='/'+SLUG[g]+'/';return}
+    const now=Date.now(),again=lastTap.g===g&&now-lastTap.at<TAP_GUARD_MS;
+    lastTap={g,at:now};tapGuardUntil=now+TAP_GUARD_MS;
+    if(again||leavingPage)return;
+    if(PAGE_GAME&&g!==PAGE_GAME){leavingPage=true;setTimeout(()=>{leavingPage=false},4000);   // unlocks again if the page can't load (offline)
+      state.game=g;savePrefs();try{sessionStorage.setItem('bz-skip-intro','1');sessionStorage.setItem('bz-goto-last',String(now))}catch(e){}location.href='/'+SLUG[g]+'/';return}
+    // the game on show tapped again: just bring its "Weh Play?" box back into view
+    if(g===state.game&&document.body.dataset.game===g){$('secLast').scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});return}
+    SND.cancelLater();   // the old game's roll-in sounds stop instead of playing over the new game
     state.game=g;savePrefs();
     // show the tapped game as chosen straight away; the page is rebuilt right after that paint
     seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));
@@ -311,7 +326,7 @@ function mixPatterns(){
 let mixAnim=null,mixGroups=[];
 /* ---------- Mixer sounds: made on the fly with Web Audio, no sound files ---------- */
 const SND=(()=>{
-  let ctx=null,master=null,noiseBuf=null,hiss=null,hissGain=null,muted=false,hissAt=0,unlocked=false;const last={};
+  let ctx=null,master=null,noiseBuf=null,hiss=null,hissGain=null,muted=false,hissAt=0,unlocked=false;const last={},pend=new Set();
   try{muted=localStorage.getItem('bz-sound')==='off'}catch(e){}
   function init(){if(muted)return;try{
     if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;ctx=new AC();master=ctx.createGain();master.gain.value=1;const lim=ctx.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=8;lim.attack.value=.003;lim.release.value=.15;master.connect(lim);lim.connect(ctx.destination);
@@ -399,7 +414,8 @@ const SND=(()=>{
     // a ball landing in the Missing Numbers grid: quieter than the Last Draw knock, rising a little through the batch
     land(j){if(!ok())return;const f=Math.min(560,280+j*16);tone(f,.06,.05,'sine',f*.6);noise(.02,1600+j*60,4,.025)},
     ping(){if(!ok())return;tone(1760,.35,.045,'sine');tone(2637,.25,.02,'sine',null,.01)},
-    later(ms,fn){return setTimeout(fn,ms)},
+    later(ms,fn){const id=setTimeout(()=>{pend.delete(id);fn()},ms);pend.add(id);return id},
+    cancelLater(){pend.forEach(clearTimeout);pend.clear()},
     // the opening intro: sparkles, a rising shimmer that builds, and a mystical chime at the peak
     intro(off){if(!ok())return;off=Math.max(0,off||0);if(off<.12)off=0;
       // started late (first tap): parts already gone are skipped, the peak chord still lands with the picture
@@ -1592,9 +1608,12 @@ try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e
 /* came here by tapping a game on another game page: open with that game's "Weh Play?" box in the
    middle of the screen, like the home page does (owner, Dec 3, 2026). Kept up for the first few
    seconds while results load, unless the visitor scrolls or taps first. */
-let landLast=false;try{landLast=sessionStorage.getItem('bz-goto-last')==='1';sessionStorage.removeItem('bz-goto-last')}catch(e){}
+let landLast=false;try{const v=sessionStorage.getItem('bz-goto-last');sessionStorage.removeItem('bz-goto-last');
+  // value = time of the game tap (older pages wrote '1'); a double tap's second tap is ignored here too
+  const at=Number(v);landLast=v==='1'||(at>0&&Math.abs(Date.now()-at)<15000);if(landLast&&at>0)tapGuardUntil=Math.max(tapGuardUntil,at+TAP_GUARD_MS)}catch(e){}
 const landUntil=Date.now()+4000;
-if(landLast)['wheel','touchstart','pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{landLast=false},{once:true,passive:true}));
+if(landLast){const stop=()=>{if(Date.now()<tapGuardUntil)return;landLast=false;LAND_EV.forEach(t=>removeEventListener(t,stop))},LAND_EV=['wheel','touchstart','pointerdown','keydown'];
+  LAND_EV.forEach(t=>addEventListener(t,stop,{passive:true}))}
 const toLast=()=>{const el=$('secLast');if(!el)return;const r=el.getBoundingClientRect();
   const y=Math.max(0,Math.round(window.scrollY+r.top-(window.innerHeight-r.height)/2));
   try{window.scrollTo({top:y,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,y)}};
