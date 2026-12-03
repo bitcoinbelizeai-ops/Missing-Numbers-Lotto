@@ -64,6 +64,16 @@ def keys(d):
     return [f"{i}:{x}" for i, x in enumerate(n[:3])]          # pick3: spot:digit
 
 
+SPOT = {1: "2nd", 2: "3rd"}
+
+
+def side_keys(d):
+    """Sunday Jackpot only: (prize index, last two digits) of the 2nd and 3rd prizes. Starred and alerted, never counted."""
+    if d["game"] != "lottery":
+        return []
+    return [(i, f"{int(x):04d}"[-2:]) for i, x in enumerate(d["nums"]) if i in (1, 2) and str(x).strip().isdigit()]
+
+
 def shown(d):
     g, n = d["game"], d["nums"]
     if g == "boledo":
@@ -207,7 +217,17 @@ def hook_for(d, seq, mine):
     ks = keys(d)
     hit = [k for k in ks if k in mine]
     if hit:
-        return "hit", f"Your Lucky Number {label(g, hit[0])} played! 🎉"
+        # Pick 3: every spot matches = the straight win; otherwise name every match, not just the first (owner, Dec 3, 2026)
+        if g == "pick3" and len(hit) == 3:
+            return "hit", f"All 3 spots match your Lucky Numbers: {shown(d)}! 🎉"
+        if len(hit) == 1:
+            return "hit", f"Your Lucky Number {label(g, hit[0])} played! 🎉"
+        return "hit", f"Your Lucky Numbers {and_list([label(g, k) for k in hit])} played! 🎉"
+    # Sunday Jackpot: the last two digits of the 2nd/3rd prize are not counted, but members want to know (owner, Dec 3, 2026)
+    side = [(i, k) for i, k in side_keys(d) if k in mine]
+    if side:
+        i, k = side[0]
+        return "side", f"Your Lucky Number {k} came up in the {SPOT[i]} prize ⭐"
     for kind, line in (("repeat", repeat_hook(g, seq, ks)), ("back", comeback_hook(g, seq, ks)), ("record", record_hook(g, seq))):
         if line:
             return kind, line
@@ -220,7 +240,7 @@ def hook_for(d, seq, mine):
     return "out", fallback_hook(g, seq)
 
 
-RANK = {"hit": 0, "repeat": 1, "back": 1, "record": 1, "mine": 2, "out": 3}
+RANK = {"hit": 0, "side": 1, "repeat": 2, "back": 2, "record": 2, "mine": 3, "out": 4}
 
 
 def message(new, histories, sub):
@@ -240,12 +260,16 @@ def message(new, histories, sub):
     if len(mine_draws) == 1:
         title = f"Weh Play? {LABELS[d['game']]}: {shown(d)}"   # owner, Nov 23, 2026
         if top[2] == "hit":
-            title += " · your number hit!"
+            title += " · your numbers hit!" if top[3].startswith(("All 3", "Your Lucky Numbers")) else " · your number hit!"
+        elif top[2] == "side":
+            title += " · your number came up"
         body = top[3]
     else:
         title = "Weh Play? Results are in"
         if top[2] == "hit":
             title = "Weh Play? Results are in · your number hit!"
+        elif top[2] == "side":
+            title = "Weh Play? Results are in · your number came up"
         body = "\n".join(f"{LABELS[x['game']]}: {shown(x)}" for _, x, _, _ in sorted(scored, key=lambda s: AT[s[1]["game"]])) + "\n" + top[3]
     return {"title": title, "body": body, "url": f"/?game={d['game']}&alert=1", "tag": "mn-draw"}
 
