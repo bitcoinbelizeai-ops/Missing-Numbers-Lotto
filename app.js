@@ -111,7 +111,7 @@ const BALL={boledo:'00',lottery:'1st',fantasy5:'5',pick3:'3'};
 ORDER.forEach(g=>{const b=document.createElement('button');b.type='button';b.dataset.g=g;
   b.innerHTML='<span class="tile gball" data-game="'+g+'"><span>'+BALL[g]+'</span></span><span class="gtxt"><b>'+esc(GAMES[g].label).replace(/ (\d)$/,'&nbsp;$1')+'</b><small id="gl-'+g+'">&nbsp;</small></span>';
   b.onclick=()=>{
-    if(PAGE_GAME&&g!==PAGE_GAME){state.game=g;savePrefs();try{sessionStorage.setItem('bz-skip-intro','1')}catch(e){}location.href='/'+SLUG[g]+'/';return}
+    if(PAGE_GAME&&g!==PAGE_GAME){state.game=g;savePrefs();try{sessionStorage.setItem('bz-skip-intro','1');sessionStorage.setItem('bz-goto-last','1')}catch(e){}location.href='/'+SLUG[g]+'/';return}
     state.game=g;savePrefs();
     // show the tapped game as chosen straight away; the page is rebuilt right after that paint
     seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));
@@ -1589,16 +1589,26 @@ const INTRO=(()=>{
 /* always open at the top: browsers otherwise jump back to where you were last time.
    A phone app that comes back after 15+ minutes away also returns to the top. */
 try{if('scrollRestoration' in history)history.scrollRestoration='manual'}catch(e){}
-const toTop=()=>{try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}};
+/* came here by tapping a game on another game page: open with that game's "Weh Play?" box in the
+   middle of the screen, like the home page does (owner, Dec 3, 2026). Kept up for the first few
+   seconds while results load, unless the visitor scrolls or taps first. */
+let landLast=false;try{landLast=sessionStorage.getItem('bz-goto-last')==='1';sessionStorage.removeItem('bz-goto-last')}catch(e){}
+const landUntil=Date.now()+4000;
+if(landLast)['wheel','touchstart','pointerdown','keydown'].forEach(t=>addEventListener(t,()=>{landLast=false},{once:true,passive:true}));
+const toLast=()=>{const el=$('secLast');if(!el)return;const r=el.getBoundingClientRect();
+  const y=Math.max(0,Math.round(window.scrollY+r.top-(window.innerHeight-r.height)/2));
+  try{window.scrollTo({top:y,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,y)}};
+const toTop=()=>{if(landLast&&Date.now()<landUntil){toLast();return}
+  try{window.scrollTo({top:0,left:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}};
 toTop();addEventListener('load',toTop);addEventListener('pageshow',e=>{if(e.persisted)toTop()});
 (()=>{let hiddenAt=0;document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden')hiddenAt=Date.now();
   else if(hiddenAt&&Date.now()-hiddenAt>15*60*1000){toTop();hiddenAt=0}})})();
 
-setup();render();
+setup();render();if(landLast)toTop();
 /* first visit: nothing saved on this phone yet, so keep the loading placeholders until draws.json
    answers (final) instead of flashing "No results yet" and then jumping when the results land */
-adapter.subscribe((rows,final)=>{state.draws=rows;if(rows.length||final!==false)state.loaded=true;render()});
+adapter.subscribe((rows,final)=>{state.draws=rows;if(rows.length||final!==false)state.loaded=true;render();if(landLast)requestAnimationFrame(toTop)});
 return{setCanWrite(v){state.canWrite=v;render()},toast,todayISO,getDraws:()=>state.draws};
 }
 
