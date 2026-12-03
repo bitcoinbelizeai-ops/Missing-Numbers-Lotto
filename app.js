@@ -26,7 +26,9 @@ const GAMES={
   lottery:{label:'Sunday Jackpot',mode:'board',board:range(0,99),wins:['10','20','30','all'],def:'30',hotWins:['10','20','30','all'],hotDef:'30',
     ph:'1652 0188 7876',hint:'Type the 1st, 2nd and 3rd prize, like 1652 0188 7876. On a phone you can type all 12 digits in a row (165201887876) or use a dot between them.',
     note:'For the Sunday Jackpot, the board counts the last two digits of the 1st prize, the 2-digit number that wins. The 2nd and 3rd prizes are shown but not counted.',
-    keys:d=>[pad(d.nums[0],4).slice(-2)],show:d=>d.nums.map(n=>pad(n,4)).join(' · '),
+    keys:d=>[pad(d.nums[0],4).slice(-2)],
+    // last two digits of the 2nd and 3rd prizes: they get a Lucky Number star and alerts, but the boards never count them (owner, Dec 3, 2026)
+    sideKeys:d=>(d.nums||[]).slice(1,3).map(n=>pad(n,4).slice(-2)),show:d=>d.nums.map(n=>pad(n,4)).join(' · '),
     make(t){const n=jackDigits(t);if(!n.length)return null;return{nums:n.slice(0,3).map(x=>pad(x,4))}}},
   fantasy5:{label:'Fantasy 5',mode:'board',board:range(1,39),wins:['5','10','15','all'],def:'10',hotWins:['10','20','30','all'],hotDef:'20',
     ph:'12 18 25 27 33 Y',hint:'Type the five numbers with spaces between, then the letter if you have it, like 12 18 25 27 33 Y.',
@@ -160,6 +162,9 @@ function ldFactsFn(all){const L=all.length,dates=all.map(x=>x.date),span='all '+
   if(state.game==='pick3'){const f=SPOTS.map((_,i)=>factsFor(all.map(d=>[String(d.nums[i])]),dates,L,null,null,span));
     return key=>{const [i,dg]=key.split(':');return f[+i](dg,'<b>'+dg+'</b> in the '+SPOTS[+i]+' spot · ')}}
   const G=GAMES[state.game],f=factsFor(all.map(G.keys),dates,L,null,null,span);return key=>f(key,'<b>'+key+'</b> · ')}
+/* Sunday Jackpot 2nd/3rd prize pairs: the pop-up gives the 1st-prize facts (the ones the board counts), then how often it came up as a 2nd or 3rd prize */
+function sideFactsFn(all,ldFacts){const L=all.length,dates=all.map(x=>x.date),f=factsFor(all.map(GAMES.lottery.sideKeys),dates,L,null,null,'all '+L+' draws we have');
+  return key=>'As the 1st prize (the number that counts): '+ldFacts(key).replace(/^<b>[^<]*<\/b> · /,'')+' As a 2nd or 3rd prize: '+f(key,'').replace(/^./,c=>c.toLowerCase())}
 function tapBall(kids,key,label,detail,say){const b=document.createElement('button');b.type='button';b.className='bwrap ldball';
   b.dataset.key=key;b.dataset.label=label;b.dataset.detail=detail;b.setAttribute('aria-label',say+'. Tap for details.');
   if(isMine(key))b.classList.add('is-mine');[].concat(kids).forEach(k=>b.appendChild(k));return b}
@@ -179,7 +184,7 @@ function isMine(key){return mineList().includes(String(key))}
 function toggleMine(key){key=String(key);const m=prefs.mine||(prefs.mine={});const L=mineList().slice();
   const i=L.indexOf(key);if(i>=0)L.splice(i,1);else{if(L.length>=12){toast('My Lucky Numbers holds up to 12 per game');return}L.push(key)}
   m[state.game]=L;savePrefs();SND.star(i<0);
-  document.querySelectorAll('.bwrap[data-key]').forEach(b=>b.classList.toggle('is-mine',L.includes(b.dataset.key)));
+  document.querySelectorAll('.bwrap[data-key],.resside[data-key]').forEach(b=>b.classList.toggle('is-mine',L.includes(b.dataset.key)));
   document.querySelectorAll('.top-star').forEach(topStarLabel);
   renderMine();}
 function topStarLabel(b){const on=isMine(b.dataset.key);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);
@@ -197,14 +202,17 @@ function renderMine(){
   const rows=L.map(key=>{const lbl=mineLabel(key),k=state.game==='pick3'?lbl.ball:key,seq=seqFor(key);
     let out=null;for(let i=seq.length-1;i>=0;i--){if(seq[i].includes(k)){out=seq.length-1-i;break}}return{key,lbl,out}})
     .sort((a,b)=>(a.out===0?-1:0)-(b.out===0?-1:0)||(b.out==null?1e9:b.out)-(a.out==null?1e9:a.out));
-  rows.forEach(({key,lbl,out})=>{
+  // Sunday Jackpot: a Lucky Number that came up as the 2nd/3rd prize in the latest draw gets a small note (it does not reset "draws out")
+  const lastD=all[all.length-1],sideAt=k=>state.game==='lottery'&&lastD&&!lastD.nodraw?GAMES.lottery.sideKeys(lastD).indexOf(k):-1;
+  rows.forEach(({key,lbl,out})=>{const si=out===0?-1:sideAt(key);
     const it=document.createElement('div');it.className='mine-item'+(out===0?' hit':'');it.dataset.key=key;
     it.tabIndex=0;it.setAttribute('role','button');
     const outTxt=out===0?'played in the latest draw':out==null?all.length+'+ draws out':out+' draw'+(out===1?'':'s')+' out';
-    it.setAttribute('aria-label',lbl.ball+(lbl.sub?' ('+lbl.sub+')':'')+', '+outTxt+'. Double-tap to remove.');
+    it.setAttribute('aria-label',lbl.ball+(lbl.sub?' ('+lbl.sub+')':'')+', '+outTxt+(si>=0?', came up in the '+SPOTS[si+1]+' prize of the latest draw':'')+'. Double-tap to remove.');
     const t=ballEl(lbl.ball);it.appendChild(t);
     const s=document.createElement('div');s.className='mine-tag';
     s.innerHTML=(lbl.sub?'<small>'+esc(lbl.sub)+'</small>':'')+(out===0?'<b>Played!</b><small>latest draw</small>':out==null?'<b>'+all.length+'+</b><small>draws out</small>':'<b>'+out+'</b><small>draw'+(out===1?'':'s')+' out</small>');
+    if(si>=0){s.insertAdjacentHTML('beforeend','<small class="mine-side">'+SPOTS[si+1]+' prize, latest</small>');it.classList.add('side')}
     it.appendChild(s);
     const rm=document.createElement('span');rm.className='mine-rm';rm.setAttribute('aria-hidden','true');rm.textContent='Tap again to remove';it.appendChild(rm);
     box.appendChild(it)});
@@ -1040,15 +1048,19 @@ function render(){
     $('lastDate').textContent='Last draw · '+fmtDay(d.date)+(d.nodraw?'':' · '+fmtTime(state.game));
     $('shareBtn').hidden=!!d.nodraw;
     let bi=0;const ldFacts=ldFactsFn(all);
+    const sideFacts=state.game==='lottery'?sideFactsFn(all,ldFacts):null;
     if(state.game==='lottery'){
       d.nums.forEach((n,i)=>{const row=document.createElement('div');row.className='prizerow';
         const lab=document.createElement('span');lab.className='prizelab';lab.textContent=['1st','2nd','3rd'][i]+' prize';row.appendChild(lab);
         const pair=[];
         pad(n,4).split('').forEach((dg,j)=>{const t=ballEl(dg,true);t.classList.add('xs');t.style.setProperty('--i',bi++);
-          if(i===0&&j>=2&&!d.nodraw){t.classList.add('counted');pair.push(t)}else{if(i===0&&j>=2)t.classList.add('counted');row.appendChild(t)}});
-        if(pair.length){const k=pad(n,4).slice(-2),pb=tapBall(pair,k,k,ldFacts(k),'Winning number '+k);pb.classList.add('ldpair');row.appendChild(pb)}
+          if(j>=2&&!d.nodraw){if(i===0)t.classList.add('counted');else t.classList.add('side');pair.push(t)}else{if(i===0&&j>=2)t.classList.add('counted');row.appendChild(t)}});
+        if(pair.length){const k=pad(n,4).slice(-2);
+          const pb=i===0?tapBall(pair,k,k,ldFacts(k),'Winning number '+k)
+            :tapBall(pair,k,k,'<b>'+k+'</b> · '+SPOTS[i]+' prize this draw. '+sideFacts(k),'Last two digits of the '+SPOTS[i]+' prize, '+k);
+          pb.classList.add('ldpair');if(i)pb.classList.add('ldside');row.appendChild(pb)}
         last.appendChild(row)});
-      const ln=document.createElement('p');ln.className='lnote';ln.textContent='The gold-ringed balls are the last two digits of the 1st prize, the number the board counts.';last.appendChild(ln);
+      const ln=document.createElement('p');ln.className='lnote';ln.textContent='The gold-ringed balls are the last two digits of the 1st prize, the number the board counts. The 2nd and 3rd prize pairs are there to spot your Lucky Numbers.';last.appendChild(ln);
     }else{
       (state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String)).forEach((k,i)=>{const t=ballEl(k,true);t.style.setProperty('--i',bi++);
         if(d.nodraw){last.appendChild(t);return}
@@ -1156,7 +1168,10 @@ function resRow(d){
     pad(d.nums[0],4).split('').forEach((dg,j)=>{const t=ballEl(dg,true);t.classList.add('rb');if(j>=2)t.classList.add('counted');first.appendChild(t)});
     bx.appendChild(first);
     const rest=document.createElement('span');rest.className='resrest';
-    rest.innerHTML='2nd <b>'+esc(pad(d.nums[1],4))+'</b> · 3rd <b>'+esc(pad(d.nums[2],4))+'</b>';bx.appendChild(rest);
+    // the last two digits of the 2nd/3rd prize get a star when they are one of your Lucky Numbers (not counted on the boards)
+    const side=i=>{if(d.nums[i]==null)return '';const v=pad(d.nums[i],4),k=v.slice(-2);
+      return SPOTS[i]+' <b>'+esc(v.slice(0,2))+'<span class="resside'+(isMine(k)?' is-mine':'')+'" data-key="'+esc(k)+'">'+esc(k)+'</span></b>'};
+    rest.innerHTML=[side(1),side(2)].filter(Boolean).join(' · ');bx.appendChild(rest);
   }else{
     (state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String)).forEach(k=>{const t=ballEl(k,true);t.classList.add('rb');bx.appendChild(t)});
     if(d.letter){const l=document.createElement('div');l.className='letter rbl';l.textContent=d.letter;l.title='Free letter';bx.appendChild(l)}

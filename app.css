@@ -267,6 +267,8 @@ body[data-game="boledo"] .say b{text-shadow:none}
 .prizelab{flex:0 0 78px;font:700 14px var(--f-label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-shadow:0 1px 0 rgba(0,0,0,.85)}
 .tile.xs{width:46px}
 .tile.xs span{font-size:19px;width:62%}
+/* Sunday Jackpot 2nd/3rd prize pairs: a quiet silver ring, tappable for stats and Lucky Number stars, never counted on the boards */
+.tile.side{box-shadow:0 0 0 2px rgba(201,213,234,.55),inset -4px -6px 10px rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.45)}
 .tile.counted{box-shadow:0 0 0 3px var(--gold),0 0 14px rgba(233,196,106,.45),inset -4px -6px 10px rgba(0,0,0,.25),0 4px 8px rgba(0,0,0,.45)}
 
 /* which game you're adding for */
@@ -478,6 +480,8 @@ body[data-enter="flip"] .bwrap.reveal.reveal-star{animation-name:flipin,starglow
 .mine-tag small{font-size:11.5px;color:var(--muted)}
 .mine-item.hit{border-color:#3ddc84;box-shadow:0 0 0 1px rgba(61,220,132,.4),0 0 16px rgba(61,220,132,.35);background:rgba(61,220,132,.08)}
 .mine-item.hit .mine-tag b{color:#7dffb0}
+.mine-item.side{border-color:rgba(254,194,7,.45)}
+.mine-tag small.mine-side{margin-top:2px;color:var(--gold-ink);font-weight:600}
 .mine-x{position:absolute;top:2px;right:4px;width:24px;height:24px;border:0;border-radius:50%;background:none;color:var(--muted);font-size:18px;line-height:1;cursor:pointer}
 .mine-x:hover,.mine-x:focus-visible{color:var(--cream);background:rgba(255,255,255,.08)}
 /* starred balls in the grids */
@@ -683,6 +687,8 @@ body[data-enter="flip"] .dplay .topout-list li:first-child .tile.sm{animation-na
 .resprize{display:flex;gap:5px}
 .resrest{flex-basis:100%;font-size:12.5px;color:var(--muted)}
 .resrest b{font:700 14px var(--f-label);letter-spacing:.06em;color:var(--cream)}
+.resside.is-mine{color:var(--gold-ink);text-decoration:underline 2px var(--logo-yellow);text-underline-offset:3px}
+.resside.is-mine::after{content:"★";margin-left:2px;font-size:.85em;color:var(--logo-yellow);text-decoration:none;display:inline-block}
 .resnone{font-size:14px;color:var(--muted);font-style:italic}
 .resnone.resholiday{font-style:normal;font-weight:600;color:var(--gold-hi)}
 #resMoreWrap{margin-top:0}
