@@ -260,18 +260,18 @@ def message(new, histories, sub):
     top = scored[0]
     d = top[1]
     if len(mine_draws) == 1:
-        title = f"Weh Play? {LABELS[d['game']]}: {shown(d)}"   # owner, Nov 23, 2026
+        title = f"WEHPLAY? {LABELS[d['game']]}: {shown(d)}"   # owner, Nov 23, 2026; all caps "WEHPLAY?" Dec 4, 2026
         if top[2] == "hit":
             title += " · your numbers hit!" if top[3].startswith(("All 3", "Your Lucky Numbers")) else " · your number hit!"
         elif top[2] == "side":
             title += " · your number came up"
         body = top[3]
     else:
-        title = "Weh Play? Results are in"
+        title = "WEHPLAY? Results are in"
         if top[2] == "hit":
-            title = "Weh Play? Results are in · your number hit!"
+            title = "WEHPLAY? Results are in · your number hit!"
         elif top[2] == "side":
-            title = "Weh Play? Results are in · your number came up"
+            title = "WEHPLAY? Results are in · your number came up"
         body = "\n".join(f"{LABELS[x['game']]}: {shown(x)}" for _, x, _, _ in sorted(scored, key=lambda s: AT[s[1]["game"]])) + "\n" + top[3]
     return {"title": title, "body": body, "url": f"/?game={d['game']}&alert=1", "tag": "mn-draw"}
 
