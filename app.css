@@ -1794,3 +1794,12 @@ html.easy .lang-b a,html.easy .lang-b span{font-size:14px;height:28px;min-width:
 .acctbtn.me{background:rgba(255,255,255,.1);border:1.5px solid var(--gold);color:var(--gold-hi);font:700 18px var(--f-brand)}
 html.easy .acctbtn.me{font-size:19px}
 .acctbtn.me:hover,.acctbtn.me:focus-visible{background:rgba(255,255,255,.2)}
+
+/* Spanish on small phones: "Últimos ... Todos" is wider than "Last ... All", so the row pushed the page
+   ~9px sideways at 320px. Slightly narrower buttons keep it on one line (tap area stays 40x44 via ::after).
+   English pages are not affected. */
+@media (max-width:374px){
+  html[lang="es"] .panel-head .lookback{gap:5px}
+  html[lang="es"] .seg button{min-width:34px;padding:0 7px}
+  html[lang="es"] .seg button.segcal{padding:0 6px}
+}
