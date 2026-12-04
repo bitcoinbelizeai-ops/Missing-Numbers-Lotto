@@ -123,7 +123,7 @@ ORDER.forEach(g=>{const b=document.createElement('button');b.type='button';b.dat
     lastTap={g,at:now};tapGuardUntil=now+TAP_GUARD_MS;
     if(again||leavingPage)return;
     if(PAGE_GAME&&g!==PAGE_GAME){leavingPage=true;setTimeout(()=>{leavingPage=false},4000);   // unlocks again if the page can't load (offline)
-      state.game=g;savePrefs();try{sessionStorage.setItem('bz-skip-intro','1');sessionStorage.setItem('bz-goto-last',String(now))}catch(e){}location.href='/'+SLUG[g]+'/';return}
+      state.game=g;savePrefs();try{sessionStorage.setItem('bz-skip-intro','1');sessionStorage.setItem('bz-goto-last',String(now))}catch(e){}location.href=(window.MN_ES?'/es/':'/')+SLUG[g]+'/';return}
     // the game on show tapped again: just bring its "Weh Play?" box back into view
     if(g===state.game&&document.body.dataset.game===g){$('secLast').scrollIntoView({block:'center',behavior:reduceMotion()?'auto':'smooth'});return}
     SND.cancelLater();   // the old game's roll-in sounds stop instead of playing over the new game
@@ -661,7 +661,7 @@ function trendChart(key){
   const max=Math.max(1,...bins.map(b=>b.n)),tot=bins.reduce((a,b)=>a+b.n,0);
   const box=document.createElement('div');box.className='trend';box.dataset.tot=tot;
   const avg=tot/WEEKS,best=bins.reduce((m,b,i)=>b.n>bins[m].n?i:m,0);
-  const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const mon=(window.MN_ES&&MN_ES.dates.months_short)||['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   box.innerHTML='<div class="trend-h"><span>Times played per week</span><span>last 10 weeks · <b>'+tot+'</b> time'+(tot===1?'':'s')+'</span></div>'+
     '<div class="trend-bars">'+(tot?'<i class="trend-avg" style="--a:'+Math.round(avg/max*100)+'%"><span>avg '+(Math.round(avg*10)/10)+'/wk</span></i>':'')+bins.map((b,i)=>'<span class="tb'+(b.n?'':' zero')+(i===WEEKS-1?' now':'')+'" style="--h:'+(b.n?Math.max(12,Math.round(b.n/max*100)):4)+'%;--i:'+i+'" title="Week of '+mon[b.start.getUTCMonth()]+' '+b.start.getUTCDate()+': '+b.n+' of '+b.draws+' draws">'+(b.n?'<em>'+b.n+'</em>':'')+'</span>').join('')+'</div>'+
     '<div class="trend-x">'+bins.map((b,i)=>'<span>'+(i%3===0||i===WEEKS-1?mon[b.start.getUTCMonth()]+' '+b.start.getUTCDate():'')+'</span>').join('')+'</div>'+
@@ -1017,6 +1017,7 @@ function latestSentence(d){
   const n=d.nums.map(String);
   const val=d.game==='boledo'?pad(n[0],2):d.game==='pick3'?n.join('-'):d.game==='fantasy5'?n.map(x=>pad(x,2)).join(' ')+(d.letter?', letter '+d.letter:'')
     :'1st prize '+pad(n[0],4)+(n[1]?', 2nd '+pad(n[1],4):'')+(n[2]?', 3rd '+pad(n[2],4):'');
+  if(window.MN_ES)return MN_ES.latestSentence(d,esc);   // /es/ pages: same sentence in Spanish
   return 'Latest result: <b>'+esc(val)+'</b>, drawn '+day+'.';
 }
 function renderPageLatest(src){
@@ -1305,7 +1306,7 @@ function introFading(){introOn=false;if(ldPending)startLastRoll()}
 /* Last Draw: earlier results beside the winning ball.
    Boledo: up to 6 smaller balls, newest first, as many as fit ("Past 4 Draws"); tap one for its ball card.
    Pick 3: up to 3 earlier draws, each as three mini balls with its day under them ("Past 3 Draws"), as many as fit. */
-const WKD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WKD_LONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const WKD=(window.MN_ES&&MN_ES.dates.days_short)||['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WKD_LONG=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const isoDay=iso=>{const [y,m,d]=iso.split('-').map(Number);return new Date(y,m-1,d)};
 function addRecent(last,all,nBig){
   const d=all[all.length-1],prev=all.slice(0,-1).filter(x=>!x.nodraw).reverse();

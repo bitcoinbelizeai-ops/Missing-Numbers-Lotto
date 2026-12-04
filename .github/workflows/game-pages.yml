@@ -10,7 +10,7 @@ name: Refresh game pages
 on:
   push:
     branches: [main]
-    paths: [draws.json, index.html, scripts/build_game_pages.py]
+    paths: [draws.json, index.html, scripts/build_game_pages.py, scripts/i18n_runtime.js, data/i18n/es.json]
   workflow_dispatch:      # adds a "Run workflow" button on the Actions tab
 
 permissions:
@@ -35,7 +35,7 @@ jobs:
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main   # newest files (another job may have saved meanwhile)
             python3 scripts/build_game_pages.py
-            git add boledo fantasy-5 pick-3 sunday-jackpot
+            git add boledo fantasy-5 pick-3 sunday-jackpot es
             if git diff --cached --quiet; then
               echo "Game pages already up to date."
               exit 0
