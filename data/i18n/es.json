@@ -6,7 +6,6 @@
     "keys": "Each key is the exact English text on the site. {braces} are filled in by the code (numbers, dates, games). Session 2 turns the pieced-together English sentences in app.js into these whole templates.",
     "review": "Strings with ❓ in _review need a local speaker's check."
   },
-
   "_review": {
     "pieza": "Pieza for the $0.05 piece: confirm with Boledo sellers.",
     "sorteos sin jugar": "'{n} sorteos sin jugar' for 'draws out': confirm it sounds natural.",
@@ -14,14 +13,12 @@
     "Boxing Day": "Kept as 'Boxing Day' in Spanish text: confirm (some say 'Día de San Esteban').",
     "Nickname words": "The random nickname ideas (Lucky, Jaguar, Toucan...) stay in English: nicknames can't use accents like Tucán / Manatí."
   },
-
   "page": {
     "Belize Lottery Results: Boledo, Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers": "Resultados de la Lotería de Belice: Bolido (Boledo), Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers",
     "Latest Belize Boledo, Fantasy 5, Pick 3 and Sunday Jackpot results within minutes of each draw, plus which numbers haven't played lately. Free, no account needed.": "Los últimos resultados del Bolido de Belice, Fantasy 5, Pick 3 y Sunday Jackpot a los pocos minutos de cada sorteo, y qué números no han jugado últimamente. Gratis, sin cuenta.",
     "Belize Lottery Missing Numbers": "Lotería de Belice: Missing Numbers",
     "Latest Boledo, Sunday Jackpot, Fantasy 5 and Pick 3 results, and which numbers haven't played lately.": "Los últimos resultados del Bolido, Sunday Jackpot, Fantasy 5 y Pick 3, y qué números no han jugado últimamente."
   },
-
   "game_pages": {
     "boledo": {
       "h1": "Resultados del Bolido de Belice",
@@ -64,7 +61,6 @@
       ]
     }
   },
-
   "home": {
     "Sign up or sign in": "Regístrate o entra",
     "Sign up": "Regístrate",
@@ -138,7 +134,6 @@
     "Tap to play the intro": "Toca para ver la intro",
     "Outside Belize": "Fuera de Belice"
   },
-
   "games": {
     "Boledo": "Bolido",
     "Pick 3": "Pick 3",
@@ -165,7 +160,6 @@
     "{game} is drawn {when}, Belize time.": "El {game} se sortea {when}, hora de Belice.",
     "Next jackpot as shown on BBN Belize's {source}": "Próximo jackpot según {source} de BBN Belize"
   },
-
   "countdown": {
     "Next draw in": "Próximo sorteo en",
     "Drawing now": "Sorteando ahora",
@@ -180,7 +174,6 @@
     "No draw today · {greeting}": "Hoy no hay sorteo · {greeting}",
     "No draw tomorrow · {greeting}": "Mañana no hay sorteo · {greeting}"
   },
-
   "holidays": {
     "New Year's Day": "Año Nuevo",
     "Happy New Year! 🎆": "¡Feliz Año Nuevo! 🎆",
@@ -212,17 +205,57 @@
     "Happy Boxing Day! 🎁": "¡Feliz Boxing Day! 🎁",
     "Happy {holiday}!": "¡Feliz {holiday}!"
   },
-
   "dates": {
-    "days": ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"],
-    "days_short": ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"],
-    "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-    "months_short": ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"],
+    "days": [
+      "domingo",
+      "lunes",
+      "martes",
+      "miércoles",
+      "jueves",
+      "viernes",
+      "sábado"
+    ],
+    "days_short": [
+      "dom",
+      "lun",
+      "mar",
+      "mié",
+      "jue",
+      "vie",
+      "sáb"
+    ],
+    "months": [
+      "enero",
+      "febrero",
+      "marzo",
+      "abril",
+      "mayo",
+      "junio",
+      "julio",
+      "agosto",
+      "septiembre",
+      "octubre",
+      "noviembre",
+      "diciembre"
+    ],
+    "months_short": [
+      "ene",
+      "feb",
+      "mar",
+      "abr",
+      "may",
+      "jun",
+      "jul",
+      "ago",
+      "sep",
+      "oct",
+      "nov",
+      "dic"
+    ],
     "format_long": "{day} {d} de {month} de {year}",
     "format_short": "{dayShort} {d} {monthShort}",
     "example": "Sat, Nov 28 -> sáb 28 nov"
   },
-
   "board": {
     "Weh Play?": "Weh Play?",
     "Latest result": "Último resultado",
@@ -271,7 +304,7 @@
     "{n} numbers have not come out in {range}.": "{n} números no han jugado en {range}.",
     "Every number from {a} to {b} has come out at least once in {range}.": "Todos los números del {a} al {b} han jugado por lo menos una vez en {range}.",
     " The number under each ball shows how many draws it has been waiting. Tap a ball for details.": " El número debajo de cada bola dice cuántos sorteos lleva sin jugar. Toca una bola para ver más.",
-    "{spot} digit": "{spot} dígito",
+    "{spot} digit": "{spot} posición",
     "Every digit has played here.": "Todos los dígitos han jugado aquí.",
     "1 digit has not come out in its spot in {range}.": "1 dígito no ha jugado en su posición en {range}.",
     "{n} digits have not come out in their spot in {range}.": "{n} dígitos no han jugado en su posición en {range}.",
@@ -306,7 +339,6 @@
     "number": "número",
     "digit": "dígito"
   },
-
   "ball_popup": {
     "Not seen in any of the {n} draws we have.": "No ha jugado en ninguno de los {n} sorteos que tenemos.",
     "Last played in the latest draw": "Jugó en el último sorteo",
@@ -323,7 +355,6 @@
     "{n} is back on the waiting list": "{n} volvió a la lista de espera",
     "That didn't undo. Try again.": "No se pudo deshacer. Inténtalo otra vez."
   },
-
   "lucky": {
     "My Lucky Numbers holds up to 12 per game": "Mis números de la suerte guarda hasta 12 por juego",
     "Remove {n} from My Lucky Numbers": "Quitar {n} de Mis números de la suerte",
@@ -348,7 +379,6 @@
     "Keep them on every device with a free account.": "Tenlos en todos tus aparatos con una cuenta gratis.",
     "★ Nice picks! Don't lose them. Create a free account and they'll be on every device you use.": "¡★ Buenos números! No los pierdas. Crea una cuenta gratis y los tendrás en todos los aparatos que uses."
   },
-
   "mixer": {
     "Mixer · {game}": "Mezclador · {game}",
     "Your numbers": "Tus números",
@@ -365,7 +395,6 @@
     "My Lucky Numbers mix": "Mezcla de mis números de la suerte",
     "Share your mix": "Comparte tu mezcla"
   },
-
   "share": {
     "Belize Lottery · {game}": "Lotería de Belice · {game}",
     "Every draw is random. Independent tracker.": "Cada sorteo es al azar. Sitio independiente.",
@@ -373,7 +402,6 @@
     "Share this result": "Compartir este resultado",
     "Press and hold the picture to save or share it.": "Mantén presionada la imagen para guardarla o compartirla."
   },
-
   "settings": {
     "Turn sound on": "Activar sonido",
     "Mute sound": "Silenciar sonido",
@@ -395,7 +423,6 @@
     "Loading the latest results…": "Cargando los últimos resultados…",
     "Loading results…": "Cargando resultados…"
   },
-
   "board_messages": {
     "Sharp eye! Your board is up to date.": "¡Buen ojo! Tu tablero está al día.",
     "That's a winner's habit: every draw counted.": "Eso es hábito de ganador: cada sorteo contado.",
@@ -404,13 +431,11 @@
     "Your board is fresh and ready.": "Tu tablero está fresco y listo.",
     "Board Updated · {date} Added": "Tablero actualizado · {date} agregado"
   },
-
   "past_results": {
     "No draw": "No hubo sorteo",
     "No {game} draws from {from}. Try more weeks or pick a date below.": "No hay sorteos del {game} desde el {from}. Prueba más semanas o escoge una fecha abajo.",
     "See all {game} results ↗": "Ver todos los resultados del {game} ↗"
   },
-
   "add_result": {
     "All results are in": "Ya están todos los resultados",
     "1 result is waiting": "Falta 1 resultado",
@@ -439,7 +464,6 @@
     "That date is in the future.": "Esa fecha es en el futuro.",
     "Choose…": "Escoge…"
   },
-
   "account": {
     "Something went wrong": "Algo salió mal",
     "That code didn't match or has expired.": "Ese código no coincide o ya venció.",
@@ -524,7 +548,6 @@
     "Members can like and comment. It's free and takes a minute.": "Los miembros pueden dar me gusta y comentar. Es gratis y toma un minuto.",
     "Join free": "Únete gratis"
   },
-
   "comments": {
     "Close comments": "Cerrar comentarios",
     "Be kind. No obscenities, phone numbers or links. Every draw is random.": "Sé amable. Nada de groserías, números de teléfono ni enlaces. Cada sorteo es al azar.",
@@ -564,7 +587,6 @@
     "Phone numbers aren't allowed in comments.": "No se permiten números de teléfono en los comentarios.",
     "_admin_only": "Suspend / Tap to suspend / Suspended / '... is suspended. Undo on the members list in Supabase.' are owner-only buttons: stay in English."
   },
-
   "alerts": {
     "Notify me": "Avísame",
     "Allow notifications?": "¿Permitir notificaciones?",
@@ -627,7 +649,6 @@
     "Couldn’t add it. Check your connection and try again.": "No se pudo agregar. Revisa tu conexión e inténtalo otra vez.",
     "Alerts turned off": "Avisos apagados"
   },
-
   "install": {
     "Get the app": "Instala la app",
     "Install app": "Instalar app",
@@ -652,7 +673,6 @@
     "Tap Add to Home screen or Install app": "Toca Agregar a pantalla de inicio o Instalar app",
     "Tap Install or Add": "Toca Instalar o Agregar"
   },
-
   "specials": {
     "Special game": "Juego especial",
     "Special game: {name}, draw {date}": "Juego especial: {name}, sorteo el {date}",
@@ -678,7 +698,6 @@
     "No special games right now.": "Ahora no hay juegos especiales.",
     "_note": "The special game's own text (name, how to play...) comes from data/specials.json, written in Admin. Session 2: add optional Spanish fields there."
   },
-
   "push_alert_titles": {
     "_note": "Sent by scripts/send_alerts.py. Session 2 decides if alerts follow the visitor's language.",
     "WEHPLAY? {game}: {n}": "WEHPLAY? {game}: {n}",
@@ -690,5 +709,35 @@
     "Your Lucky Numbers {list} played!": "¡Tus números de la suerte {list} jugaron!",
     "Your Lucky Number {n} came up in the {prize} prize ⭐": "Tu número de la suerte {n} salió en el {prize} premio ⭐",
     "All 3 spots match your Lucky Numbers: {n}! 🎉": "¡Las 3 posiciones coinciden con tus números de la suerte: {n}! 🎉"
+  },
+  "code_lines": {
+    "_note": "Added in session 2 (4 Dec 2026): lines exactly as app.js writes them, found while testing the /es/ pages.",
+    "Tap for details.": "Toca para ver detalles.",
+    "Tap a ball for details.": "Toca una bola para ver más.",
+    "The number under each ball shows how many draws it has been waiting.": "El número debajo de cada bola dice cuántos sorteos lleva sin jugar.",
+    "The number under each ball shows how many times.": "El número debajo de cada bola dice cuántas veces jugó.",
+    "Only the last 2 digits of the 1st prize count.": "Solo cuentan los últimos 2 dígitos del 1er premio.",
+    "Try more draws.": "Prueba con más sorteos.",
+    "1 draw ago": "hace 1 sorteo",
+    "{n} draws ago": "hace {n} sorteos",
+    "in the latest draw": "en el último sorteo",
+    "played 1 time in {range}": "jugó 1 vez en {range}",
+    "played {n} times in {range}": "jugó {n} veces en {range}",
+    "Show all": "Mostrar todos",
+    "{n} more": "{n} más",
+    "1 time": "1 vez",
+    "{n} times": "{n} veces",
+    "1 week": "1 semana",
+    "{n} weeks": "{n} semanas",
+    "1st prize": "1er premio",
+    "2nd prize": "2do premio",
+    "3rd prize": "3er premio",
+    "Next jackpot {amt}": "Próximo jackpot {amt}",
+    "Digit {n}, {spot} spot": "Dígito {n}, {spot} posición",
+    "avg {n}/wk": "promedio {n}/sem",
+    "Last {n} draws": "Últimos {n} sorteos",
+    "Digit {n}, {spot} spot, drawn {date}": "Dígito {n}, {spot} posición, sorteado el {date}",
+    "{n} in the {spot} spot": "{n} en la {spot} posición",
+    "Missing": "Faltan"
   }
 }

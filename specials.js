@@ -11,8 +11,8 @@
   if(!seg||!sheet)return;
   const $=id=>document.getElementById(id);
   const COLORS=['magenta','teal','orange','silver'];   // none of these is a game's colour (gold, red, green, purple)
-  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-  const DAY=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  const MON=(window.MN_ES&&MN_ES.dates.months_short)||['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const DAY=(window.MN_ES&&MN_ES.dates.days)||['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
   // "2026-12-19T12:00" or "2026-12-19" in Belize time (UTC-6 all year) -> ms
   function bzMs(s,endOfDay){const m=/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(s||''));if(!m)return NaN;
     const h=m[4]!=null?+m[4]:(endOfDay?23:0),mi=m[5]!=null?+m[5]:(endOfDay?59:0);
