@@ -28,7 +28,10 @@ const inApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|Snapchat|TikTok|; wv\)/.
 
 let sub=null,busy=false,installEvt=null,opener=null;
 const load=()=>{try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&Array.isArray(o.games))return o}catch(e){}return null};
-const store=o=>{try{if(o)localStorage.setItem(KEY,JSON.stringify(o));else localStorage.removeItem(KEY)}catch(e){}};
+// alerts come in the language of the page the visitor signed up on (or last opened); 'en' unless /es/
+const PAGE_LANG=document.documentElement.lang==='es'?'es':'en';
+let savedLang=PAGE_LANG;   // 'en' if the database could not take the language yet
+const store=o=>{try{if(o){o.lang=savedLang;localStorage.setItem(KEY,JSON.stringify(o))}else localStorage.removeItem(KEY)}catch(e){}};
 const myGames=()=>{const o=load();const g=o&&o.games.filter(x=>ALL.includes(x));return g&&g.length?g:ALL.slice()};
 const curGame=()=>ALL.includes(document.body.dataset.game)?document.body.dataset.game:'boledo';
 const lucky=games=>{let m={};try{m=(window.bzLucky&&window.bzLucky.get())||{}}catch(e){}
@@ -44,7 +47,10 @@ async function rpc(fn,body){
   if(!r.ok)throw new Error(fn+' '+r.status);
 }
 function keysOf(s){const j=s.toJSON();return{p_endpoint:j.endpoint,p_p256dh:j.keys&&j.keys.p256dh,p_auth:j.keys&&j.keys.auth}}
-const saveRemote=(s,games)=>rpc('push_save',Object.assign(keysOf(s),{p_games:games,p_mine:lucky(games)}));
+const saveRemote=(s,games)=>{const b=Object.assign(keysOf(s),{p_games:games,p_mine:lucky(games)});
+  if(PAGE_LANG!=='es')return rpc('push_save',b);
+  // Spanish page: ask for Spanish alerts; if the database can't take the language yet, save the sign-up anyway (in English)
+  return rpc('push_save',Object.assign({},b,{p_lang:'es'})).then(()=>{savedLang='es'},()=>rpc('push_save',b).then(()=>{savedLang='en'}))};
 
 /* ---------- service worker ---------- */
 let regP=null;
@@ -209,7 +215,9 @@ document.addEventListener('bz-lucky',()=>{if(!sub)return;clearTimeout(syncT);syn
     if(r)sub=await r.pushManager.getSubscription();
     if(sub&&Notification.permission!=='granted')sub=null;
     if(sub){reg().catch(()=>{});                       // keep the worker up to date
-      if(fromAlert)rpc('push_opened',{p_endpoint:sub.endpoint}).catch(()=>{})}
+      if(fromAlert)rpc('push_opened',{p_endpoint:sub.endpoint}).catch(()=>{});
+      // opened in the other language: future alerts follow it
+      const o=load();if(o&&(o.lang||'en')!==PAGE_LANG)saveRemote(sub,myGames()).then(()=>store({games:o.games})).catch(()=>{})}
   }catch(e){}
   paint();
   // first time the Home Screen app opens on an iPhone: offer alerts once

@@ -662,10 +662,11 @@ function trendChart(key){
   const box=document.createElement('div');box.className='trend';box.dataset.tot=tot;
   const avg=tot/WEEKS,best=bins.reduce((m,b,i)=>b.n>bins[m].n?i:m,0);
   const mon=(window.MN_ES&&MN_ES.dates.months_short)||['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const md=t=>window.MN_ES?t.getUTCDate()+' '+mon[t.getUTCMonth()]:mon[t.getUTCMonth()]+' '+t.getUTCDate();   // 'Dec 3' / '3 dic'
   box.innerHTML='<div class="trend-h"><span>Times played per week</span><span>last 10 weeks · <b>'+tot+'</b> time'+(tot===1?'':'s')+'</span></div>'+
-    '<div class="trend-bars">'+(tot?'<i class="trend-avg" style="--a:'+Math.round(avg/max*100)+'%"><span>avg '+(Math.round(avg*10)/10)+'/wk</span></i>':'')+bins.map((b,i)=>'<span class="tb'+(b.n?'':' zero')+(i===WEEKS-1?' now':'')+'" style="--h:'+(b.n?Math.max(12,Math.round(b.n/max*100)):4)+'%;--i:'+i+'" title="Week of '+mon[b.start.getUTCMonth()]+' '+b.start.getUTCDate()+': '+b.n+' of '+b.draws+' draws">'+(b.n?'<em>'+b.n+'</em>':'')+'</span>').join('')+'</div>'+
-    '<div class="trend-x">'+bins.map((b,i)=>'<span>'+(i%3===0||i===WEEKS-1?mon[b.start.getUTCMonth()]+' '+b.start.getUTCDate():'')+'</span>').join('')+'</div>'+
-    (tot?'<p class="trend-sum">Busiest week: <b>'+mon[bins[best].start.getUTCMonth()]+' '+bins[best].start.getUTCDate()+'</b> ('+bins[best].n+' of '+bins[best].draws+' draws). The last bar is the latest week.</p>':'');
+    '<div class="trend-bars">'+(tot?'<i class="trend-avg" style="--a:'+Math.round(avg/max*100)+'%"><span>avg '+(Math.round(avg*10)/10)+'/wk</span></i>':'')+bins.map((b,i)=>'<span class="tb'+(b.n?'':' zero')+(i===WEEKS-1?' now':'')+'" style="--h:'+(b.n?Math.max(12,Math.round(b.n/max*100)):4)+'%;--i:'+i+'" title="Week of '+md(b.start)+': '+b.n+' of '+b.draws+' draws">'+(b.n?'<em>'+b.n+'</em>':'')+'</span>').join('')+'</div>'+
+    '<div class="trend-x">'+bins.map((b,i)=>'<span>'+(i%3===0||i===WEEKS-1?md(b.start):'')+'</span>').join('')+'</div>'+
+    (tot?'<p class="trend-sum">Busiest week: <b>'+md(bins[best].start)+'</b> ('+bins[best].n+' of '+bins[best].draws+' draws). The last bar is the latest week.</p>':'');
   return box;
 }
 

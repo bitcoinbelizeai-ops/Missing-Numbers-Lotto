@@ -376,6 +376,71 @@ def check_secrets(token, private_key):
     return ok
 
 
+# ---------- Spanish alerts (4 Dec 2026) ----------
+# Phones signed up on the /es/ pages get the same alert in Spanish (wording follows data/glossary-es.md:
+# Bolido, jugó, sorteo, tú). English alerts are built first and never change; this only rewrites the text.
+ES_RULES = [
+    # numbers and names inside sentences
+    (r"(\d) in the 1st spot", r"\1 en la 1ra posición"),
+    (r"(\d) in the 2nd spot", r"\1 en la 2da posición"),
+    (r"(\d) in the 3rd spot", r"\1 en la 3ra posición"),
+    (r"\bBoledo\b", "Bolido"),
+    # titles
+    (r" · your numbers hit!$", " · ¡tus números jugaron!"),
+    (r" · your number hit!$", " · ¡tu número jugó!"),
+    (r" · your number came up$", " · salió tu número"),
+    (r"^WEHPLAY\? Results are in", "WEHPLAY? Ya salieron los resultados"),
+    (r"^Draw alerts paused$", "Avisos de sorteo en pausa"),
+    (r"^We'll send a weekly roundup on Sundays instead\. Tap here to get an alert after every draw again\.$",
+     "Ahora te mandamos un resumen semanal los domingos. Toca aquí para volver a recibir un aviso después de cada sorteo."),
+    (r"^This week's missing numbers$", "Los números que faltan esta semana"),
+    (r"^Longest out: (.*)\. Tap to turn draw alerts back on\.$", r"Más tiempo sin jugar: \1. Toca para volver a activar los avisos de sorteo."),
+    # your Lucky Numbers
+    (r"^All 3 spots match your Lucky Numbers: (.*)! 🎉$", r"¡Las 3 posiciones coinciden con tus números de la suerte: \1! 🎉"),
+    (r"^Your Lucky Number (.*) played! 🎉$", r"¡Tu número de la suerte \1 jugó! 🎉"),
+    (r"^Your Lucky Numbers (.*) played! 🎉$", r"¡Tus números de la suerte \1 jugaron! 🎉"),
+    (r"^Your Lucky Number (.*) came up in the 2nd prize ⭐$", r"Tu número de la suerte \1 salió en el 2do premio ⭐"),
+    (r"^Your Lucky Number (.*) came up in the 3rd prize ⭐$", r"Tu número de la suerte \1 salió en el 3er premio ⭐"),
+    (r"^Your (.*) is still out: (\d+\+?) draws →$", r"Tu \1 sigue sin jugar: \2 sorteos →"),
+    # news
+    (r"^(.*) played again! Back-to-back draws →$", r"¡\1 jugó otra vez! Dos sorteos seguidos →"),
+    (r"^(.*) played again, its 2nd time in (\d+) draws →$", r"\1 jugó otra vez, su 2da vez en \2 sorteos →"),
+    (r"^(.*) played 3 draws in a row! →$", r"¡\1 jugó 3 sorteos seguidos! →"),
+    (r"^(.*) played again, back-to-back draws →$", r"\1 jugaron otra vez, dos sorteos seguidos →"),
+    (r"^(.*) again! Same number, back-to-back draws →$", r"¡\1 otra vez! El mismo número, dos sorteos seguidos →"),
+    (r"^(.*) again! Same number, its 2nd time in (\d+) draws →$", r"¡\1 otra vez! El mismo número, su 2da vez en \2 sorteos →"),
+    (r"^(.*), 3 draws in a row! →$", r"\1, ¡3 sorteos seguidos! →"),
+    (r"^(.*) came back after 1 draw! See what's still missing →$", r"¡\1 volvió después de 1 sorteo! Mira lo que todavía falta →"),
+    (r"^(.*) came back after (\d+) draws! See what's still missing →$", r"¡\1 volvió después de \2 sorteos! Mira lo que todavía falta →"),
+    (r"^(\d+) numbers came back after long breaks: (.*) →$", r"\1 números volvieron después de mucho tiempo: \2 →"),
+    (r"^(.*) is now out (\d+) draws, the longest wait in all our (.*) results →$",
+     r"\1 lleva \2 sorteos sin jugar, la espera más larga en todos nuestros resultados del \3 →"),
+    (r"^(.*) hasn't played in (\d+\+?) draws, the longest wait →$", r"\1 no ha jugado en \2 sorteos, la espera más larga →"),
+    (r"^Longest out by spot: (\d) \(1st\), (\d) \(2nd\), (\d) \(3rd\)\. See them all →$",
+     r"Más tiempo sin jugar por posición: \1 (1ra), \2 (2da), \3 (3ra). Míralos todos →"),
+    (r"^(\d+) numbers haven't played in the last (\d+) draws\. See which →$", r"\1 números no han jugado en los últimos \2 sorteos. Mira cuáles →"),
+    # small pieces left inside the lines above
+    (r"\((\d+) draws\)", r"(\1 sorteos)"),
+    (r" and (?=\S)", " y "),
+]
+
+
+def es_line(line):
+    for pat, rep_ in ES_RULES:
+        line = re.sub(pat, rep_, line)
+    return line
+
+
+def to_spanish(payload):
+    """The same alert in Spanish, opening the Spanish page."""
+    out = dict(payload)
+    for k in ("title", "body"):
+        out[k] = "\n".join(es_line(x) for x in payload[k].split("\n"))
+    if out["url"].startswith("/?"):
+        out["url"] = "/es" + out["url"]
+    return out
+
+
 def tidy_sub(s):
     """Clean one sign-up row before use (added 27 Nov 2026, security review).
     Anyone can save a sign-up with the public key, so a row may hold odd data on purpose.
@@ -396,7 +461,8 @@ def tidy_sub(s):
     unopened = s.get("unopened")
     return {"endpoint": s["endpoint"], "p256dh": s["p256dh"], "auth": s["auth"], "games": games, "mine": mine,
             "mode": "weekly" if s.get("mode") == "weekly" else "each",
-            "unopened": unopened if isinstance(unopened, int) and not isinstance(unopened, bool) else 0}
+            "unopened": unopened if isinstance(unopened, int) and not isinstance(unopened, bool) else 0,
+            "lang": "es" if s.get("lang") == "es" else "en"}
 
 
 def main():
@@ -466,6 +532,8 @@ def main():
                     continue
             if not payload:
                 continue
+            if s.get("lang") == "es":
+                payload = to_spanish(payload)
             print(("[dry run] " if dry else "") + f"-> {payload['title']} | {payload['body']}")
             r = "sent" if dry else send(s, payload, private_key)
             if r == "gone":
@@ -487,6 +555,8 @@ def main():
                 continue
             if not payload:
                 continue
+            if s.get("lang") == "es":
+                payload = to_spanish(payload)
             print(("[dry run] " if dry else "") + f"-> {payload['title']} | {payload['body']}")
             r = "sent" if dry else send(s, payload, private_key)
             if r == "gone":
