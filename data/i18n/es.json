@@ -2,7 +2,7 @@
   "_meta": {
     "lang": "es",
     "status": "DRAFT 4 Dec 2026 - not wired into the site yet (session 2). Owner / Belizean Spanish speaker reviews wording first.",
-    "rules": "Follows data/glossary-es.md: Bolido, jugó, tú, dólares, Números que faltan, Mezclador, avisos (never alertas), game names in English.",
+    "rules": "Follows data/glossary-es.md: jugó, tú, dólares, Números que faltan, Mezclador, avisos (never alertas), game names in English.",
     "keys": "Each key is the exact English text on the site. {braces} are filled in by the code (numbers, dates, games). Session 2 turns the pieced-together English sentences in app.js into these whole templates.",
     "review": "Strings with ❓ in _review need a local speaker's check."
   },
@@ -14,19 +14,19 @@
     "Nickname words": "The random nickname ideas (Lucky, Jaguar, Toucan...) stay in English: nicknames can't use accents like Tucán / Manatí."
   },
   "page": {
-    "Belize Lottery Results: Boledo, Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers": "Resultados de la Lotería de Belice: Bolido (Boledo), Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers",
-    "Latest Belize Boledo, Fantasy 5, Pick 3 and Sunday Jackpot results within minutes of each draw, plus which numbers haven't played lately. Free, no account needed.": "Los últimos resultados del Bolido de Belice, Fantasy 5, Pick 3 y Sunday Jackpot a los pocos minutos de cada sorteo, y qué números no han jugado últimamente. Gratis, sin cuenta.",
+    "Belize Lottery Results: Boledo, Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers": "Resultados de la Lotería de Belice: Boledo, Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers",
+    "Latest Belize Boledo, Fantasy 5, Pick 3 and Sunday Jackpot results within minutes of each draw, plus which numbers haven't played lately. Free, no account needed.": "Los últimos resultados del Boledo de Belice, Fantasy 5, Pick 3 y Sunday Jackpot a los pocos minutos de cada sorteo, y qué números no han jugado últimamente. Gratis, sin cuenta.",
     "Belize Lottery Missing Numbers": "Lotería de Belice: Missing Numbers",
-    "Latest Boledo, Sunday Jackpot, Fantasy 5 and Pick 3 results, and which numbers haven't played lately.": "Los últimos resultados del Bolido, Sunday Jackpot, Fantasy 5 y Pick 3, y qué números no han jugado últimamente."
+    "Latest Boledo, Sunday Jackpot, Fantasy 5 and Pick 3 results, and which numbers haven't played lately.": "Los últimos resultados del Boledo, Sunday Jackpot, Fantasy 5 y Pick 3, y qué números no han jugado últimamente."
   },
   "game_pages": {
     "boledo": {
-      "h1": "Resultados del Bolido de Belice",
+      "h1": "Resultados del Boledo de Belice",
       "when": "Se sortea de lunes a viernes a las 9:00 pm, hora de Belice",
-      "title": "Resultados del Bolido de Belice (Boledo): número que jugó hoy | Missing Numbers",
-      "desc": "Último resultado del Bolido de Belice, sorteado de lunes a viernes a las 9:00 pm. Mira el número ganador a los pocos minutos del sorteo, los resultados anteriores y qué números no han jugado últimamente.",
+      "title": "Resultados del Boledo de Belice: número que jugó hoy | Missing Numbers",
+      "desc": "Último resultado del Boledo de Belice, sorteado de lunes a viernes a las 9:00 pm. Mira el número ganador a los pocos minutos del sorteo, los resultados anteriores y qué números no han jugado últimamente.",
       "about": [
-        "El Bolido se sortea de lunes a viernes a las 9:00 pm, hora de Belice. Normalmente no hay sorteo los días feriados.",
+        "El Boledo se sortea de lunes a viernes a las 9:00 pm, hora de Belice. Normalmente no hay sorteo los días feriados.",
         "Esta página muestra cada número ganador a los pocos minutos del sorteo, los resultados anteriores y qué números del 00 al 99 no han jugado últimamente."
       ]
     },
@@ -135,7 +135,7 @@
     "Outside Belize": "Fuera de Belice"
   },
   "games": {
-    "Boledo": "Bolido",
+    "Boledo": "Boledo",
     "Pick 3": "Pick 3",
     "Fantasy 5": "Fantasy 5",
     "Sunday Jackpot": "Sunday Jackpot",
@@ -151,7 +151,9 @@
     "Pays a fixed $3.50 per $0.05 piece (70 times your wager).": "Paga $3.50 fijos por cada pieza de $0.05 (70 veces tu apuesta).",
     "Pays a fixed $90 minimum on a straight match.": "Paga un mínimo fijo de $90 si aciertas Straight (en orden exacto).",
     "If a Sunday draw is postponed, it can be held on Monday instead.": "Si se pospone un sorteo del domingo, puede hacerse el lunes.",
-    "Ordinary Lottery pays $11.00 per $0.15 piece. Sunday Jackpot pays $150 per $0.10 piece for matching the first winning number sequence.": "La lotería ordinaria paga $11.00 por cada pieza de $0.15. El Sunday Jackpot paga $150 por cada pieza de $0.10 si aciertas el primer número ganador completo.",
+    "Ordinary Lottery pays $11.00 per $0.15 piece. Sunday Jackpot pays $150 per $0.10 piece for matching the first winning number sequence.": "La Ordinary Lottery paga $11.00 por cada pieza de $0.15. El Sunday Jackpot paga $150 por cada pieza de $0.10 si aciertas el primer número ganador completo.",
+    "Ordinary Lottery pays $11.00 per $0.15 piece.": "La Ordinary Lottery paga $11.00 por cada pieza de $0.15.",
+    "Sunday Jackpot pays $150 per $0.10 piece for matching the first winning number sequence.": "El Sunday Jackpot paga $150 por cada pieza de $0.10 si aciertas el primer número ganador completo.",
     "Type a number from 00 to 99.": "Escribe un número del 00 al 99.",
     "Type at least the 1st prize number (up to 4 digits).": "Escribe por lo menos el número del 1er premio (hasta 4 dígitos).",
     "Type five different numbers from 1 to 39.": "Escribe cinco números diferentes del 1 al 39.",

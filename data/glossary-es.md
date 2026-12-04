@@ -15,7 +15,7 @@ Types:
 
 | # | Question | Draft choice | Why |
 |---|---|---|---|
-| D1 | "Boledo" or "Bolido" on the Spanish pages? | **Bolido** in text, with "Boledo" in the page title for Google (backed by Facebook, see below) | Every Spanish FB group and page writes Bolido |
+| D1 | "Boledo" or "Bolido" on the Spanish pages? | **Boledo** (OWNER 4 Dec 2026: all game names stay in English) | Spanish FB groups write Bolido, but the owner keeps the English names |
 | D2 | **tú** or **usted**? | **tú** — DECIDED by owner 4 Dec 2026 (Regístrate, Avísame, Escoge, Toca) | Friendly, like the English site. Never "usted" forms (Regístrese, Escoja) and never "vos" |
 | D3 | A number "played": **jugó**, **salió** or **cayó**? | **jugó** ("¿Qué jugó?", "El 42 jugó") (backed by Facebook, see below) | Same idea as Kriol "Weh play?"; Belize pages write "número que jugó hoy" |
 | D4 | Money: **dólares** or **pesos**? | **dólares** — DECIDED by owner 4 Dec 2026. Keep the **$** sign ("$90", "$3.50"); in sentences write "dólares" | Never "pesos" on the site |
@@ -27,7 +27,7 @@ Types:
 | Missing Numbers (site name) | Missing Numbers | KEEP | Brand. First mention can add "(Números que faltan)" |
 | Weh Play? | Weh Play? | KEEP | Kriol, it's the site's voice. Small line under it: "Número que jugó hoy" (Facebook wording) |
 | WEHPLAY? (alert title / app name) | WEHPLAY? | KEEP | |
-| Boledo | Bolido | BZ | See D1; every Spanish FB post writes Bolido |
+| Boledo | Boledo | KEEP ENGLISH | Owner rule 4 Dec 2026: game names stay in English |
 | Pick 3 | Pick 3 | KEEP | Game name |
 | Fantasy 5 | Fantasy 5 | KEEP | Game name |
 | Sunday Jackpot | Sunday Jackpot | KEEP | Game name ("Jackpot del Domingo" only as a helper, if ever) |

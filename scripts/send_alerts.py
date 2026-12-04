@@ -378,13 +378,12 @@ def check_secrets(token, private_key):
 
 # ---------- Spanish alerts (4 Dec 2026) ----------
 # Phones signed up on the /es/ pages get the same alert in Spanish (wording follows data/glossary-es.md:
-# Bolido, jugó, sorteo, tú). English alerts are built first and never change; this only rewrites the text.
+# game names stay in English, jugó, sorteo, tú). English alerts are built first and never change; this only rewrites the text.
 ES_RULES = [
-    # numbers and names inside sentences
+    # numbers inside sentences (game names stay in English: owner rule 4 Dec 2026)
     (r"(\d) in the 1st spot", r"\1 en la 1ra posición"),
     (r"(\d) in the 2nd spot", r"\1 en la 2da posición"),
     (r"(\d) in the 3rd spot", r"\1 en la 3ra posición"),
-    (r"\bBoledo\b", "Bolido"),
     # titles
     (r" · your numbers hit!$", " · ¡tus números jugaron!"),
     (r" · your number hit!$", " · ¡tu número jugó!"),
