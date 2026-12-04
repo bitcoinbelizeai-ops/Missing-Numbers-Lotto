@@ -1783,3 +1783,14 @@ html.easy .lang-b a,html.easy .lang-b span{font-size:14px;height:28px;min-width:
 .lang-offer a{display:inline-flex;align-items:center;min-height:32px;padding:0 6px;color:var(--gold-ink);text-decoration:underline;text-underline-offset:3px}
 .lang-offer button{width:32px;height:32px;border:0;border-radius:50%;background:none;color:var(--muted);font:600 20px/1 var(--f-body);cursor:pointer}
 .lang-offer a:focus-visible,.lang-offer button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px;border-radius:8px}
+
+/* Account button matches the round top icons (4 Dec 2026).
+   Signed out: person icon in a 44px see-through circle at every width (was a "Sign up" pill from 400px up).
+   Signed in: same see-through circle with the first letter in gold and a thin gold ring (was a solid gold ball),
+   so "Get the app" stays the one standout button. The name is still read out from aria-label. */
+.acctbtn:not(.me){width:44px;padding:0;justify-content:center}
+.acctbtn:not(.me) #acctBtnTxt{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.acctbtn svg{width:20px;height:20px}
+.acctbtn.me{background:rgba(255,255,255,.1);border:1.5px solid var(--gold);color:var(--gold-hi);font:700 18px var(--f-brand)}
+html.easy .acctbtn.me{font-size:19px}
+.acctbtn.me:hover,.acctbtn.me:focus-visible{background:rgba(255,255,255,.2)}
