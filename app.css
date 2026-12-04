@@ -1673,3 +1673,71 @@ body[data-game="pick3"] .lastdraw .recent.below{grid-column:1/-1;width:100%}
   body[data-game="fantasy5"] .lastdraw .letter{width:32px;height:32px;font-size:18px}
   body[data-game="pick3"] .lastdraw:has(.recent.below) .tile.sm{width:60px}
 }
+
+/* ---------- special games badge + pop-up (specials.js, data/specials.json; 4 Dec 2026) ----------
+   A round badge where the four game buttons meet, only while a special game is on. */
+.games{position:relative}
+.games .spec-badge,.games .spec-badge:hover{display:block;min-height:0;opacity:1;border:0;box-shadow:none;transform:translate(-50%,-50%)}
+.games .spec-badge{--c-hi:#ffb8dc;--c-main:#d81b72;--c-deep:#7a0a3f;--c-ink:#8a0c48;
+  position:absolute;left:50%;top:50%;z-index:3;width:76px;height:76px;margin:0;padding:0;border:0;border-radius:50%;
+  transform:translate(-50%,-50%);background:none;color:inherit;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  animation:specpop .6s cubic-bezier(.2,1.4,.4,1) .9s both}
+.games .spec-badge[data-color="teal"]{--c-hi:#a5f3e8;--c-main:#0fa595;--c-deep:#065a52;--c-ink:#05524b}
+.games .spec-badge[data-color="orange"]{--c-hi:#ffd0a1;--c-main:#f2711c;--c-deep:#8f3a05;--c-ink:#8f3a05}
+.games .spec-badge[data-color="silver"]{--c-hi:#ffffff;--c-main:#b9c3d1;--c-deep:#5d6b80;--c-ink:#33415a}
+@keyframes specpop{from{opacity:0;transform:translate(-50%,-50%) scale(.4)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.spec-coin{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;border-radius:50%;overflow:hidden;
+  background:radial-gradient(circle at 32% 28%,var(--c-hi) 0,var(--c-main) 26%,var(--c-main) 56%,var(--c-deep) 100%);
+  box-shadow:0 0 0 3px #0b3f8c,0 0 0 4.5px rgba(255,240,184,.9),0 8px 18px rgba(0,0,0,.55),inset -4px -6px 10px rgba(0,0,0,.25)}
+.spec-coin::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.55) 50%,transparent 60%);
+  transform:translateX(-120%);animation:specglint 7s ease-out 2s infinite}
+@keyframes specglint{0%,82%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.spec-face{display:flex;align-items:center;justify-content:center;width:64%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 -1px 3px rgba(0,0,0,.2)}
+.spec-amt{font:800 19px/1 var(--f-brand);letter-spacing:-.03em;color:var(--c-ink)}
+.spec-amt.long{font-size:14px}
+.spec-tag{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);padding:3px 8px 2px;border-radius:999px;white-space:nowrap;
+  font:700 12px/1.1 var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:#fff;background:var(--c-deep);
+  border:1.5px solid #fff0b8;box-shadow:0 2px 5px rgba(0,0,0,.4)}
+.games .spec-badge:hover .spec-coin,.games .spec-badge:focus-visible .spec-coin{box-shadow:0 0 0 3px #0b3f8c,0 0 0 4.5px var(--gold-hi),0 0 22px rgba(255,214,90,.7),0 8px 18px rgba(0,0,0,.55),inset -4px -6px 10px rgba(0,0,0,.25)}
+.games .spec-badge:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+.games .spec-badge:active{transform:translate(-50%,-50%) scale(.94)}
+/* wide screens (4 buttons in a row): the row opens a gap in the middle for the badge */
+@media (min-width:701px){.games.has-spec{grid-template-columns:repeat(2,minmax(0,1fr)) 72px repeat(2,minmax(0,1fr))}
+  .games.has-spec>button[data-g]:nth-child(3){grid-column:4}
+  .games.has-spec>button[data-g]{flex-direction:column;justify-content:center;text-align:center;gap:8px;padding:14px 8px}
+  .games.has-spec .gtxt{align-items:center;max-width:100%}
+  .games .spec-badge{width:68px;height:68px}.spec-amt{font-size:17px}}
+@media (prefers-reduced-motion:reduce){.games .spec-badge,.spec-coin::after{animation:none}}
+html.easy .spec-tag{font-size:13px}
+
+.spec-sheet .sheet-in{max-height:88dvh}
+.sp-list{display:flex;flex-direction:column;gap:14px}
+.sp-card{--c-hi:#ffb8dc;--c-main:#d81b72;--c-deep:#7a0a3f;--c-ink:#8a0c48;display:flex;flex-direction:column;gap:12px;padding:14px;border-radius:16px;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--c-main) 26%,transparent),rgba(0,0,0,.18));border:1px solid color-mix(in srgb,var(--c-hi) 55%,transparent)}
+.sp-card[data-color="teal"]{--c-hi:#a5f3e8;--c-main:#0fa595;--c-deep:#065a52;--c-ink:#05524b}
+.sp-card[data-color="orange"]{--c-hi:#ffd0a1;--c-main:#f2711c;--c-deep:#8f3a05;--c-ink:#8f3a05}
+.sp-card[data-color="silver"]{--c-hi:#ffffff;--c-main:#b9c3d1;--c-deep:#5d6b80;--c-ink:#33415a}
+.sp-top{display:flex;align-items:center;gap:14px}
+.sp-coin{flex:0 0 64px;width:64px;height:64px}
+.sp-coin::after{display:none}
+.sp-coin .spec-amt{font-size:17px}
+.sp-head{min-width:0}
+.sp-name{margin:0;font:800 24px/1.05 var(--f-brand);letter-spacing:-.01em;color:#fff}
+.sp-meta{margin:4px 0 0;font:600 16px/1.3 var(--f-label);letter-spacing:.02em;color:var(--gold-ink)}
+.sp-when{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:12px;background:rgba(3,20,58,.45);border:1px solid var(--line)}
+.sp-when-lbl{font:700 13px var(--f-label);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.sp-when-big{font:700 22px/1.15 var(--f-label);letter-spacing:.02em;color:#fff}
+.sp-when-sub{font:600 15px var(--f-label);color:var(--ok)}
+.sp-balls{display:flex;gap:8px;margin-top:6px}
+.sp-balls .tile{width:52px;--hi:var(--c-hi);--main:var(--c-main);--deep:var(--c-deep)}
+.sp-balls .tile span{font-size:22px}
+.sp-sec h3{margin:0 0 2px;font:700 15px var(--f-label);letter-spacing:.12em;text-transform:uppercase;color:var(--gold-ink)}
+.sp-sec p{margin:0;font-size:15.5px;line-height:1.45;color:var(--cream)}
+.sp-go{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:10px 16px;border-radius:999px;text-decoration:none;
+  font:700 17px var(--f-label);letter-spacing:.06em;text-transform:uppercase;color:#1b1300;background:linear-gradient(180deg,#ffe27a,#f2b705);
+  box-shadow:0 4px 10px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.6)}
+.sp-go svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sp-go:hover,.sp-go:focus-visible{filter:brightness(1.06);outline:2px solid #fff;outline-offset:2px}
+.sp-fine{margin:0;font-size:13px;line-height:1.4;color:var(--muted)}
+html.easy .sp-sec p{font-size:17px}
+html.easy .sp-fine{font-size:14.5px}

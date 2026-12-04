@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=81d6cd99">
+<link rel="stylesheet" href="app.css?v=233a2263">
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
@@ -186,6 +186,14 @@
       <div class="pickdots" id="pickDots" aria-hidden="true"></div>
       <div class="pickbtns"><button type="button" class="btn ghost" id="pickBack">Back</button><button type="button" class="btn" id="pickNext">Continue</button></div>
       <button type="button" class="pickdone" id="pickDone">Done</button>
+    </div>
+  </div>
+  <div class="sheet spec-sheet" id="specSheet" hidden role="dialog" aria-modal="true" aria-labelledby="spTitle">
+    <div class="sheet-in">
+      <span class="sheet-grab" aria-hidden="true"></span>
+      <div class="sheet-head"><div class="sheet-txt"><h2 id="spTitle">Special game</h2><p>A limited-time draw from the lottery</p></div><button type="button" class="sheet-x" id="spClose" aria-label="Close special game">×</button></div>
+      <div class="sp-list" id="spList"></div>
+      <p class="sp-fine">Missing Numbers is an independent tracker, not part of Belize Government Lotteries Ltd. Check details with your seller before you buy. 18+ only. Play responsibly.</p>
     </div>
   </div>
   <div class="sheet talk-sheet" id="talkSheet" hidden role="dialog" aria-modal="true" aria-labelledby="tkTitle">
@@ -376,9 +384,10 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=6b643ff3"></script>
+<script src="app.js?v=7ca193c1"></script>
 <script src="alerts.js?v=3"></script>
 <script src="talk.js?v=5"></script>
+<script src="specials.js?v=92ada393"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2d68bb40cc3649e2bfbaef4248ad0dd8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>

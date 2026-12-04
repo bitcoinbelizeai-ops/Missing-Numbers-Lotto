@@ -392,6 +392,7 @@ function otherWarnings(){
   const out=[],now=Date.now(),today=bz().iso;
   if(loadErr)out.push([true,'Can\'t load the results file',loadErr]);
   if(sideErr)out.push([false,'Some checks could not load',sideErr]);
+  specWarnings().forEach(w=>out.push(w));
   if(talkFlagged)out.push([false,talkFlagged+' comment'+(talkFlagged===1?'':'s')+' to review','Reported by members. See the Comments box below.']);
   // GitHub jobs: the newest run of each job
   if(runs){const seen={};runs.forEach(r=>{if(seen[r.name]||r.status!=='completed')return;seen[r.name]=1;
@@ -450,6 +451,7 @@ async function refreshAttention(first){
     first?null:load().then(()=>{loadErr=''}).catch(e=>{loadErr=e.message}),
     ghJson('data/bbn-results.json').then(j=>{bbnData=j}).catch(e=>errs.push(e.message)),
     ghJson('data/holidays.json').then(j=>{holidays=j||{days:{}};showHolidays()}).catch(e=>errs.push(e.message)),
+    ghJson(SPEC_PATH).then(j=>{specials=j||{specials:[]};showSpecials()}).catch(e=>errs.push(e.message)),
     Date.now()-runsAt>10*60000?loadRuns().catch(e=>errs.push(e.message)):null]);
   sideErr=errs.length?'Couldn\'t read: '+errs.join(', ')+'.':'';
   if(first&&current)loadErr='';
@@ -510,10 +512,89 @@ $('holSave').onclick=async()=>{
   finally{$('holSave').disabled=false}
 };
 
+/* ---------- Special games & offers box: data/specials.json (4 Dec 2026) ----------
+   The site (specials.js) shows each one as a badge from showFrom until removeAt, then hides it by itself;
+   the "Remove expired specials" job deletes expired entries every morning. Times are Belize time. */
+const SPEC_PATH='data/specials.json';let specials=null,specEdit=null;
+const SPEC_FIELDS={name:'spName',badge:'spBadge',color:'spColor',prize:'spPrize',price:'spPrice',drawAt:'spDraw',removeAt:'spRemove',showFrom:'spFrom',
+  result:'spResult',play:'spPlay',where:'spWhere',claim:'spClaim',extra:'spExtra',link:'spLink',linkText:'spLinkText'};
+function specMs(v,endOfDay){const m=/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v||''));if(!m)return NaN;
+  return Date.UTC(+m[1],+m[2]-1,+m[3],(m[4]!=null?+m[4]:(endOfDay?23:0))+6,m[5]!=null?+m[5]:(endOfDay?59:0))}
+function specWhen(v){const t=specMs(v,true);if(isNaN(t))return '?';const d=new Date(t-6*3600e3),iso=d.toISOString().slice(0,10),h=d.getUTCHours(),mi=d.getUTCMinutes();
+  return fmtDay(iso)+(iso.slice(0,4)!==bz().iso.slice(0,4)?' '+iso.slice(0,4):'')+(String(v).includes('T')?' '+((h%12)||12)+':'+pad(mi,2)+(h<12?' am':' pm'):'')}
+function specState(s,now){const from=s.showFrom?specMs(s.showFrom):-Infinity,until=specMs(s.removeAt,true),at=specMs(s.drawAt);
+  if(!isNaN(until)&&now>=until)return['Expired (removed from the site)','past'];
+  if(now<from)return['Not showing yet','soon'];
+  if(!isNaN(at)&&now>=at)return[String(s.result||'').trim()?'Drawn · showing the winning number':'Drawn · type the winning number','due'];
+  return['Showing on the site now','live']}
+function specWarnings(){const out=[],now=Date.now();
+  ((specials&&specials.specials)||[]).forEach(s=>{const at=specMs(s.drawAt),until=specMs(s.removeAt,true);
+    if(!isNaN(at)&&now>=at+30*60000&&(isNaN(until)||now<until)&&!String(s.result||'').trim())
+      out.push([false,'Add the winning number: '+(s.name||'special game'),'It was drawn '+specWhen(s.drawAt)+'. Open "Special games & offers", tap Edit and type the winning number so members see it.'])});
+  return out}
+function showSpecials(){
+  const box=$('specList');if(!box||!specials)return;box.innerHTML='';const now=Date.now();
+  const all=(specials.specials||[]).slice().sort((a,b)=>(specMs(a.drawAt)||0)-(specMs(b.drawAt)||0));
+  const live=all.filter(s=>specState(s,now)[1]!=='past'&&specState(s,now)[1]!=='soon').length;$('specCount').textContent=live?live+' on':'';
+  if(!all.length){box.innerHTML='<p class="help">No special games. The site shows the four games only.</p>';return}
+  all.forEach(s=>{const [st,cls]=specState(s,now);const it=document.createElement('div');it.className='item hol'+(cls==='past'?' past':'');
+    const stack=document.createElement('div');stack.className='stack';
+    const top=document.createElement('span');const b=document.createElement('b');b.textContent=(s.badge?s.badge+' · ':'')+(s.name||'(no name)');top.appendChild(b);stack.appendChild(top);
+    const why=document.createElement('span');why.className='why';why.textContent=st+(s.result?' ('+s.result+')':'');stack.appendChild(why);
+    const sm=document.createElement('small');sm.textContent='Draw '+specWhen(s.drawAt)+' · removed '+specWhen(s.removeAt)+(s.showFrom?' · shows from '+specWhen(s.showFrom):'');stack.appendChild(sm);
+    it.appendChild(stack);
+    const btns=document.createElement('div');btns.className='btns';
+    const ed=document.createElement('button');ed.textContent='Edit';ed.onclick=()=>{specEdit=s.id;Object.entries(SPEC_FIELDS).forEach(([k,id])=>{$(id).value=s[k]||(k==='color'?'magenta':'')});
+      $('specFormTitle').textContent='Edit special game';$('spSave').textContent='Save changes';$('spCancel').hidden=false;$('specFold').open=true;$('spName').scrollIntoView({behavior:'smooth',block:'center'})};
+    btns.appendChild(ed);
+    btns.appendChild(tapTwice('Remove','Tap again to remove',async()=>{await specCommit(d=>{d.specials=d.specials.filter(x=>x.id!==s.id)},'Admin: remove special '+s.id);msg($('spMsg'),'Removed '+(s.name||s.id)+'.','ok')}));
+    it.appendChild(btns);box.appendChild(it)});
+}
+async function specCommit(change,message){
+  for(let attempt=0;attempt<3;attempt++){
+    const url=API.replace(/draws\.json$/,SPEC_PATH);
+    const r=await fetch(url+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}});
+    let sha,data;
+    if(r.status===404){data={note:'Special games and limited-time offers. Edit from the Admin page.',specials:[]}}
+    else if(!r.ok)throw new Error('Could not read '+SPEC_PATH+' ('+r.status+')');
+    else{const j=await r.json();sha=j.sha;data=JSON.parse(b64dec(j.content));if(!Array.isArray(data.specials))data.specials=[]}
+    change(data);data.updated=bz().iso;
+    const w=await fetch(url,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({message,content:b64enc(JSON.stringify(data,null,1)+'\n'),branch:BRANCH},sha?{sha}:{}))});
+    if(w.ok){specials=data;showSpecials();renderAttention();return}
+    if(w.status!==409&&w.status!==422||attempt===2)throw new Error(w.status===403||w.status===404?'The key can\'t save '+SPEC_PATH+'. Check it has Contents: Read and write.':'GitHub error '+w.status);
+  }
+}
+function specReset(){specEdit=null;Object.values(SPEC_FIELDS).forEach(id=>{$(id).value=''});$('spColor').value='magenta';
+  $('specFormTitle').textContent='Add a special game';$('spSave').textContent='Add special';$('spCancel').hidden=true}
+$('spCancel').onclick=()=>{specReset();$('spMsg').className='msg'};
+// a new special: removal defaults to 3 days after the draw (so members can still see the winning number)
+$('spDraw').addEventListener('change',()=>{const v=$('spDraw').value;if(specEdit||$('spRemove').value||!/^\d{4}-\d{2}-\d{2}T/.test(v))return;$('spRemove').value=addDays(v.slice(0,10),3)+'T23:59'});
+$('spSave').onclick=async()=>{
+  const v={};Object.entries(SPEC_FIELDS).forEach(([k,id])=>{v[k]=String($(id).value||'').trim()});
+  const err=t=>msg($('spMsg'),t,'err');
+  if(!v.name)return err('Type the name of the game.');
+  if(!v.badge)return err('Type the badge text, for example $1M.');
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v.drawAt))return err('Pick the draw date and time.');
+  if(!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(v.removeAt))return err('Pick when to remove it from the site.');
+  if(specMs(v.removeAt)<=specMs(v.drawAt))return err('"Remove from site" must be after the draw.');
+  if(v.showFrom&&specMs(v.showFrom)>specMs(v.drawAt))return err('"Show on site from" must be before the draw.');
+  if(v.link&&!/^https:\/\/[^\s"'<>]+$/i.test(v.link))return err('The button link must start with https://');
+  if(!v.link)v.linkText='';
+  const item={};Object.keys(SPEC_FIELDS).forEach(k=>{if(v[k]||k==='result')item[k]=v[k]});
+  $('spSave').disabled=true;
+  try{msg($('spMsg'),'Saving…');const old=specEdit;
+    item.id=old||(v.name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'special')+'-'+v.drawAt.slice(0,10);
+    await specCommit(d=>{const i=d.specials.findIndex(x=>x.id===item.id);if(i>=0)d.specials[i]=item;else d.specials.push(item)},(old?'Admin: edit special ':'Admin: add special ')+item.id);
+    msg($('spMsg'),(old?'Saved ':'Added ')+v.name+'. Phones pick it up within about 10 minutes.','ok');specReset()}
+  catch(e){msg($('spMsg'),'Not saved: '+e.message,'err')}
+  finally{$('spSave').disabled=false}
+};
+
 async function start(){
   token=getTok();if(!acted)scrollTo(0,0);
-  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
-  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;talkStart();$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
+  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;$('specBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
+  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;talkStart();$('specBox').hidden=$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
   $('keyExp').value=getExp();
   try{await load();loadErr=''}catch(e){loadErr=e.message;renderAttention();msg($('msg'),e.message,'err')}
   refreshAttention(true);

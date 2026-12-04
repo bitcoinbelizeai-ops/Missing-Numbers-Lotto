@@ -1,0 +1,43 @@
+name: Remove expired specials
+
+# Deletes special games / offers whose "removeAt" time has passed from data/specials.json
+# (scripts/expire_specials.py). The site already hides them by itself at that moment;
+# this keeps the file tidy so the Admin page and the site start clean.
+
+on:
+  schedule:
+    # Times are UTC. Belize is UTC-6 all year: 12:05 am and 6:41 am Belize every day.
+    - cron: "5 6 * * *"
+    - cron: "41 12 * * *"
+  workflow_dispatch:      # adds a "Run workflow" button on the Actions tab
+
+permissions:
+  contents: write
+
+concurrency:
+  group: results-write   # shared with the other jobs that save to the repo
+  cancel-in-progress: false
+
+jobs:
+  expire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Get the site files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned to its exact version
+
+      - name: Remove expired specials
+        run: python3 scripts/expire_specials.py
+
+      - name: Save
+        run: |
+          git config user.name "results-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/specials.json
+          if git diff --cached --quiet; then
+            echo "Nothing changed."
+          else
+            git commit -m "Remove expired specials $(date -u +%Y-%m-%d)"
+            git pull --rebase --quiet || true
+            git push
+          fi

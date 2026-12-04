@@ -129,7 +129,7 @@ ORDER.forEach(g=>{const b=document.createElement('button');b.type='button';b.dat
     SND.cancelLater();   // the old game's roll-in sounds stop instead of playing over the new game
     state.game=g;savePrefs();
     // show the tapped game as chosen straight away; the page is rebuilt right after that paint
-    seg.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));
+    seg.querySelectorAll('button[data-g]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.g===g));
     afterPaint(()=>{if(state.game!==g)return;
       setup();$('dDate').value=nextMissingDate(g);$('addMsg').textContent='';checkDate();render();
       // bring the Last Draw box to the middle of the screen so the new game's result is in view
@@ -1026,7 +1026,7 @@ function renderPageLatest(src){
 }
 function render(){
   const G=GAMES[state.game],W=curWin();
-  seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===state.game));
+  seg.querySelectorAll('button[data-g]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.g===state.game));
   const RANGE=state.missRange[state.game]||null;
   $('winSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',RANGE?b.dataset.w==='cal':b.dataset.w===W));
   $('addForm').hidden=!state.canWrite;
@@ -2064,7 +2064,7 @@ whenLibrary(async ok=>{
    as it does with the X. Typing fields and the emoji row never start a swipe. */
 (()=>{
   const POPS=[['talkSheet','tkClose'],['acctSheet','acClose'],['bellSheet','bsClose'],['ballSheet','sheetClose'],
-    ['mixBox','mixClose'],['shareBox','shareClose'],['resBox','resClose'],['pickBox','pickDone']];
+    ['mixBox','mixClose'],['shareBox','shareClose'],['resBox','resClose'],['pickBox','pickDone'],['specSheet','spClose']];
   const root=document.documentElement;
   const pops=POPS.map(([id,c])=>({ov:document.getElementById(id),closeId:c})).filter(p=>p.ov);
   let anyOpen=false;
