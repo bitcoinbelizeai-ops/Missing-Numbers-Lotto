@@ -332,6 +332,8 @@ def build_es(home, game, draws, es, i18n_ver):
         page = sub_once(rf'<a href="/{GAMES[g]["slug"]}/">', f'<a href="/es/{GAMES[g]["slug"]}/">', page, "game link")
     page = sub_once(rf'<a href="/es{path}">', f'<a href="/es{path}" aria-current="page">', page, "current link")
     page = translate_static(page, flat)
+    # privacy and terms links go to the Spanish copies
+    page = page.replace('href="terms.html"', 'href="es/terms.html"').replace('href="privacy.html"', 'href="es/privacy.html"')
     # Spanish layer loads first, so app.js draws straight into Spanish
     page = sub_once(r'(<script src="app\.js[^"]*"></script>)', rf'<script src="es/i18n.js?v={i18n_ver}"></script>\n\1', page, "app.js tag")
     return page
