@@ -1,0 +1,24 @@
+{
+ "note": "Special games and limited-time offers. Each one shows as a round badge in the middle of the game buttons from 'showFrom' until 'removeAt' (Belize time), then the site goes back to normal by itself. The 'Remove expired specials' job also deletes expired entries from this file every morning. Edit from the Admin page.",
+ "updated": "2026-12-04",
+ "specials": [
+  {
+   "id": "million-dalla-2026",
+   "name": "Million Dalla Jackpot",
+   "badge": "$1M",
+   "color": "magenta",
+   "prize": "BZ$1,000,000, tax-free",
+   "price": "$5 a ticket",
+   "play": "Pick any 4-digit number from 0000 to 9999. Each extra number on the same ticket is another $5.",
+   "drawAt": "2026-12-19T12:00",
+   "showFrom": "2026-12-04",
+   "removeAt": "2026-12-22T23:59",
+   "where": "Over 500 lottery sub-agents across Belize, the Fi We Boledo app, or online at fiweboledo.bz (pay with DigiWallet). Buying online keeps an electronic copy of your ticket. Sales close on draw day, Saturday 19 December.",
+   "claim": "Keep your ticket. Winners claim at the Belize Government Lotteries office, 11223 Hummingbird Highway, Belmopan, with ID, within 30 days of the draw. If more than one ticket has the winning number, the million is shared equally.",
+   "extra": "Christmas special, once a year. Last year's winning number was 4485 (9 winners, about $111,111 each). The draw is shown on the usual lottery channels.",
+   "link": "https://fiweboledo.bz",
+   "linkText": "Buy online at fiweboledo.bz",
+   "result": ""
+  }
+ ]
+}

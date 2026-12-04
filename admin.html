@@ -22,8 +22,8 @@ header h1 em{font-style:normal;color:var(--yellow)}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:12px}
 h2{margin:0;font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
 label{font-size:15.5px;color:var(--muted);display:flex;flex-direction:column;gap:6px}
-input,select{font:600 18px Barlow,sans-serif;color:var(--cream);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
-input:focus,select:focus{outline:2px solid var(--gold);outline-offset:1px}
+input,select,textarea{font:600 18px Barlow,sans-serif;color:var(--cream);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-width:0}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
 .btn{font:700 16px "Barlow Condensed",sans-serif;letter-spacing:.1em;text-transform:uppercase;border:0;border-radius:999px;padding:11px 20px;cursor:pointer;color:#2a1d00;background:linear-gradient(180deg,var(--gold-hi),var(--gold) 50%,var(--gold-deep));box-shadow:0 2px 8px rgba(0,0,0,.4)}
 .btn.ghost{background:none;color:var(--gold);border:1px solid var(--gold);box-shadow:none}
 .btn:disabled{opacity:.5;cursor:not-allowed}
@@ -281,6 +281,35 @@ h3.week:first-child{margin-top:0}
     </div></details>
   </section>
 
+  <section class="panel" id="specBox" hidden>
+    <details class="fold" id="specFold"><summary><h2>Special games &amp; offers <span class="count" id="specCount"></span></h2></summary>
+    <div class="fold-body">
+    <p class="help">One-off games like the Christmas <b>Million Dalla Jackpot</b>. While one is on, members see a round badge in the middle of the four game buttons; tapping it opens the details. At <b>Remove from site</b> the badge goes away by itself and the site is back to normal (a daily job also deletes the old entry). After the draw, type the <b>winning number</b> so members see it until it's removed. Times are Belize time.</p>
+    <div class="list" id="specList"></div>
+    <hr class="sep">
+    <h2 id="specFormTitle">Add a special game</h2>
+    <div class="hol-form">
+      <label class="wide">Name<input type="text" id="spName" maxlength="40" placeholder="Million Dalla Jackpot"></label>
+      <label>Badge text (up to 5)<input type="text" id="spBadge" maxlength="5" placeholder="$1M"></label>
+      <label>Badge colour (never a game's colour)<select id="spColor"><option value="magenta">Magenta</option><option value="teal">Teal</option><option value="orange">Orange</option><option value="silver">Silver</option></select></label>
+      <label>Prize<input type="text" id="spPrize" maxlength="60" placeholder="BZ$1,000,000, tax-free"></label>
+      <label>Ticket price<input type="text" id="spPrice" maxlength="40" placeholder="$5 a ticket"></label>
+      <label>Draw date and time<input type="datetime-local" id="spDraw"></label>
+      <label>Remove from site<input type="datetime-local" id="spRemove"></label>
+      <label>Show on site from (empty = right away)<input type="date" id="spFrom"></label>
+      <label>Winning number (after the draw)<input type="text" id="spResult" maxlength="12" inputmode="numeric" placeholder="4485"></label>
+      <label class="wide">How to play<textarea id="spPlay" rows="2" maxlength="400" placeholder="Pick any 4-digit number from 0000 to 9999."></textarea></label>
+      <label class="wide">Where to buy<textarea id="spWhere" rows="3" maxlength="500"></textarea></label>
+      <label class="wide">How to claim<textarea id="spClaim" rows="3" maxlength="500"></textarea></label>
+      <label class="wide">Good to know (optional)<textarea id="spExtra" rows="2" maxlength="400"></textarea></label>
+      <label>Button link (https://, optional)<input type="url" id="spLink" maxlength="200" placeholder="https://fiweboledo.bz"></label>
+      <label>Button text<input type="text" id="spLinkText" maxlength="40" placeholder="Buy online at fiweboledo.bz"></label>
+    </div>
+    <div class="row"><button class="btn" id="spSave">Add special</button><button class="btn ghost" id="spCancel" hidden>Cancel</button></div>
+    <div class="msg" id="spMsg" role="status"></div>
+    </div></details>
+  </section>
+
   <section class="panel" id="allBox" hidden>
     <details class="fold" id="allFold"><summary><h2>All past results · <span id="allGame">Boledo</span> <span class="count" id="allCount"></span></h2></summary>
     <div class="fold-body">
@@ -326,7 +355,7 @@ h3.week:first-child{margin-top:0}
 
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="admin.js?v=13"></script>
+<script src="admin.js?v=14"></script>
 
 </body>
 </html>
