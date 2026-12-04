@@ -2064,7 +2064,7 @@ whenLibrary(async ok=>{
    as it does with the X. Typing fields and the emoji row never start a swipe. */
 (()=>{
   const POPS=[['talkSheet','tkClose'],['acctSheet','acClose'],['bellSheet','bsClose'],['ballSheet','sheetClose'],
-    ['mixBox','mixClose'],['shareBox','shareClose'],['resBox','resClose'],['pickBox','pickDone'],['specSheet','spClose']];
+    ['mixBox','mixClose'],['shareBox','shareClose'],['resBox','resClose'],['pickBox','pickDone'],['specSheet','spClose'],['appSheet','apClose']];
   const root=document.documentElement;
   const pops=POPS.map(([id,c])=>({ov:document.getElementById(id),closeId:c})).filter(p=>p.ov);
   let anyOpen=false;

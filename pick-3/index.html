@@ -34,7 +34,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="app.css?v=b8a7732d">
+<link rel="stylesheet" href="app.css?v=b7f9f340">
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
@@ -44,7 +44,10 @@
 
   <main id="main">
   <div class="top" id="secGames">
-    <button type="button" class="acctbtn" id="acctBtn" hidden aria-label="Sign up or sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg><span id="acctBtnTxt">Sign up</span></button>
+    <div class="topleft">
+      <button type="button" class="acctbtn" id="acctBtn" hidden aria-label="Sign up or sign in"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M4.8 19.5c1.2-3.6 4-5.4 7.2-5.4s6 1.8 7.2 5.4"/></svg><span id="acctBtnTxt">Sign up</span></button>
+      <button type="button" class="appbtn" id="appBtn" hidden aria-haspopup="dialog" aria-label="Get the app: add Missing Numbers to your Home Screen"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.6"/><path d="M12 7.5v7M9 11.5l3 3 3-3"/></svg><span class="appbtn-txt">Get the app</span></button>
+    </div>
     <button type="button" class="eyebtn" id="eyeBtn" aria-pressed="false" aria-label="Easy reading: larger, clearer text"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.6"/><path d="M15.4 15.4 20.6 20.6"/><path d="M7.9 10.5h5.2"/><path class="zv" d="M10.5 7.9v5.2"/></svg></button>
     <button type="button" class="sndbtn" id="sndBtn" aria-pressed="false" aria-label="Mute sound"></button>
     <header class="brand">
@@ -186,6 +189,14 @@
       <div class="pickdots" id="pickDots" aria-hidden="true"></div>
       <div class="pickbtns"><button type="button" class="btn ghost" id="pickBack">Back</button><button type="button" class="btn" id="pickNext">Continue</button></div>
       <button type="button" class="pickdone" id="pickDone">Done</button>
+    </div>
+  </div>
+  <div class="sheet app-sheet" id="appSheet" hidden role="dialog" aria-modal="true" aria-labelledby="apTitle">
+    <div class="sheet-in">
+      <span class="sheet-grab" aria-hidden="true"></span>
+      <div class="sheet-head"><img class="ap-icon" src="icons/icon-192.png?v=2" alt="" width="56" height="56"><div class="sheet-txt"><h2 id="apTitle">Get the app</h2><p id="apSub"></p></div><button type="button" class="sheet-x" id="apClose" aria-label="Close">×</button></div>
+      <div id="apBody"></div>
+      <p class="ap-fine">Free. No app store and no download: it’s this website with its own icon on your Home Screen.</p>
     </div>
   </div>
   <div class="sheet spec-sheet" id="specSheet" hidden role="dialog" aria-modal="true" aria-labelledby="spTitle">
@@ -384,10 +395,11 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=7ca193c1"></script>
+<script src="app.js?v=2e10f3a7"></script>
 <script src="alerts.js?v=3"></script>
 <script src="talk.js?v=5"></script>
 <script src="specials.js?v=92ada393"></script>
+<script src="install.js?v=05d299fe"></script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2d68bb40cc3649e2bfbaef4248ad0dd8"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
