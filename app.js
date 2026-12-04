@@ -8,14 +8,19 @@ const $=id=>{const el=document.getElementById(id);if(el)return el;
   if(!$.warned){$.warned=true;console.warn('Missing page element #'+id+': index.html may be older than app.js. Upload all the files together.')}
   const d=document.createElement('div');d.id=id;d.hidden=true;return d};
 const pad=(n,w)=>String(n).padStart(w,'0');
-const fmtDate=s=>{try{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
-const fmtDay=s=>{try{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}catch(e){return s}};
+// Speed (4 Dec 2026): each date is written out once and remembered, because building it is slow on older phones. Same text as before.
+const fmtMemo=(f,M=new Map())=>s=>{let r=M.get(s);if(r===undefined){r=f(s);if(M.size>2000)M.clear();M.set(s,r)}return r};
+// One reusable date writer per style (Spanish pages use es-MX, same as the i18n.js date patch). Same text as toLocaleDateString.
+const fmtMk=o=>{let F=null;try{F=new Intl.DateTimeFormat(document.documentElement.lang==='es'?'es-MX':undefined,o)}catch(e){}
+  return fmtMemo(s=>{try{const [y,m,d]=s.split('-').map(Number),t=new Date(y,m-1,d);return F?F.format(t):t.toLocaleDateString(undefined,o)}catch(e){return s}})};
+const fmtDate=fmtMk({day:'numeric',month:'short',year:'numeric'});
+const fmtDay=fmtMk({weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const todayISO=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1,2)+'-'+pad(t.getDate(),2)};
 const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(pad(i,2));return r};
 const digitsOf=tokens=>tokens.map(t=>t.replace(/\D/g,'')).filter(Boolean);
 // Jackpot: the three prizes may be typed with spaces or dots, or as 12 digits in a row (iPhone number pad has no space)
 const jackDigits=tokens=>{const d=digitsOf(tokens);if(d.length===1&&d[0].length===12)return d[0].match(/.{4}/g);return d.filter(x=>x.length<=4)};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- the four games ---------- */
 const GAMES={
@@ -1268,9 +1273,9 @@ function renderHot(all){
 
 /* alternate light/dark shade by column, whatever the screen width */
 function shadeColumns(){
-  document.querySelectorAll('.answer-body .tiles').forEach(g=>{
-    const cols=getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length||1;
-    [...g.children].forEach((t,i)=>t.classList.toggle('alt',(i%cols)%2===1))});
+  // read every grid's column count first, then change classes (one layout pass instead of one per grid; 4 Dec 2026)
+  const gs=[...document.querySelectorAll('.answer-body .tiles')].map(g=>[g,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length||1]);
+  gs.forEach(([g,cols])=>[...g.children].forEach((t,i)=>t.classList.toggle('alt',(i%cols)%2===1)));
 }
 let lastAnim='',ldSig='',ldPending=false;
 /* start the Last Draw entrance: winning balls roll in, then the earlier results from the right, with sounds */

@@ -10,8 +10,10 @@ const LABEL={boledo:'Boledo',lottery:'Sunday Jackpot',fantasy5:'Fantasy 5',pick3
 const SCHED={boledo:{days:[1,2,3,4,5],h:21,m:0,text:'Mon–Fri 9:00 pm'},pick3:{days:[1,2,3,4,5],h:20,m:30,text:'Mon–Fri 8:30 pm'},fantasy5:{days:[2,4,6],h:20,m:0,text:'Tue, Thu, Sat 8:00 pm'},lottery:{days:[0],h:10,m:0,text:'Sunday 10:00 am'}};
 const PH={boledo:['Winning number','41'],lottery:['1st, 2nd and 3rd prize (12 digits in a row is fine)','165201887876'],fantasy5:['5 numbers and the letter','03 05 11 20 27 Q'],pick3:['3 digits','390']};
 let game='boledo',token='',current=null,pending=null;
-const getTok=()=>{try{return localStorage.getItem(KEY)||''}catch(e){return ''}};
-const setTok=t=>{try{t?localStorage.setItem(KEY,t):localStorage.removeItem(KEY);return true}catch(e){return false}};
+// The GitHub key is kept only until the browser is closed (sessionStorage), not on the device for good (4 Dec 2026).
+// A key saved the old way is moved over once and wiped from localStorage.
+const getTok=()=>{try{let t=sessionStorage.getItem(KEY);if(!t){t=localStorage.getItem(KEY)||'';if(t)sessionStorage.setItem(KEY,t)}localStorage.removeItem(KEY);return t||''}catch(e){return ''}};
+const setTok=t=>{try{t?sessionStorage.setItem(KEY,t):sessionStorage.removeItem(KEY);localStorage.removeItem(KEY);return true}catch(e){return false}};
 function bz(){const d=new Date(Date.now()-6*3600e3);return{iso:d.toISOString().slice(0,10),dow:d.getUTCDay(),min:d.getUTCHours()*60+d.getUTCMinutes()}}
 function addDays(iso,n){const d=new Date(iso+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
 function dowOf(iso){return new Date(iso+'T12:00:00Z').getUTCDay()}
@@ -186,7 +188,7 @@ function showPlan(){
   $('restoreGo').disabled=nothing||!restoreSet.ok.length||(mode==='replace'&&$('replaceWord').value.trim()!=='REPLACE');
   $('restoreGo').textContent=nothing?'Nothing to restore':mode==='merge'?'Add '+p.add.length+' missing':'Replace site data';
 }
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 $('restoreFile').onchange=async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;$('restoreMsg').className='msg';$('undoRow').hidden=true;
   try{
