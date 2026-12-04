@@ -1160,7 +1160,36 @@
    },
    "status": "only-bbn",
    "published": true
+  },
+  {
+   "received": "2026-12-04T03:16:12Z",
+   "source": "lovefm",
+   "post_id": "114262182112994_1794824466007722",
+   "post_time": "2026-12-04T03:12:54.000Z",
+   "game": "boledo",
+   "date": "2026-12-03",
+   "read_as": {
+    "nums": [
+     "69"
+    ],
+    "letter": null
+   },
+   "draw": {
+    "id": "boledo-2026-12-03",
+    "game": "boledo",
+    "date": "2026-12-03",
+    "nums": [
+     "69"
+    ]
+   },
+   "status": "match",
+   "site": {
+    "nums": [
+     "69"
+    ],
+    "letter": null
+   }
   }
  ],
- "updated": "2026-12-04T03:12:13Z"
+ "updated": "2026-12-04T03:16:12Z"
 }
