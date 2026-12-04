@@ -25,7 +25,7 @@ self.addEventListener('push', e => {
   const title = d.title || 'Missing Numbers';
   e.waitUntil(self.registration.showNotification(title, {
     body: d.body || 'New results are in.',
-    icon: 'icons/notify-icon.png',      // big ball, see-through background (Nov 24)
+    icon: 'icons/notify-icon.png?v=2',  // four-colour "?" ball, see-through background (Dec 4, 2026)
     badge: 'icons/notify-badge.png',    // status-bar shape: ball outline
     tag: d.tag || 'mn-draw',
     renotify: true,
