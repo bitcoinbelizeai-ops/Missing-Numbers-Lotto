@@ -1558,12 +1558,7 @@ const HOLIDAY_THEMES={
         b.style.cssText='--i:'+i+';--c:'+C[i%4]+';left:'+(t*100).toFixed(2)+'%;top:'+(Y0+SAG*4*t*(1-t)).toFixed(2)+'%;--r:'+((t-.5)*-34).toFixed(1)+'deg';
         lights.appendChild(b)}
       layer.appendChild(lights);
-      // gentle snow: some flakes already falling when it opens
-      const snow=document.createElement('div');snow.className='iz-snow';
-      for(let i=0;i<30;i++){const f=document.createElement('i');f.className='iz-flake';const r=(a,b)=>a+Math.random()*(b-a);
-        f.style.cssText='--x:'+r(0,100).toFixed(1)+'%;--s:'+r(3,7).toFixed(1)+'px;--t:'+Math.round(r(3600,6200))+'ms;--d:'+Math.round(r(-3000,2600))+'ms;--sw:'+r(-30,30).toFixed(0)+'px';
-        snow.appendChild(f)}
-      layer.appendChild(snow);
+      // no snow: it doesn't snow in Belize (owner, Dec 5, 2026)
     }
   }
 };
