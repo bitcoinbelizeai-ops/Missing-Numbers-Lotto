@@ -988,11 +988,11 @@ html.easy .updbar{font-size:17px}
 .iz-th-christmas.iz-play .iz-ballgrow{animation:none;transform:none}
 .iz-th-christmas.iz-play .iz-ballmove{animation:iz-orn-drop 900ms cubic-bezier(.25,.75,.3,1) 0ms both}
 .iz-th-christmas.iz-play .iz-ballmove .iz-spin{animation:iz-orn-turn 1.4s cubic-bezier(.3,.7,.3,1) 0ms both}
-.iz-th-christmas.iz-play .iz-ballslot{transform-origin:50% var(--rib-pivot,-40vh);animation:iz-orn-swing 2.6s ease-in-out 450ms both}
+.iz-th-christmas.iz-play .iz-ballslot{transform-origin:50% var(--rib-pivot,-40vh);animation:iz-orn-swing 3.6s ease-in-out 450ms both}
 .iz-th-christmas .iz-ring{display:none}   /* motion review: it fired while the ornament was still falling */
 @keyframes iz-orn-drop{0%{transform:translateY(-75vh)}62%{transform:translateY(5%)}80%{transform:translateY(-2%)}100%{transform:none}}
 @keyframes iz-orn-turn{from{transform:rotate(28deg)}to{transform:rotate(-9deg)}}   /* lands with the owner's favourite slight tilt */
-@keyframes iz-orn-swing{0%,100%{transform:none}18%{transform:rotate(2.4deg)}42%{transform:rotate(-1.6deg)}66%{transform:rotate(.8deg)}84%{transform:rotate(-.3deg)}}
+@keyframes iz-orn-swing{0%,100%{transform:none}14%{transform:rotate(4.4deg)}32%{transform:rotate(-4deg)}50%{transform:rotate(2.8deg)}67%{transform:rotate(-1.6deg)}83%{transform:rotate(.7deg)}93%{transform:rotate(-.2deg)}}   /* bigger swing (owner, Dec 5) */
 
 /* the two missing I's of MISSING arrive as candy-cane sticks */
 .iz-th-christmas .iz-w1 .iz-gap{color:transparent;-webkit-background-clip:text;background-clip:text;
