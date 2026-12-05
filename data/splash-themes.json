@@ -1,0 +1,14 @@
+{
+ "note": "Holiday splash screens. Each theme dresses up the opening splash from 'from' to 'until' (month-day, Belize time, both days included; a range like 12-28 to 01-02 runs over New Year), then the default splash comes back by itself. 'on': false skips a theme; top-level 'on': false turns all themes off. Phones pick up a change from their next open. Preview any theme with missingnumbers.bz/?splash=<id>. Edit from the Admin page.",
+ "updated": "2026-12-05",
+ "on": true,
+ "themes": [
+  {
+   "id": "christmas",
+   "name": "Christmas",
+   "from": "12-15",
+   "until": "12-30",
+   "on": true
+  }
+ ]
+}

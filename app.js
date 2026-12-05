@@ -1530,6 +1530,61 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();
 });
 
 
+/* ---------- holiday splash themes (owner, Dec 5, 2026) ----------
+   The default splash is the base; a theme adds its own layers and words on top while its dates run (Belize time),
+   then the default comes back by itself. Dates: SPLASH_DEFAULTS below, replaced by data/splash-themes.json
+   (edited on the Admin page). That file is fetched after the page loads and kept on the phone, so an Admin change
+   shows from each phone's next open. ?splash=christmas previews a theme, ?splash=default turns themes off for that visit.
+   Themes are secular on purpose: anyone can enjoy them. */
+const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-30',on:true}]};
+const SPLASH_KEY='bz-splash-themes';
+const HOLIDAY_THEMES={
+  christmas:{
+    tag:'Making a list, checking the numbers twice',
+    loading:'Unwrapping the latest results…',ready:'Latest results unwrapped',hint:'Tap to unwrap them',
+    cap:'/icons/ornament-cap.webp',
+    // tie the ornament's ribbon to the light wire right above it, and swing it from there
+    hang(sp,slot){const L=sp.querySelector('.iz-lights');if(!L)return;const lr=L.getBoundingClientRect();
+      const t=Math.min(1,Math.max(0,(slot.left+slot.width/2-lr.left)/lr.width)),wire=lr.top+lr.height*(8+34*4*t*(1-t))/100;   // same curve as the wire in build()
+      const ribBottom=slot.top-slot.height*.08,len=Math.max(20,ribBottom-wire+1);
+      sp.style.setProperty('--rib-h',len.toFixed(1)+'px');sp.style.setProperty('--rib-pivot',(-(len+slot.height*.08)).toFixed(1)+'px')},
+    build(layer){
+      // a string of Christmas lights in the four game colours (Boledo, Sunday Jackpot, Fantasy 5, Pick 3).
+      // The wire stretches with the screen; the bulbs are placed on it in % and keep their own shape.
+      const C=['#f7c600','#dd2f2f','#1fa35a','#8a4ad6'],N=11,SAG=34,Y0=8;   // wire: y = Y0 + SAG·4t(1-t), in % of the strip
+      const lights=document.createElement('div');lights.className='iz-lights';
+      lights.insertAdjacentHTML('beforeend','<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M-2 '+(Y0-1)+' Q50 '+(Y0+2*SAG+1)+' 102 '+(Y0-1)+'" fill="none" stroke="#1d2b45" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>');
+      for(let i=0;i<N;i++){const t=(i+.5)/N,b=document.createElement('i');b.className='iz-bulb';
+        b.style.cssText='--i:'+i+';--c:'+C[i%4]+';left:'+(t*100).toFixed(2)+'%;top:'+(Y0+SAG*4*t*(1-t)).toFixed(2)+'%;--r:'+((t-.5)*-34).toFixed(1)+'deg';
+        lights.appendChild(b)}
+      layer.appendChild(lights);
+      // gentle snow: some flakes already falling when it opens
+      const snow=document.createElement('div');snow.className='iz-snow';
+      for(let i=0;i<30;i++){const f=document.createElement('i');f.className='iz-flake';const r=(a,b)=>a+Math.random()*(b-a);
+        f.style.cssText='--x:'+r(0,100).toFixed(1)+'%;--s:'+r(3,7).toFixed(1)+'px;--t:'+Math.round(r(3600,6200))+'ms;--d:'+Math.round(r(-3000,2600))+'ms;--sw:'+r(-30,30).toFixed(0)+'px';
+        snow.appendChild(f)}
+      layer.appendChild(snow);
+    }
+  }
+};
+const SPLASH=(()=>{
+  let cfg=SPLASH_DEFAULTS;try{const c=JSON.parse(localStorage.getItem(SPLASH_KEY)||'null');if(c&&Array.isArray(c.themes))cfg=c}catch(e){}
+  let force=null;try{const q=new URLSearchParams(location.search).get('splash');if(q&&(q==='default'||HOLIDAY_THEMES[q]))force=q}catch(e){}
+  const md=iso=>iso.slice(5,10);
+  function today(){
+    if(force)return force==='default'?null:force;
+    if(cfg.on===false)return null;
+    const d=md(bzNow().iso);
+    const t=(cfg.themes||[]).find(t=>t&&t.on!==false&&HOLIDAY_THEMES[t.id]&&/^\d\d-\d\d$/.test(t.from||'')&&/^\d\d-\d\d$/.test(t.until||'')&&
+      (t.from<=t.until?(d>=t.from&&d<=t.until):(d>=t.from||d<=t.until)));   // e.g. 12-28 to 01-02 runs over New Year
+    return t?t.id:null}
+  // refresh the dates from the site after the page has loaded (used from the next open on)
+  function refresh(){fetch('data/splash-themes.json?t='+Math.floor(Date.now()/6e5),{cache:'no-store'}).then(r=>r.ok?r.json():null)
+    .then(j=>{if(j&&Array.isArray(j.themes))try{localStorage.setItem(SPLASH_KEY,JSON.stringify({on:j.on!==false,themes:j.themes}))}catch(e){}}).catch(()=>{})}
+  addEventListener('load',()=>setTimeout(refresh,4000),{once:true});
+  return{today};
+})();
+
 /* ---------- opening intro: plays once when the app opens; tapping the title replays it with the chime ---------- */
 const INTRO=(()=>{
   const sp=document.getElementById('izSplash'),tpl=document.getElementById('izBallTpl');
@@ -1559,6 +1614,7 @@ const INTRO=(()=>{
     const w1=sp.querySelector('.iz-w1'),gaps=w1.querySelectorAll('.iz-gap'),r0=w1.getBoundingClientRect();
     ['izG1','izG2'].forEach((id,k)=>{const q=gaps[k].getBoundingClientRect();g(id).style.left=(q.left-r0.left+q.width/2)+'px';g(id).style.top=(q.top-r0.top-2)+'px'});
     build(dx,dy,r.width);
+    if(theme&&theme.hang)theme.hang(sp,r);
   }
   let timer=0,running=false,t0=0,soundOn=false;
   const elapsed=()=>(performance.now()-t0)/1000;
@@ -1569,13 +1625,29 @@ const INTRO=(()=>{
   const FULL=5000,SHORT=3000,FADE=300,DAYKEY='bz-intro-day';
   const seenToday=()=>{try{return localStorage.getItem(DAYKEY)===bzNow().iso}catch(e){return false}};
   const markSeen=()=>{try{localStorage.setItem(DAYKEY,bzNow().iso)}catch(e){}};
-  const statusText=()=>state.loaded?'Latest results ready':'Loading the latest results\u2026';
+  // holiday theme: its own words and layers on top of the default splash (SPLASH, above)
+  const DEF={tag:(sp.querySelector('.iz-tag')||{}).textContent||'',hint:(sp.querySelector('.iz-skiphint')||{}).textContent||''};
+  let theme=null;
+  function applyTheme(id){
+    const th=id&&HOLIDAY_THEMES[id];
+    sp.className=sp.className.replace(/\biz-th-\S+/g,'').trim();
+    const layer=g('izHol');if(layer)layer.textContent='';
+    theme=th||null;
+    const tag=sp.querySelector('.iz-tag'),hint=sp.querySelector('.iz-skiphint');
+    if(tag)tag.textContent=th&&th.tag||DEF.tag;if(hint)hint.textContent=th&&th.hint||DEF.hint;
+    if(!th)return;
+    sp.classList.add('iz-th-'+id);
+    const cap=g('izCap');if(cap&&th.cap&&!cap.getAttribute('src'))cap.src=th.cap;
+    if(layer&&th.build)th.build(layer);
+  }
+  const statusText=()=>theme?(state.loaded?theme.ready:theme.loading):(state.loaded?'Latest results ready':'Loading the latest results\u2026');
   let statT=0;
   function skip(){if(!running)return;clearTimeout(timer);clearTimeout(fadeT);sp.classList.add('iz-skip');afterPaint(introFading);timer=setTimeout(end,220)}
   function play(withSound){
     if(reduceMotion()||running)return false;
     const short=!withSound&&seenToday(),total=short?SHORT:FULL;markSeen();
     sp.style.setProperty('--iz-out',(total-FADE)+'ms');
+    applyTheme(SPLASH.today());
     const st=g('izStatus');if(st){st.textContent=statusText();statT=setTimeout(()=>{st.textContent=statusText()},2100)}
     running=true;sp.hidden=false;sp.classList.remove('iz-play','iz-exit','iz-skip','iz-short');void sp.offsetWidth;measure();
     sp.classList.add('iz-play','iz-exit');if(short)sp.classList.add('iz-short');

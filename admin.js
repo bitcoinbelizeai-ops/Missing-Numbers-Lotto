@@ -454,6 +454,7 @@ async function refreshAttention(first){
     ghJson('data/bbn-results.json').then(j=>{bbnData=j}).catch(e=>errs.push(e.message)),
     ghJson('data/holidays.json').then(j=>{holidays=j||{days:{}};showHolidays()}).catch(e=>errs.push(e.message)),
     ghJson(SPEC_PATH).then(j=>{specials=j||{specials:[]};showSpecials()}).catch(e=>errs.push(e.message)),
+    ghJson(SPL_PATH).then(j=>{splash=j||{on:true,themes:[]};showSplash()}).catch(e=>errs.push(e.message)),
     Date.now()-runsAt>10*60000?loadRuns().catch(e=>errs.push(e.message)):null]);
   sideErr=errs.length?'Couldn\'t read: '+errs.join(', ')+'.':'';
   if(first&&current)loadErr='';
@@ -595,10 +596,72 @@ $('spSave').onclick=async()=>{
   finally{$('spSave').disabled=false}
 };
 
+/* ---------- Holiday splash screens box: data/splash-themes.json (5 Dec 2026) ----------
+   The look of each theme lives in the site code (app.js HOLIDAY_THEMES + app.css .iz-th-<id>); this box only sets
+   when each one runs. SPL_THEMES must list the same ids as HOLIDAY_THEMES in app.js. */
+const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas'};let splash=null;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function splDay(md){const m=/^(\d\d)-(\d\d)$/.exec(md||'');return m?MON[+m[1]-1]+' '+(+m[2]):'?'}
+function splRuns(t,md){return t.from<=t.until?(md>=t.from&&md<=t.until):(md>=t.from||md<=t.until)}
+function splState(t){const md=bz().iso.slice(5);
+  if(splash&&splash.on===false)return['All holiday splashes are off','past'];
+  if(t.on===false)return['Off','past'];
+  if(splRuns(t,md))return['Showing now, until '+splDay(t.until),'live'];
+  let iso=bz().iso;for(let i=1;i<=366;i++){iso=addDays(iso,1);if(iso.slice(5)===t.from)return['Starts '+splDay(t.from)+' (in '+i+' day'+(i===1?'':'s')+')','soon']}
+  return['Starts '+splDay(t.from),'soon']}
+function showSplash(){
+  const box=$('splList');if(!box||!splash)return;box.innerHTML='';
+  $('splAll').checked=splash.on!==false;
+  const list=Object.keys(SPL_THEMES).map(id=>Object.assign({id,name:SPL_THEMES[id],from:'',until:'',on:true},(splash.themes||[]).find(t=>t.id===id)||{}));
+  $('splCount').textContent=list.some(t=>splState(t)[1]==='live')?'1 on now':'';
+  const sel=$('splTheme'),keep=sel.value;sel.innerHTML='';list.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o)});if(keep)sel.value=keep;
+  list.forEach(t=>{const [st,cls]=splState(t);const it=document.createElement('div');it.className='item hol spl'+(cls==='past'?' past':'');
+    const stack=document.createElement('div');stack.className='stack';
+    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+splDay(t.from)+' to '+splDay(t.until));
+    const why=document.createElement('span');why.className='why';why.textContent=st;stack.append(top,why);it.appendChild(stack);
+    const btns=document.createElement('div');btns.className='btns';
+    const pv=document.createElement('a');pv.className='btnlink';pv.textContent='Preview';pv.href='/?splash='+encodeURIComponent(t.id);pv.target='_blank';pv.rel='noopener';btns.appendChild(pv);
+    const ed=document.createElement('button');ed.textContent='Edit';ed.onclick=()=>{sel.value=t.id;const y=bz().iso.slice(0,4);$('splFrom').value=t.from?y+'-'+t.from:'';$('splUntil').value=t.until?y+'-'+t.until:'';
+      $('splFold').open=true;$('splFrom').scrollIntoView({behavior:'smooth',block:'center'})};btns.appendChild(ed);
+    const tg=document.createElement('button');tg.textContent=t.on===false?'Turn on':'Turn off';
+    tg.onclick=async()=>{tg.disabled=true;try{await splCommit(d=>{const x=splItem(d,t.id);x.on=t.on===false},'Admin: holiday splash '+t.id+(t.on===false?' on':' off'));msg($('splMsg'),t.name+(t.on===false?' turned on.':' turned off.')+' Phones pick it up from their next open.','ok')}
+      catch(e){msg($('splMsg'),'Not saved: '+e.message,'err')}finally{tg.disabled=false}};
+    btns.appendChild(tg);it.appendChild(btns);box.appendChild(it)});
+}
+function splItem(d,id){let x=d.themes.find(t=>t.id===id);if(!x){x={id,name:SPL_THEMES[id]||id,from:'12-15',until:'12-30',on:true};d.themes.push(x)}return x}
+async function splCommit(change,message){
+  for(let attempt=0;attempt<3;attempt++){
+    const url=API.replace(/draws\.json$/,SPL_PATH);
+    const r=await fetch(url+'?ref='+BRANCH+'&t='+Date.now(),{cache:'no-store',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28'}});
+    let sha,data;
+    if(r.status===404){data={note:'Holiday splash screens. Edit from the Admin page.',on:true,themes:[]}}
+    else if(!r.ok)throw new Error('Could not read '+SPL_PATH+' ('+r.status+')');
+    else{const j=await r.json();sha=j.sha;data=JSON.parse(b64dec(j.content));if(!Array.isArray(data.themes))data.themes=[]}
+    change(data);data.updated=bz().iso;
+    const w=await fetch(url,{method:'PUT',headers:{'Accept':'application/vnd.github+json','Authorization':'Bearer '+token,'X-GitHub-Api-Version':'2022-11-28','Content-Type':'application/json'},
+      body:JSON.stringify(Object.assign({message,content:b64enc(JSON.stringify(data,null,1)+'\n'),branch:BRANCH},sha?{sha}:{}))});
+    if(w.ok){splash=data;showSplash();return}
+    if(w.status!==409&&w.status!==422||attempt===2)throw new Error(w.status===403||w.status===404?'The key can\'t save '+SPL_PATH+'. Check it has Contents: Read and write.':'GitHub error '+w.status);
+  }
+}
+$('splAll').onchange=async()=>{const on=$('splAll').checked;$('splAll').disabled=true;
+  try{await splCommit(d=>{d.on=on},'Admin: holiday splashes '+(on?'on':'off'));msg($('splMsg'),on?'Holiday splash screens are on.':'Holiday splash screens are off: everyone sees the normal splash.','ok')}
+  catch(e){$('splAll').checked=!on;msg($('splMsg'),'Not saved: '+e.message,'err')}finally{$('splAll').disabled=false}};
+$('splSave').onclick=async()=>{
+  const id=$('splTheme').value,f=$('splFrom').value,u=$('splUntil').value;
+  if(!SPL_THEMES[id]){msg($('splMsg'),'Pick a theme.','err');return}
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(u)){msg($('splMsg'),'Pick the first and last day.','err');return}
+  $('splSave').disabled=true;
+  try{msg($('splMsg'),'Saving…');await splCommit(d=>{const x=splItem(d,id);x.from=f.slice(5);x.until=u.slice(5)},'Admin: holiday splash '+id+' dates '+f.slice(5)+' to '+u.slice(5));
+    msg($('splMsg'),SPL_THEMES[id]+': '+splDay(f.slice(5))+' to '+splDay(u.slice(5))+'. Phones pick it up from their next open.','ok')}
+  catch(e){msg($('splMsg'),'Not saved: '+e.message,'err')}
+  finally{$('splSave').disabled=false}
+};
+
 async function start(){
   token=getTok();if(!acted)scrollTo(0,0);
-  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;$('specBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
-  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;talkStart();$('specBox').hidden=$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
+  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;$('specBox').hidden=true;$('splBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
+  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;talkStart();$('splBox').hidden=$('specBox').hidden=$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
   $('keyExp').value=getExp();
   try{await load();loadErr=''}catch(e){loadErr=e.message;renderAttention();msg($('msg'),e.message,'err')}
   refreshAttention(true);

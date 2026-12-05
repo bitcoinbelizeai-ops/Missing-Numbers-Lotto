@@ -973,6 +973,66 @@ html.easy .updbar{font-size:17px}
 
 
 .iz-splash.iz-skip{opacity:0!important;transition:opacity .2s ease}
+
+/* ---------- holiday splash themes (Dec 5, 2026): layers on top of the default splash; app.js adds .iz-th-<id> ---------- */
+.iz-hol{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.iz-orn{display:none}
+
+/* ===== Christmas: the gold 00 ball becomes a tree ornament ===== */
+/* it is lowered on a ribbon and swings into place, instead of rolling in */
+.iz-th-christmas .iz-orn{display:block;position:absolute;inset:0;pointer-events:none}
+.iz-th-christmas .iz-cap{position:absolute;left:35.6%;top:-17.2%;width:28.8%;height:auto}
+.iz-th-christmas .iz-ribbon{position:absolute;left:calc(50% - 1.5px);bottom:calc(100% + 8%);width:3px;height:var(--rib-h,110vh);border-radius:2px;
+  background:linear-gradient(90deg,#8f1717,#e2434a 45%,#ff8a8a 55%,#b8282b)}
+.iz-th-christmas .iz-ghost,.iz-th-christmas .iz-trail,.iz-th-christmas .iz-floor{display:none}
+.iz-th-christmas.iz-play .iz-ballgrow{animation:none;transform:none}
+.iz-th-christmas.iz-play .iz-ballmove{animation:iz-orn-drop 900ms cubic-bezier(.25,.75,.3,1) 0ms both}
+.iz-th-christmas.iz-play .iz-ballmove .iz-spin{animation:iz-orn-turn 1.4s cubic-bezier(.3,.7,.3,1) 0ms both}
+.iz-th-christmas.iz-play .iz-ballslot{transform-origin:50% var(--rib-pivot,-40vh);animation:iz-orn-swing 2.6s ease-in-out 450ms both}
+.iz-th-christmas .iz-ring{display:none}   /* motion review: it fired while the ornament was still falling */
+@keyframes iz-orn-drop{0%{transform:translateY(-75vh)}62%{transform:translateY(5%)}80%{transform:translateY(-2%)}100%{transform:none}}
+@keyframes iz-orn-turn{from{transform:rotate(28deg)}to{transform:rotate(-9deg)}}   /* lands with the owner's favourite slight tilt */
+@keyframes iz-orn-swing{0%,100%{transform:none}18%{transform:rotate(2.4deg)}42%{transform:rotate(-1.6deg)}66%{transform:rotate(.8deg)}84%{transform:rotate(-.3deg)}}
+
+/* the two missing I's of MISSING arrive as candy-cane sticks */
+.iz-th-christmas .iz-w1 .iz-gap{color:transparent;-webkit-background-clip:text;background-clip:text;
+  background-image:repeating-linear-gradient(-48deg,#fff 0 .085em,#e2343c .085em .17em)}
+.iz-th-christmas.iz-play .iz-w1 .iz-gap{animation-name:iz-drop-cane}
+@keyframes iz-drop-cane{0%{opacity:0;transform:translateY(-1.1em) rotate(-14deg)}55%{opacity:1}100%{opacity:1;transform:none}}
+.iz-th-christmas .iz-w1 .iz-gap::after{background:rgba(255,255,255,.75)}
+
+/* snow settles on the title: each word gets its own cap, sized to the word, sitting ON the letters (motion review 5 Dec:
+   across the letters it read like a strikethrough on MISSING); a pale blue underside keeps white snow off white letters */
+.iz-th-christmas .iz-w1,.iz-th-christmas .iz-w2{position:relative;align-self:flex-start;width:max-content}
+.iz-th-christmas .iz-w1::before,.iz-th-christmas .iz-w2::before{content:"";position:absolute;left:.02em;right:.02em;top:auto;bottom:calc(100% - .2em);height:.22em;z-index:1;pointer-events:none;opacity:0;
+  transform-origin:50% 100%;filter:drop-shadow(0 .035em 0 #bcd3f4) drop-shadow(0 1px 2px rgba(0,30,80,.45));
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 24' preserveAspectRatio='none'%3E%3Cpath d='M0 24V15C6 9 12 7 20 10S31 4 40 6 52 12 60 9 72 2 82 5 95 11 104 8 116 3 126 6 139 12 148 8 160 3 170 6 184 11 192 8 198 9 200 12V24Z' fill='%23fff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.iz-th-christmas .iz-w2::before{right:.1em}
+.iz-th-christmas.iz-play .iz-w1::before{animation:iz-snowcap 320ms cubic-bezier(.2,.8,.2,1) 2050ms both}
+.iz-th-christmas.iz-play .iz-w2::before{animation:iz-snowcap 320ms cubic-bezier(.2,.8,.2,1) 2350ms both}
+@keyframes iz-snowcap{from{opacity:0;transform:translateY(-10px) scaleY(.6)}to{opacity:1;transform:none}}
+
+/* "Weh Play?" puts on a Santa hat (on the question mark) */
+.iz-th-christmas .iz-weh-txt{position:relative}
+.iz-th-christmas .iz-weh-txt::after{content:"";position:absolute;right:-.3em;top:-.5em;width:.7em;height:.62em;transform:rotate(16deg);pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M6 27C8 15 16 5 27 4c5 0 9 4 8 10-3-3-6-4-9-2 0 6 1 11 4 15Z' fill='%23d6262e'/%3E%3Cpath d='M24 7c4-1 8 1 10 5' stroke='%23ff7a7a' stroke-width='1.6' fill='none' stroke-linecap='round'/%3E%3Crect x='3' y='25' width='30' height='9' rx='4.5' fill='%23fff'/%3E%3Ccircle cx='35' cy='14' r='4.6' fill='%23fff'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+
+/* a string of lights in the four game colours, and gentle snow */
+.iz-lights{position:absolute;left:0;top:env(safe-area-inset-top,0px);width:100%;height:clamp(64px,15vw,104px);opacity:0}
+.iz-lights svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.iz-bulb{position:absolute;width:9px;height:14px;margin:-2px 0 0 -4.5px;transform-origin:50% 0;transform:rotate(var(--r))}
+.iz-bulb::before{content:"";position:absolute;left:2px;top:0;width:5px;height:4px;border-radius:1px;background:#2a3a55}
+.iz-bulb::after{content:"";position:absolute;left:0;top:3px;width:9px;height:11px;border-radius:50% 50% 50% 50%/42% 42% 58% 58%;
+  background:radial-gradient(circle at 38% 34%,rgba(255,255,255,.75) 0 14%,var(--c) 38%);box-shadow:0 0 7px 1px var(--c)}
+.iz-th-christmas.iz-play .iz-lights{animation:iz-lights-in 600ms ease-out 900ms both}
+.iz-th-christmas.iz-play .iz-bulb::after{animation:iz-twinkle-bulb 1.6s ease-in-out infinite alternate;animation-delay:calc(1100ms + var(--i) * 170ms)}
+@keyframes iz-lights-in{from{opacity:0;transform:translateY(-12px)}to{opacity:1;transform:none}}
+@keyframes iz-twinkle-bulb{0%,40%{opacity:1}100%{opacity:.5;box-shadow:0 0 2px 0 var(--c)}}
+.iz-snow{position:absolute;inset:0}
+.iz-flake{position:absolute;top:-12px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,#fff 0 42%,rgba(255,255,255,0) 72%)}
+.iz-th-christmas.iz-play .iz-flake{animation:iz-fall var(--t) linear var(--d) both}
+@keyframes iz-fall{0%{opacity:0;transform:translate(0,0)}12%{opacity:.9}100%{opacity:.8;transform:translate(var(--sw),calc(100vh + 24px))}}
 /* the title replays the intro; a small sparkle hints at it */
 .brand :is(h1,.bname).iz-title-btn{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .brand :is(h1,.bname).iz-title-btn:focus-visible{outline:2px solid var(--gold,#fec207);outline-offset:4px;border-radius:6px}
