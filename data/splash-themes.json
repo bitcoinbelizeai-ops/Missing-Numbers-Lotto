@@ -16,6 +16,13 @@
    "from": "12-31",
    "until": "01-01",
    "on": true
+  },
+  {
+   "id": "georgeprice",
+   "name": "George Price Day",
+   "from": "01-15",
+   "until": "01-15",
+   "on": true
   }
  ]
 }

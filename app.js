@@ -426,6 +426,8 @@ const SND=(()=>{
     // fireworks: a soft thump, then a crackle for each burst (same times as the bursts in app.css)
     fireworks(){if(!ok())return;for(let k=0;k<5;k++){const d=k*.23;noise(.18,180,.8,.09,'lowpass',null,d);tone(120,.12,.06,'sine',60,d);
       for(let j=0;j<7;j++)noise(.012,3500+Math.random()*3500,6,.03+Math.random()*.03,'bandpass',null,d+.12+Math.random()*.4)}},
+    // George Price Day: the flag reaches the top of the pole - three soft rising bell notes (G, C, E)
+    gpRaise(){if(!ok())return;[783.99,1046.5,1318.5].forEach((f,i)=>{tone(f,i===2?1.1:.5,.06,'sine',null,i*.16);tone(f*2.76,.18,.012,'sine',null,i*.16)})},
     ping(){if(!ok())return;tone(1760,.35,.045,'sine');tone(2637,.25,.02,'sine',null,.01)},
     later(ms,fn){const id=setTimeout(()=>{pend.delete(id);fn()},ms);pend.add(id);return id},
     cancelLater(){pend.forEach(clearTimeout);pend.clear()},
@@ -1549,7 +1551,7 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();
    - New Year shows on the Eve and the Day (Google runs a New Year's Eve doodle, then a New Year's Day one, each in local time)
    - a season (Christmas) gets a short lead-up and ends the day after the holiday (Boxing Day), then the default comes back
    Admin can still change any dates. */
-const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true}]};
+const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true}]};
 const SPLASH_KEY='bz-splash-themes';
 const HOLIDAY_THEMES={
   christmas:{
@@ -1582,6 +1584,26 @@ const HOLIDAY_THEMES={
   /* New Year (Dec 31 - Jan 1). From research on Belize customs (Dec 5, 2026): at midnight people eat twelve grapes,
      one per chime, a wish for each month; fireworks over the seaside parks and at home. Here the gold 00 ball becomes
      a midnight clock: twelve grapes pop on as its hour marks, one per chime, then fireworks in the four game colours. */
+  /* George Price Day (Jan 15, his birthday; one day only). Research (Dec 5, 2026: NICH, Wikipedia, Greater Belize,
+     San Pedro Sun): "Father of the Nation", led Belize to independence; at midnight on 21 Sept 1981 the British flag came
+     down and the Belize flag went up; remembered for a humble life of public service. National, not party: only the
+     Belize flag is used, no portrait and no party colours. The moment: a flag-raising. A slim pole with a gold ball on top
+     (our gold ball) stands above the title and the Belize flag is hoisted up it, waving, then a soft rising chime. */
+  georgeprice:{
+    tag:'Happy George Price Day\nHonouring the Father of the Nation',
+    loading:'Raising the latest results\u2026',ready:'Latest results raised',hint:'Tap to see them',
+    sfx:[[2450,'gpRaise']],
+    // the pole stands in our gold ball and reaches up to just under the top of the screen
+    hang(sp,slot){const top=(parseFloat(getComputedStyle(sp).getPropertyValue('--sat'))||0)+Math.max(22,innerHeight*.05);
+      sp.style.setProperty('--gp-h',Math.max(90,slot.top+slot.height*.5-top).toFixed(1)+'px')},
+    build(layer,slot){
+      const f=document.createElement('div');f.className='iz-gp iz-hol-x';
+      // the official Belize flag (owner, Dec 5, 2026: the hand-drawn emblem looked wrong). Drawn from the public-domain
+      // Flag_of_Belize.svg on Wikimedia Commons, made into a 300x180 picture (6 KB): icons/belize-flag.webp
+      f.insertAdjacentHTML('beforeend','<i class="iz-gp-pole"></i><i class="iz-gp-knob"></i><div class="iz-gp-flag"><img src="/icons/belize-flag.webp" alt="" width="300" height="180" decoding="async"><i class="iz-gp-shade"></i></div><div class="iz-gp-glint"></div>');
+      if(slot)slot.insertBefore(f,slot.firstChild);   // first child: behind the ball
+    }
+  },
   newyear:{
     tag:'Happy New Year!\nTwelve grapes, twelve wishes',
     loading:'Counting down to the latest results\u2026',ready:'Latest results, fresh for the new year',hint:'Tap to ring them in',
