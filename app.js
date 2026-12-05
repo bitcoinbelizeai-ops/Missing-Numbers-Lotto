@@ -1598,14 +1598,9 @@ const HOLIDAY_THEMES={
       sp.style.setProperty('--gp-h',Math.max(90,slot.top+slot.height*.5-top).toFixed(1)+'px')},
     build(layer,slot){
       const f=document.createElement('div');f.className='iz-gp iz-hol-x';
-      // the Belize flag, simplified: royal blue, red bands top and bottom, a white disc with the green wreath
-      // and the mahogany tree (the full coat of arms is too detailed to read at this size)
-      let leaves='';for(let i=0;i<50;i++){const a=i/50*360;leaves+='<ellipse cx="75" cy="23.5" rx="1.5" ry="3" transform="rotate('+a.toFixed(1)+' 75 50) rotate(28 75 23.5)"/>'}
-      f.insertAdjacentHTML('beforeend','<i class="iz-gp-pole"></i><i class="iz-gp-knob"></i><div class="iz-gp-flag"><svg viewBox="0 0 150 100" aria-hidden="true">'+
-        '<rect width="150" height="100" fill="#171696"/><rect width="150" height="10" fill="#d90f19"/><rect y="90" width="150" height="10" fill="#d90f19"/>'+
-        '<circle cx="75" cy="50" r="31" fill="#fff"/><g fill="#2f8a3a">'+leaves+'</g>'+
-        '<g fill="#2f8a3a"><circle cx="69" cy="44" r="6"/><circle cx="81" cy="44" r="6"/><circle cx="75" cy="38.5" r="6.5"/><circle cx="75" cy="46" r="6"/></g>'+
-        '<path d="M73.6 49h2.8l1 12h-4.8z" fill="#7a4b22"/><rect x="66" y="60.5" width="18" height="2.2" rx="1" fill="#2f8a3a"/></svg><i class="iz-gp-shade"></i></div><div class="iz-gp-glint"></div>');
+      // the official Belize flag (owner, Dec 5, 2026: the hand-drawn emblem looked wrong). Drawn from the public-domain
+      // Flag_of_Belize.svg on Wikimedia Commons, made into a 300x180 picture (6 KB): icons/belize-flag.webp
+      f.insertAdjacentHTML('beforeend','<i class="iz-gp-pole"></i><i class="iz-gp-knob"></i><div class="iz-gp-flag"><img src="/icons/belize-flag.webp" alt="" width="300" height="180" decoding="async"><i class="iz-gp-shade"></i></div><div class="iz-gp-glint"></div>');
       if(slot)slot.insertBefore(f,slot.firstChild);   // first child: behind the ball
     }
   },
