@@ -1059,6 +1059,29 @@ html.easy .updbar{font-size:17px}
 @keyframes iz-gp-fold{from{background-position:0 0}to{background-position:-200% 0}}
 @keyframes iz-gp-glint{0%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(1.2)}100%{opacity:0;transform:scale(1.8)}}
 .iz-th-georgeprice .iz-tag{white-space:pre-line}
+/* ---------- National Heroes and Benefactors Day: the Baron Bliss Harbour Regatta ----------
+   A strip of harbour under the words: the lighthouse at the point with its beam sweeping, four sailboats racing across. */
+.iz-sea{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + clamp(74px,11vh,104px));height:clamp(64px,12vh,112px);overflow:hidden;opacity:0;pointer-events:none}
+.iz-wave{position:absolute;left:0;width:200%;background-repeat:repeat-x;background-size:50% 100%}
+.iz-wave1{bottom:0;height:42%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q15 2 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%230b3f8f'/%3E%3C/svg%3E");opacity:.95}
+.iz-wave2{bottom:16%;height:40%;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 20' preserveAspectRatio='none'%3E%3Cpath d='M0 10 Q15 2 30 10 T60 10 T90 10 T120 10 V20 H0Z' fill='%23155bb8'/%3E%3C/svg%3E");opacity:.7}
+.iz-boat{position:absolute;bottom:calc(18% + var(--lane));left:0;width:clamp(34px,10vw,46px);aspect-ratio:1;transform:translateX(-60px);z-index:1}
+.iz-boat svg{display:block;width:100%;height:100%;transform-origin:50% 85%}
+.iz-lh{position:absolute;left:5%;bottom:10%;width:clamp(16px,4.6vw,22px);aspect-ratio:24/60;z-index:2}
+.iz-lh svg{display:block;width:100%;height:100%}
+.iz-lh-beam{position:absolute;left:50%;top:17%;width:min(70vw,320px);height:34px;margin:-17px 0 0 0;transform-origin:0 50%;
+  background:linear-gradient(90deg,rgba(255,240,170,.85),rgba(255,236,150,.25) 55%,rgba(255,236,150,0));clip-path:polygon(0 40%,100% 0,100% 100%,0 60%);opacity:0;mix-blend-mode:screen}
+.iz-th-heroes.iz-play .iz-sea{animation:iz-lights-in 500ms ease-out 700ms both}
+.iz-th-heroes.iz-play .iz-wave1{animation:iz-wave 3.2s linear infinite}
+.iz-th-heroes.iz-play .iz-wave2{animation:iz-wave 5s linear infinite reverse}
+.iz-th-heroes.iz-play .iz-boat{animation:iz-sail var(--dur) cubic-bezier(.35,.1,.45,1) calc(1250ms + var(--k) * 90ms) both}
+.iz-th-heroes.iz-play .iz-boat svg{animation:iz-bob 1.3s ease-in-out calc(var(--k) * -300ms) infinite alternate}
+.iz-th-heroes.iz-play .iz-lh-beam{animation:iz-beam 2.6s ease-in-out 900ms infinite}
+@keyframes iz-wave{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes iz-sail{from{transform:translateX(-60px)}to{transform:translateX(calc(100vw + 20px))}}
+@keyframes iz-bob{from{transform:rotate(-4deg) translateY(0)}to{transform:rotate(3deg) translateY(2px)}}
+@keyframes iz-beam{0%{opacity:0;transform:rotate(-5deg)}18%{opacity:1}55%{opacity:1;transform:rotate(12deg)}75%,100%{opacity:0;transform:rotate(17deg)}}   /* from the point, sweeps out over the harbour and the boats */
+.iz-th-heroes .iz-tag{white-space:pre-line}
 /* the title replays the intro; a small sparkle hints at it */
 .brand :is(h1,.bname).iz-title-btn{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .brand :is(h1,.bname).iz-title-btn:focus-visible{outline:2px solid var(--gold,#fec207);outline-offset:4px;border-radius:6px}

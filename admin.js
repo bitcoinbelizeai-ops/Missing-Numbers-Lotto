@@ -600,13 +600,19 @@ $('spSave').onclick=async()=>{
    The look of each theme lives in the site code (app.js HOLIDAY_THEMES + app.css .iz-th-<id>); this box only sets
    when each one runs. SPL_THEMES must list the same ids as HOLIDAY_THEMES in app.js. */
 const splSpan=(a,b)=>a===b?splDay(a)+' only':splDay(a)+' to '+splDay(b);   // one-day holidays read 'Jan 15 only'
-const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day'};let splash=null;
+const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day',heroes:'Heroes and Benefactors Day'};let splash=null;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function splDay(md){const m=/^(\d\d)-(\d\d)$/.exec(md||'');return m?MON[+m[1]-1]+' '+(+m[2]):'?'}
 function splRuns(t,md){return t.from<=t.until?(md>=t.from&&md<=t.until):(md>=t.from||md<=t.until)}
+// a moving holiday (theme has 'holiday'): its dates come from the public-holiday list
+function splHolDays(t){const d=holidays&&holidays.days||{};return Object.keys(d).filter(k=>d[k]&&d[k].name===t.holiday).sort()}
+const fmtIso=iso=>{const [y,m,dd]=iso.split('-');return MON[+m-1]+' '+(+dd)+', '+y};
 function splState(t){const md=bz().iso.slice(5);
   if(splash&&splash.on===false)return['All holiday splashes are off','past'];
   if(t.on===false)return['Off','past'];
+  if(t.holiday){const today=bz().iso,days=splHolDays(t);if(days.includes(today))return['Showing now, today only','live'];
+    const next=days.find(x=>x>today);if(!next)return['No date in the public-holiday list yet: add the next '+t.holiday+' there','past'];
+    let n=0,iso=today;while(iso<next&&n<800){iso=addDays(iso,1);n++}return['Next: '+fmtIso(next)+' (in '+n+' day'+(n===1?'':'s')+')','soon']}
   if(splRuns(t,md))return['Showing now, until '+splDay(t.until),'live'];
   let iso=bz().iso;for(let i=1;i<=366;i++){iso=addDays(iso,1);if(iso.slice(5)===t.from)return['Starts '+splDay(t.from)+' (in '+i+' day'+(i===1?'':'s')+')','soon']}
   return['Starts '+splDay(t.from),'soon']}
@@ -614,15 +620,16 @@ function showSplash(){
   const box=$('splList');if(!box||!splash)return;box.innerHTML='';
   $('splAll').checked=splash.on!==false;
   const list=Object.keys(SPL_THEMES).map(id=>Object.assign({id,name:SPL_THEMES[id],from:'',until:'',on:true},(splash.themes||[]).find(t=>t.id===id)||{}));
+  const dated=list.filter(t=>!t.holiday);
   $('splCount').textContent=list.some(t=>splState(t)[1]==='live')?'1 on now':'';
-  const sel=$('splTheme'),keep=sel.value;sel.innerHTML='';list.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o)});if(keep)sel.value=keep;
+  const sel=$('splTheme'),keep=sel.value;sel.innerHTML='';dated.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o)});if(keep)sel.value=keep;
   list.forEach(t=>{const [st,cls]=splState(t);const it=document.createElement('div');it.className='item hol spl'+(cls==='past'?' past':'');
     const stack=document.createElement('div');stack.className='stack';
-    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+splSpan(t.from,t.until));
+    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+(t.holiday?'on the public holiday (date from the holiday list)':splSpan(t.from,t.until)));
     const why=document.createElement('span');why.className='why';why.textContent=st;stack.append(top,why);it.appendChild(stack);
     const btns=document.createElement('div');btns.className='btns';
     const pv=document.createElement('a');pv.className='btnlink';pv.textContent='Preview';pv.href='/?splash='+encodeURIComponent(t.id);pv.target='_blank';pv.rel='noopener';btns.appendChild(pv);
-    const ed=document.createElement('button');ed.textContent='Edit';ed.onclick=()=>{sel.value=t.id;const y=bz().iso.slice(0,4);$('splFrom').value=t.from?y+'-'+t.from:'';$('splUntil').value=t.until?y+'-'+t.until:'';
+    const ed=document.createElement('button');ed.textContent='Edit';if(t.holiday)ed.hidden=true;ed.onclick=()=>{sel.value=t.id;const y=bz().iso.slice(0,4);$('splFrom').value=t.from?y+'-'+t.from:'';$('splUntil').value=t.until?y+'-'+t.until:'';
       $('splFold').open=true;$('splFrom').scrollIntoView({behavior:'smooth',block:'center'})};btns.appendChild(ed);
     const tg=document.createElement('button');tg.textContent=t.on===false?'Turn on':'Turn off';
     tg.onclick=async()=>{tg.disabled=true;try{await splCommit(d=>{const x=splItem(d,t.id);x.on=t.on===false},'Admin: holiday splash '+t.id+(t.on===false?' on':' off'));msg($('splMsg'),t.name+(t.on===false?' turned on.':' turned off.')+' Phones pick it up from their next open.','ok')}

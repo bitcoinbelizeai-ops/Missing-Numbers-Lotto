@@ -70,7 +70,7 @@ const fmtTime=g=>{const [h,m]=SCHEDULE[g].at.split(':').map(Number);return ((h%1
 /* Public holidays: no Boledo, Pick 3 or Fantasy 5 draw (Lotteries Control Regulations; the game operator).
    The list lives in data/holidays.json on the site (editable from the Admin page); this copy is the fallback. */
 const HOLIDAY_GAMES=['boledo','pick3','fantasy5'];
-let HOLIDAYS={"2026-01-01":{"name":"New Year's Day","greeting":"Happy New Year! 🎆"},"2026-01-15":{"name":"George Price Day","greeting":"Happy George Price Day! 🇧🇿"},"2026-03-09":{"name":"National Heroes and Benefactors Day","greeting":"Happy National Heroes and Benefactors Day! 🇧🇿"},"2026-04-03":{"name":"Good Friday","greeting":"Blessed Good Friday"},"2026-04-04":{"name":"Holy Saturday","greeting":"Blessed Holy Saturday"},"2026-04-06":{"name":"Easter Monday","greeting":"Happy Easter! 🐣"},"2026-05-01":{"name":"Labour Day","greeting":"Happy Labour Day! 💪"},"2026-08-01":{"name":"Emancipation Day","greeting":"Happy Emancipation Day! 🕊️"},"2026-09-10":{"name":"St. George's Caye Day","greeting":"Happy St. George's Caye Day! 🇧🇿"},"2026-09-21":{"name":"Independence Day","greeting":"Happy Independence Day! 🇧🇿"},"2026-10-12":{"name":"Indigenous Peoples' Resistance Day","greeting":"Happy Indigenous Peoples' Resistance Day!"},"2026-11-19":{"name":"Garifuna Settlement Day","greeting":"Happy Garifuna Settlement Day! 🪘"},"2026-12-25":{"name":"Christmas Day","greeting":"Merry Christmas! 🎄"},"2026-12-26":{"name":"Boxing Day","greeting":"Happy Boxing Day! 🎁"}};
+let HOLIDAYS={"2026-01-01":{"name":"New Year's Day","greeting":"Happy New Year! 🎆"},"2026-01-15":{"name":"George Price Day","greeting":"Happy George Price Day! 🇧🇿"},"2026-03-09":{"name":"National Heroes and Benefactors Day","greeting":"Happy National Heroes and Benefactors Day! 🇧🇿"},"2026-04-03":{"name":"Good Friday","greeting":"Blessed Good Friday"},"2026-04-04":{"name":"Holy Saturday","greeting":"Blessed Holy Saturday"},"2026-04-06":{"name":"Easter Monday","greeting":"Happy Easter! 🐣"},"2026-05-01":{"name":"Labour Day","greeting":"Happy Labour Day! 💪"},"2026-08-01":{"name":"Emancipation Day","greeting":"Happy Emancipation Day! 🕊️"},"2026-09-10":{"name":"St. George's Caye Day","greeting":"Happy St. George's Caye Day! 🇧🇿"},"2026-09-21":{"name":"Independence Day","greeting":"Happy Independence Day! 🇧🇿"},"2026-10-12":{"name":"Indigenous Peoples' Resistance Day","greeting":"Happy Indigenous Peoples' Resistance Day!"},"2026-11-19":{"name":"Garifuna Settlement Day","greeting":"Happy Garifuna Settlement Day! 🪘"},"2026-12-25":{"name":"Christmas Day","greeting":"Merry Christmas! 🎄"},"2026-12-26":{"name":"Boxing Day","greeting":"Happy Boxing Day! 🎁"},"2027-01-01":{"name":"New Year's Day","greeting":"Happy New Year! 🎆"},"2027-01-15":{"name":"George Price Day","greeting":"Happy George Price Day! 🇧🇿"},"2027-03-08":{"name":"National Heroes and Benefactors Day","greeting":"Happy National Heroes and Benefactors Day! 🇧🇿"},"2027-03-26":{"name":"Good Friday","greeting":"Blessed Good Friday"},"2027-03-27":{"name":"Holy Saturday","greeting":"Blessed Holy Saturday"},"2027-03-29":{"name":"Easter Monday","greeting":"Happy Easter! 🐣"},"2027-05-03":{"name":"Labour Day","greeting":"Happy Labour Day! 💪"},"2027-08-02":{"name":"Emancipation Day","greeting":"Happy Emancipation Day! 🕊️"},"2027-09-10":{"name":"St. George's Caye Day","greeting":"Happy St. George's Caye Day! 🇧🇿"},"2027-09-21":{"name":"Independence Day","greeting":"Happy Independence Day! 🇧🇿"},"2027-10-11":{"name":"Indigenous Peoples' Resistance Day","greeting":"Happy Indigenous Peoples' Resistance Day!"},"2027-11-19":{"name":"Garifuna Settlement Day","greeting":"Happy Garifuna Settlement Day! 🪘"},"2027-12-25":{"name":"Christmas Day","greeting":"Merry Christmas! 🎄"},"2027-12-27":{"name":"Boxing Day","greeting":"Happy Boxing Day! 🎁"}};
 try{const c=JSON.parse(localStorage.getItem('bz-holidays-v1')||'null');if(c&&typeof c==='object')HOLIDAYS=c}catch(e){}
 const holidayOn=(g,iso)=>(HOLIDAY_GAMES.includes(g)&&HOLIDAYS[iso])||null;
 const holidayGreeting=h=>h?(h.greeting||('Happy '+h.name+'!')):'';
@@ -428,6 +428,8 @@ const SND=(()=>{
       for(let j=0;j<7;j++)noise(.012,3500+Math.random()*3500,6,.03+Math.random()*.03,'bandpass',null,d+.12+Math.random()*.4)}},
     // George Price Day: the flag reaches the top of the pole - three soft rising bell notes (G, C, E)
     gpRaise(){if(!ok())return;[783.99,1046.5,1318.5].forEach((f,i)=>{tone(f,i===2?1.1:.5,.06,'sine',null,i*.16);tone(f*2.76,.18,.012,'sine',null,i*.16)})},
+    // Heroes and Benefactors Day: a ship's bell, two double strikes, rings the regatta off
+    bell(){if(!ok())return;[0,.28,.75,1.03].forEach(d=>{tone(1174.7,1.1,.07,'sine',null,d);tone(1174.7*2.4,.4,.02,'sine',null,d);tone(1174.7*3.9,.15,.008,'sine',null,d);noise(.01,5000,4,.03,'bandpass',null,d)})},
     ping(){if(!ok())return;tone(1760,.35,.045,'sine');tone(2637,.25,.02,'sine',null,.01)},
     later(ms,fn){const id=setTimeout(()=>{pend.delete(id);fn()},ms);pend.add(id);return id},
     cancelLater(){pend.forEach(clearTimeout);pend.clear()},
@@ -1550,8 +1552,10 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();
    - a one-day holiday shows on that day only, midnight to midnight Belize time
    - New Year shows on the Eve and the Day (Google runs a New Year's Eve doodle, then a New Year's Day one, each in local time)
    - a season (Christmas) gets a short lead-up and ends the day after the holiday (Boxing Day), then the default comes back
+   - a holiday whose date moves (e.g. Heroes and Benefactors Day, the Monday nearest Mar 9) uses holiday:'<name>' instead of
+     from/until: it shows on the day the public-holiday list (data/holidays.json, edited in Admin) gives that name
    Admin can still change any dates. */
-const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true}]};
+const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true},{id:'heroes',name:'Heroes and Benefactors Day',holiday:'National Heroes and Benefactors Day',on:true}]};
 const SPLASH_KEY='bz-splash-themes';
 const HOLIDAY_THEMES={
   christmas:{
@@ -1604,6 +1608,36 @@ const HOLIDAY_THEMES={
       if(slot)slot.insertBefore(f,slot.firstChild);   // first child: behind the ball
     }
   },
+  /* National Heroes and Benefactors Day (Monday nearest Mar 9; was Baron Bliss Day). Research (Dec 5, 2026: Wikipedia,
+     Travel Belize, San Pedro Sun, Amandala, Channel 5): Baron Bliss left his fortune to the people of Belize and asked that
+     money be kept for a yearly sailing race - the Baron Bliss Harbour Regatta in Belize City harbour, the signature event
+     of the day - and his tomb lies under the Baron Bliss lighthouse at Fort George, overlooking the harbour entrance; the
+     day now also honours all of Belize's heroes and benefactors. The moment: a regatta. Under the words, a strip of
+     harbour with the lighthouse at the point, its beam sweeping, and four sailboats in the game colours racing across;
+     a ship's bell rings them off. */
+  heroes:{
+    tag:'Happy Heroes and Benefactors Day\nHonouring all who gave to Belize',
+    loading:'Hoisting sail for the latest results\u2026',ready:'Latest results crossed the finish line',hint:'Tap to see them',
+    sfx:[[1250,'bell']],
+    build(layer){
+      const sea=document.createElement('div');sea.className='iz-sea';
+      // lighthouse at the point (Fort George), beam sweeping over the harbour
+      sea.insertAdjacentHTML('beforeend','<div class="iz-lh"><i class="iz-lh-beam"></i><svg viewBox="0 0 24 60" aria-hidden="true">'+
+        '<path d="M8 14h8l3 44H5z" fill="#f4f6fb"/><path d="M7.2 26h9.6l.5 7H6.7zM6 42h12l.5 7h-13z" fill="#d90f19"/>'+
+        '<rect x="7" y="8" width="10" height="6" rx="1" fill="#ffe27a"/><path d="M6 8l6-6 6 6z" fill="#1d2b45"/><rect x="5" y="13.5" width="14" height="2" fill="#1d2b45"/>'+
+        '<path d="M0 58h24v2H0z" fill="#1d2b45"/></svg></div><i class="iz-wave iz-wave2"></i>');
+      // four sailboats, sails in the game colours (Boledo, Sunday Jackpot, Fantasy 5, Pick 3); the gold one wins
+      [['#f7c600',3.3,0,'00'],['#dd2f2f',3.9,1,''],['#1fa35a',4.3,2,''],['#8a4ad6',4.7,3,'']].forEach(([c,dur,k,num])=>{
+        const b=document.createElement('div');b.className='iz-boat';b.style.cssText='--c:'+c+';--dur:'+dur+'s;--k:'+k+';--lane:'+(k%2?14:2)+'%';
+        b.insertAdjacentHTML('beforeend','<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v26" stroke="#3a2a1a" stroke-width="1.6"/>'+
+          '<path d="M21.2 4C29 12 32 20 33 27H21.2z" fill="'+c+'"/><path d="M18.8 8C13 15 10 21 9 27h9.8z" fill="#fff" opacity=".92"/>'+
+          (num?'<text x="26.5" y="22" font-size="6.5" font-weight="800" font-family="Outfit,sans-serif" fill="#0b2a5b" text-anchor="middle">'+num+'</text>':'')+
+          '<path d="M4 30h32l-5 7H9z" fill="#fff"/><path d="M4 30h32l-1 1.6H5z" fill="#c9d3e6"/></svg>');
+        sea.appendChild(b)});
+      sea.insertAdjacentHTML('beforeend','<i class="iz-wave iz-wave1"></i>');
+      layer.appendChild(sea);
+    }
+  },
   newyear:{
     tag:'Happy New Year!\nTwelve grapes, twelve wishes',
     loading:'Counting down to the latest results\u2026',ready:'Latest results, fresh for the new year',hint:'Tap to ring them in',
@@ -1629,9 +1663,10 @@ const SPLASH=(()=>{
   function today(){
     if(force)return force==='default'?null:force;
     if(cfg.on===false)return null;
-    const d=md(bzNow().iso);
-    const t=(cfg.themes||[]).find(t=>t&&t.on!==false&&HOLIDAY_THEMES[t.id]&&/^\d\d-\d\d$/.test(t.from||'')&&/^\d\d-\d\d$/.test(t.until||'')&&
-      (t.from<=t.until?(d>=t.from&&d<=t.until):(d>=t.from||d<=t.until)));   // e.g. 12-28 to 01-02 runs over New Year
+    const iso=bzNow().iso,d=md(iso),hol=HOLIDAYS[iso]&&HOLIDAYS[iso].name;
+    const t=(cfg.themes||[]).find(t=>t&&t.on!==false&&HOLIDAY_THEMES[t.id]&&(t.holiday?t.holiday===hol:   // moving holiday: on the day the holiday list names it
+      /^\d\d-\d\d$/.test(t.from||'')&&/^\d\d-\d\d$/.test(t.until||'')&&
+      (t.from<=t.until?(d>=t.from&&d<=t.until):(d>=t.from||d<=t.until))));   // e.g. 12-28 to 01-02 runs over New Year
     return t?t.id:null}
   // refresh the dates from the site after the page has loaded (used from the next open on)
   function refresh(){fetch('data/splash-themes.json?t='+Math.floor(Date.now()/6e5),{cache:'no-store'}).then(r=>r.ok?r.json():null)
