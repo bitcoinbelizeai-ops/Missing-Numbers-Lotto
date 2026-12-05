@@ -1084,10 +1084,13 @@ html.easy .updbar{font-size:17px}
 .iz-th-heroes .iz-tag{white-space:pre-line}
 /* ---------- Easter weekend: the gold ball flies a tissue-paper kite ---------- */
 .iz-kites{position:absolute;inset:0;pointer-events:none}
-.iz-kstring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+/* .iz-kfly sits on the knot (top of the ball); it holds the string and the main kite and turns about the knot */
+.iz-kfly{position:absolute;left:var(--bx);top:var(--by);width:0;height:0;transform-origin:0 0}
+.iz-kstring{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible}
 .iz-kstring line{stroke:rgba(240,244,252,.75);stroke-width:1;stroke-dasharray:1;stroke-dashoffset:1}
-/* main kite: its bridle point (30,40 of 60x120) sits on the end of the string, so it can sway without leaving it */
-.iz-kite{position:absolute;left:var(--kx);top:var(--ky);width:clamp(46px,13vw,62px);aspect-ratio:60/200;margin:calc(clamp(46px,13vw,62px) * -.67) 0 0 calc(clamp(46px,13vw,62px) * -.5);transform-origin:50% 20%;opacity:0}
+.iz-kite{position:absolute;aspect-ratio:60/200;opacity:0}
+/* main kite: its bridle point (30,40 of 60x200) sits on the end of the string */
+.iz-kfly .iz-kite{left:var(--kdx);top:var(--kdy);width:var(--kw,54px);margin:calc(var(--kw,54px) * -.67) 0 0 calc(var(--kw,54px) * -.5);transform-origin:50% 20%}
 .iz-kite svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 3px 4px rgba(0,10,40,.3))}
 .iz-kite-far{width:clamp(22px,6vw,30px);margin:0;opacity:0}
 .iz-kf1{left:12%;top:calc(env(safe-area-inset-top,0px) + 9%)}
@@ -1096,22 +1099,28 @@ html.easy .updbar{font-size:17px}
 .iz-ksf1{left:calc(12% + clamp(11px,3vw,15px));top:calc(env(safe-area-inset-top,0px) + 9% + clamp(14px,4vw,20px));width:min(16vh,120px);rotate:112deg}
 .iz-ksf2{left:calc(36% + clamp(8px,2.2vw,11px));top:calc(env(safe-area-inset-top,0px) + 4% + clamp(10px,2.9vw,14px));width:min(14vh,100px);rotate:104deg}
 .iz-th-easter.iz-play .iz-kstring line{animation:iz-kstring 1200ms cubic-bezier(.2,.7,.3,1) 1000ms both}
-.iz-th-easter.iz-play .iz-kite:not(.iz-kite-far){animation:iz-kite-up 1200ms cubic-bezier(.2,.7,.3,1) 1000ms both,iz-kite-sway 2.2s ease-in-out 2200ms infinite alternate}
+/* the swing: --kdur long, --kn times (1 = one full sway, then a gentle hover); the kite leans a little into it */
+#izSplash{--kamp:32;--kdur:3s;--kn:1;--kidle:5200ms}
+.iz-th-easter.iz-play .iz-kfly{animation:iz-kfly var(--kdur) ease-in-out 2200ms var(--kn)}
+.iz-th-easter.iz-play .iz-kfly .iz-kite{animation:iz-kite-up 1200ms cubic-bezier(.2,.7,.3,1) 1000ms both,iz-kite-lean var(--kdur) ease-in-out 2200ms var(--kn),iz-kite-idle 2.4s ease-in-out var(--kidle) infinite}
+@keyframes iz-kfly{0%,100%{rotate:0deg}30%{rotate:calc(var(--amp) * -1)}75%{rotate:var(--amp)}}   /* out to the left, all the way across to the right, home */
+@keyframes iz-kite-lean{0%,100%{rotate:0deg}30%{rotate:calc(var(--amp) * .55)}75%{rotate:calc(var(--amp) * -.55)}}   /* keeps the kite near upright as it swings */
+@keyframes iz-kite-idle{0%,100%{rotate:0deg}25%{rotate:-5deg}75%{rotate:5deg}}
 .iz-th-easter.iz-play .iz-kite-far,.iz-th-easter.iz-play .iz-kstring-far{animation:iz-lights-in 600ms ease-out 500ms both}
 .iz-th-easter.iz-play .iz-kite-far svg{animation:iz-kite-bob 2.8s ease-in-out infinite alternate}
 .iz-th-easter.iz-play .iz-kf2 svg{animation-duration:2.1s;animation-delay:-.8s}
 .iz-th-easter.iz-play .iz-kite-tail{animation:iz-kite-tail .5s ease-in-out infinite alternate}
 @keyframes iz-kstring{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}   /* the string pays out as the kite climbs */
 @keyframes iz-kite-up{0%{opacity:0;transform:translate(var(--ldx),var(--ldy)) scale(.35) rotate(-30deg)}15%{opacity:1}100%{opacity:1;transform:none}}   /* lifted off the ball by the wind */
-@keyframes iz-kite-sway{from{transform:rotate(-7deg)}to{transform:rotate(6deg) translateY(-3px)}}
 @keyframes iz-kite-bob{from{transform:rotate(-8deg) translateY(0)}to{transform:rotate(7deg) translateY(-4px)}}
 @keyframes iz-kite-tail{from{transform:skewX(-10deg) rotate(3deg)}to{transform:skewX(10deg) rotate(-3deg)}}
 .iz-kite-tail{transform-box:fill-box;transform-origin:50% 0}
 .iz-th-easter .iz-tag{white-space:pre-line}
-/* the ball sways with the kite (owner, Dec 5): same timing as iz-kite-sway, rocking about the point where the string is tied
+/* the ball sways with the kite (owner, Dec 5): same timing as iz-kfly, rocking about the point where the string is tied
    (74% 16%, same as hang() in app.js) so the string stays attached */
-.iz-th-easter.iz-play .iz-ballslot{transform-origin:74% 16%;animation:iz-ball-tug 2.2s ease-in-out 2200ms infinite alternate}
-@keyframes iz-ball-tug{from{transform:rotate(-4deg)}to{transform:rotate(4.5deg)}}
+.iz-th-easter.iz-play .iz-ballslot{transform-origin:74% 16%;animation:iz-ball-swing var(--kdur) ease-in-out 2200ms var(--kn),iz-ball-idle 2.4s ease-in-out var(--kidle) infinite}
+@keyframes iz-ball-swing{0%,100%{transform:none}30%{transform:rotate(-5deg)}75%{transform:rotate(5.5deg)}}
+@keyframes iz-ball-idle{0%,100%{transform:none}25%{transform:rotate(-2deg)}75%{transform:rotate(2deg)}}
 /* the title replays the intro; a small sparkle hints at it */
 .brand :is(h1,.bname).iz-title-btn{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .brand :is(h1,.bname).iz-title-btn:focus-visible{outline:2px solid var(--gold,#fec207);outline-offset:4px;border-radius:6px}

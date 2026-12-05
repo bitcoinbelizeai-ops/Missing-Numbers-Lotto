@@ -1650,15 +1650,27 @@ const HOLIDAY_THEMES={
     tag:'Happy Easter weekend!\nKites up high, results in',
     loading:'Reeling in the latest results\u2026',ready:'Latest results reeled in',hint:'Tap to see them',
     sfx:[[1050,'gust']],
-    // the string runs from the top of the ball to the kite's bridle, high on the right
-    hang(sp,slot){const bx=slot.left+slot.width*.74,by=slot.top+slot.height*.16;
-      const top=(parseFloat(getComputedStyle(sp).getPropertyValue('--sat'))||0);
-      const kw=Math.min(62,Math.max(46,innerWidth*.13)),kh=kw*200/60;   // kite size, as in app.css; the long tail must end above the words
-      const kx=Math.min(innerWidth-58,Math.max(bx+90,innerWidth*.74)),ky=top+Math.max(56,Math.min(innerHeight*.19,slot.top-top-kh*.8-14));
-      const dx=kx-bx,dy=ky-by;
-      [['--bx',bx],['--by',by],['--kx',kx],['--ky',ky],['--ldx',bx-kx],['--ldy',by-ky],['--sl',Math.hypot(dx,dy)]].forEach(([k,v])=>sp.style.setProperty(k,v.toFixed(1)+'px'));
-      sp.style.setProperty('--sa',(Math.atan2(dy,dx)*180/Math.PI).toFixed(2)+'deg');
-      const ln=sp.querySelector('.iz-kstring line');if(ln){ln.setAttribute('x1',bx.toFixed(1));ln.setAttribute('y1',by.toFixed(1));ln.setAttribute('x2',kx.toFixed(1));ln.setAttribute('y2',ky.toFixed(1))}},
+    // the kite and its string turn together about the knot on the ball (.iz-kfly), so the kite sweeps across the
+    // sky in an arc while the string stays tied at both ends (owner, Dec 5: one full sway from left to right).
+    // hang() picks the longest string and the widest arc that keep the kite on screen and the tail above the words.
+    hang(sp,slot){const cs=getComputedStyle(sp),bx=slot.left+slot.width*.74,by=slot.top+slot.height*.16;
+      const top=(parseFloat(cs.getPropertyValue('--sat'))||0)+8,want=(parseFloat(cs.getPropertyValue('--kamp'))||32)*Math.PI/180;
+      const kw=Math.min(62,Math.max(40,innerWidth*.13),innerHeight*.08),kh=kw*200/60;
+      const t=sp.querySelector('.iz-title'),floor=(t?t.getBoundingClientRect().top:slot.top+slot.height)-20;   // the tail ends above this
+      const up=kw*.8,down=kh-kw*.67,side=kw*.55+down*.3,R=Math.PI/180;   // room for the lean
+      const ok=(L,e)=>{const x=bx+L*Math.cos(e),y=by-L*Math.sin(e);return y-up>=top&&y+down<=floor&&x+side<=innerWidth-6&&x-side>=6};
+      let best=null;
+      for(let L=Math.min(330,innerHeight*.42);L>=70;L-=4){let lo=-1,hi=-1,run=0,bl=-1,bh=-1;
+        for(let d=20;d<=160;d++){if(ok(L,d*R)){if(lo<0)lo=d;hi=d;if(hi-lo>bh-bl){bl=lo;bh=hi}}else lo=-1}
+        if(bl<0)continue;const w=(bh-bl)*R/2;
+        if(!best||w>best.w+.01)best={L,lo:bl*R,hi:bh*R,w};
+        if(w>=want)break}
+      if(!best)best={L:90,lo:60*R,hi:80*R,w:10*R};
+      const amp=Math.min(want,best.w),rest=Math.min(best.hi-amp,Math.max(best.lo+amp,70*R));   // rests up and to the right
+      const dx=best.L*Math.cos(rest),dy=-best.L*Math.sin(rest);
+      [['--bx',bx],['--by',by],['--kdx',dx],['--kdy',dy],['--ldx',-dx],['--ldy',-dy],['--kw',kw]].forEach(([k,v])=>sp.style.setProperty(k,v.toFixed(1)+'px'));
+      sp.style.setProperty('--amp',(amp/R).toFixed(1)+'deg');
+      const ln=sp.querySelector('.iz-kfly line');if(ln){ln.setAttribute('x1','0');ln.setAttribute('y1','0');ln.setAttribute('x2',dx.toFixed(1));ln.setAttribute('y2',dy.toFixed(1))}},
     build(layer){
       const kite=(cls,cols,num)=>'<div class="'+cls+'"><svg viewBox="0 0 60 200" aria-hidden="true">'+
         '<path d="M30 2L56 34 30 2z"/><path d="M30 2L56 34H30z" fill="'+cols[0]+'"/><path d="M30 2L4 34H30z" fill="'+cols[1]+'"/>'+
@@ -1669,7 +1681,7 @@ const HOLIDAY_THEMES={
         '<g class="iz-kite-tail"><path d="M30 78c-6 8 6 14 0 22s6 12 0 18s6 12 0 18s6 12 0 18s6 12 0 18s6 12 0 18" fill="none" stroke="#e8edf6" stroke-width="1.2"/>'+   // long tail (owner, Dec 5)
         [90,106,122,138,154,170,186].map((y,i)=>'<path d="M26 '+y+'l4 3 4-3-4-1.5z" fill="'+cols[i%4]+'"/>').join('')+'</g></svg></div>';
       const w=document.createElement('div');w.className='iz-kites';
-      w.insertAdjacentHTML('beforeend','<svg class="iz-kstring" aria-hidden="true"><line pathLength="1"/></svg>'+kite('iz-kite',['#f7c600','#dd2f2f','#1fa35a','#8a4ad6'],'')+
+      w.insertAdjacentHTML('beforeend','<div class="iz-kfly"><svg class="iz-kstring" aria-hidden="true"><line pathLength="1"/></svg>'+kite('iz-kite',['#f7c600','#dd2f2f','#1fa35a','#8a4ad6'],'')+'</div>'+
         kite('iz-kite iz-kite-far iz-kf1',['#dd2f2f','#f7c600','#dd2f2f','#f7c600'],'')+kite('iz-kite iz-kite-far iz-kf2',['#1fa35a','#8a4ad6','#1fa35a','#8a4ad6'],'')+
         '<i class="iz-kstring-far iz-ksf1"></i><i class="iz-kstring-far iz-ksf2"></i>');
       layer.appendChild(w);
