@@ -1622,6 +1622,16 @@ const HOLIDAY_THEMES={
     tag:'Happy Heroes and Benefactors Day\nHonouring all who gave to Belize',
     loading:'Hoisting sail for the latest results\u2026',ready:'Latest results crossed the finish line',hint:'Tap to see them',
     sfx:[[1250,'bell']],
+    // short screens with long words (e.g. Spanish at 320x568, found by the full test Dec 5, 2026): sail lower and smaller
+    // so the masts never cross the status line
+    // checked again after a moment: the Spanish pages swap in the longer Spanish words just after this first runs
+    hang(sp){const fit=()=>{const sea=sp.querySelector('.iz-sea'),boat=sea&&sea.querySelector('.iz-boat');if(!boat)return;
+      sea.classList.remove('iz-sea-tight');sea.style.removeProperty('--bw');
+      const low=Math.max(0,...[...sp.querySelectorAll('.iz-tag,.iz-status')].map(e=>e.getBoundingClientRect()).filter(r=>r.height).map(r=>r.bottom));
+      const r=sea.getBoundingClientRect(),bw=boat.getBoundingClientRect().width,free=r.bottom-low-8;
+      if(r.height*.32+bw<=free)return;
+      sea.classList.add('iz-sea-tight');sea.style.setProperty('--bw',Math.max(22,Math.min(bw,free-r.height*.24)).toFixed(1)+'px')};
+      fit();requestAnimationFrame(fit);setTimeout(fit,350)},
     build(layer){
       const sea=document.createElement('div');sea.className='iz-sea';
       // lighthouse at the point (Fort George), beam sweeping over the harbour
@@ -1817,7 +1827,7 @@ const INTRO=(()=>{
     if(tag)tag.textContent=th&&th.tag||DEF.tag;if(hint)hint.textContent=th&&th.hint||DEF.hint;
     if(!th)return;
     sp.classList.add('iz-th-'+id);
-    const cap=g('izCap');if(cap&&th.cap&&!cap.getAttribute('src'))cap.src=th.cap;
+    const cap=g('izCap');if(cap&&th.cap&&cap.getAttribute('src')!==th.cap)cap.src=th.cap;
     if(layer&&th.build)th.build(layer,g('izBallslot'));
   }
   const statusText=()=>theme?(state.loaded?theme.ready:theme.loading):(state.loaded?'Latest results ready':'Loading the latest results\u2026');
@@ -1839,7 +1849,7 @@ const INTRO=(()=>{
     if(withSound){if(SND.running()){SND.intro(0);soundOn=true}
       else SND.unlock(()=>{if(!soundOn&&running){soundOn=true;SND.intro(elapsed())}})}
     else if(!SND.isMuted()){SND.init();const go=()=>{if(!soundOn&&running&&SND.running()&&elapsed()<.4){soundOn=true;SND.intro(elapsed())}};go();setTimeout(go,120)}
-    sfxT.forEach(clearTimeout);sfxT=(theme&&theme.sfx||[]).map(([at,fn])=>setTimeout(()=>{if(running&&soundOn&&!sp.classList.contains('iz-skip'))SND[fn]()},at));
+    sfxT.forEach(clearTimeout);sfxT=(theme&&theme.sfx||[]).filter(([at])=>at<=total-FADE-700).map(([at,fn])=>setTimeout(()=>{if(running&&soundOn&&!sp.classList.contains('iz-skip'))SND[fn]()},at));
     introOn=true;fadeT=setTimeout(introFading,total-FADE-50);
     timer=setTimeout(end,total);return true;
   }

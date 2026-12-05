@@ -641,7 +641,16 @@ function showSplash(){
       catch(e){msg($('splMsg'),'Not saved: '+e.message,'err')}finally{tg.disabled=false}};
     btns.appendChild(tg);it.appendChild(btns);box.appendChild(it)});
 }
-function splItem(d,id){let x=d.themes.find(t=>t.id===id);if(!x){x={id,name:SPL_THEMES[id]||id,from:'12-15',until:'12-30',on:true};d.themes.push(x)}return x}
+// a theme missing from the file starts from the same defaults as SPLASH_DEFAULTS in app.js (full test, Dec 5, 2026: it used to
+// start as Dec 15-30, which would turn a moving holiday such as Labour Day into a December splash)
+const SPL_DEF={christmas:{from:'12-15',until:'12-26'},newyear:{from:'12-31',until:'01-01'},georgeprice:{from:'01-15',until:'01-15'},
+  heroes:{holiday:'National Heroes and Benefactors Day'},easter:{holiday:'Holy Saturday',holidayUntil:'Easter Monday'},labour:{holiday:'Labour Day'}};
+function splItem(d,id){let x=d.themes.find(t=>t.id===id);if(!x){x=Object.assign({id,name:SPL_THEMES[id]||id},SPL_DEF[id]||{from:'12-15',until:'12-26'},{on:true});d.themes.push(x)}return x}
+// two dated themes on the same day: the site shows only the first one, so don't allow it
+function splDays(from,until){const out=[];let iso='2027-'+from;for(let i=0;i<366;i++){const md=iso.slice(5);out.push(md);if(md===until)break;iso=addDays(iso,1)}return out}
+function splClash(id,from,until){const mine=new Set(splDays(from,until));
+  const list=Object.keys(SPL_THEMES).map(k=>Object.assign({id:k},SPL_DEF[k]||{},(splash&&splash.themes||[]).find(t=>t.id===k)||{}));
+  const o=list.find(t=>t.id!==id&&t.on!==false&&!t.holiday&&t.from&&t.until&&splDays(t.from,t.until).some(md=>mine.has(md)));return o?SPL_THEMES[o.id]:''}
 async function splCommit(change,message){
   for(let attempt=0;attempt<3;attempt++){
     const url=API.replace(/draws\.json$/,SPL_PATH);
@@ -664,6 +673,7 @@ $('splSave').onclick=async()=>{
   const id=$('splTheme').value,f=$('splFrom').value,u=$('splUntil').value;
   if(!SPL_THEMES[id]){msg($('splMsg'),'Pick a theme.','err');return}
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(u)){msg($('splMsg'),'Pick the first and last day.','err');return}
+  const clash=splClash(id,f.slice(5),u.slice(5));if(clash){msg($('splMsg'),'Those days overlap '+clash+'. Only one splash can show on a day: change the dates first.','err');return}
   $('splSave').disabled=true;
   try{msg($('splMsg'),'Saving…');await splCommit(d=>{const x=splItem(d,id);x.from=f.slice(5);x.until=u.slice(5)},'Admin: holiday splash '+id+' dates '+f.slice(5)+' to '+u.slice(5));
     msg($('splMsg'),SPL_THEMES[id]+': '+splSpan(f.slice(5),u.slice(5))+'. Phones pick it up from their next open.','ok')}
