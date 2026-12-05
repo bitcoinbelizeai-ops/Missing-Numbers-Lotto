@@ -35,9 +35,12 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="WEHPLAY?">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700;800&display=swap">
+<link rel="preload" as="image" href="/icons/gold-ball.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="/icons/gold-ball-00.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="/fonts/outfit-800.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-600.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-500.woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css?v=1">
 <link rel="stylesheet" href="app.css?v=cee4367e">
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
@@ -359,11 +362,11 @@
     </div>
     <div class="iz-under">
       <p class="iz-weh"><span class="iz-weh-txt">Weh Play?</span></p>
-      <p class="iz-tag">resultados y números que faltan</p>
+      <p class="iz-tag">Todos los sorteos de Belice en un solo lugar</p>
       <p class="iz-status" id="izStatus"></p>
     </div>
   </div>
-  <p class="iz-skiphint">Toca en cualquier parte para continuar</p>
+  <p class="iz-skiphint">Toca para verlos</p>
 </div>
 <template id="izBallTpl">
   <svg viewBox="0 0 100 100" aria-hidden="true">
@@ -379,21 +382,26 @@
     </defs>
     <circle cx="50" cy="50" r="48" fill="url(#body)"/>
     <circle cx="50" cy="50" r="48" fill="url(#bounce)"/>
-    <g class="iz-spin">
-      <circle cx="50" cy="50" r="25.5" fill="#b07400" opacity=".35" transform="translate(.6 1.4)"/>
-      <circle cx="50" cy="50" r="25" fill="url(#disc)"/>
-      <circle cx="50" cy="50" r="25" fill="none" stroke="#c99a2e" stroke-opacity=".55" stroke-width="1"/>
-      <text x="50" y="58.5" text-anchor="middle" font-family="Outfit, Barlow, sans-serif" font-weight="800" font-size="24" fill="#0b2a5b" letter-spacing=".5">00</text>
-    </g>
+    <circle cx="50" cy="50" r="25.5" fill="#b07400" opacity=".35" transform="translate(.6 1.4)"/>
+    <circle cx="50" cy="50" r="25" fill="url(#disc)"/>
+    <circle cx="50" cy="50" r="25" fill="none" stroke="#c99a2e" stroke-opacity=".55" stroke-width="1"/>
     <circle cx="50" cy="50" r="48" fill="url(#rim)"/>
     <ellipse cx="35" cy="24" rx="20" ry="10" fill="url(#spec)" transform="rotate(-28 35 24)" opacity=".85"/>
     <circle cx="29" cy="21" r="3.2" fill="#fff" opacity=".9"/>
     <circle cx="50" cy="50" r="47.5" fill="none" stroke="#fff3c0" stroke-opacity=".35" stroke-width="1"/>
+    <!-- Blender-rendered gold ball (Dec 5, 2026; scripts in Splash-Video/scripts/blender/site_ball.py). Drawn over the
+         vector ball above, which stays as the fallback until it loads. The disc is round, so only the "00" spins:
+         the raised Blender "00" (with its own shadow) covers the smaller text "00", which shows only if it can't load. -->
+    <image href="/icons/gold-ball.webp" x="0" y="0" width="100" height="100"/>
+    <g class="iz-spin">
+      <text x="50" y="58.5" text-anchor="middle" font-family="Outfit, Barlow, sans-serif" font-weight="800" font-size="24" fill="#0b2a5b" letter-spacing=".5">00</text>
+      <image href="/icons/gold-ball-00.webp" x="0" y="0" width="100" height="100"/>
+    </g>
   </svg>
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="es/i18n.js?v=8e300e98"></script>
+<script src="es/i18n.js?v=0e322faa"></script>
 <script src="app.js?v=5b89270e"></script>
 <script src="alerts.js?v=ac014f90"></script>
 <script src="talk.js?v=5"></script>
