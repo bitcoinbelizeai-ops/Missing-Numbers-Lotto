@@ -418,6 +418,9 @@ const SND=(()=>{
     shimmer(){if(!ok()||!gap('shim',600))return;[1568,1760,2093,2349].forEach((f,i)=>tone(f,.18,.018,'sine',null,i*.05))},
     // a ball landing in the Missing Numbers grid: quieter than the Last Draw knock, rising a little through the batch
     land(j){if(!ok())return;const f=Math.min(560,280+j*16);tone(f,.06,.05,'sine',f*.6);noise(.02,1600+j*60,4,.025)},
+    // Christmas splash: the glass ornament knocks into the lettering, a bright clink and a little jingle (Dec 5, 2026)
+    ornHit(){if(!ok())return;tone(2350,.32,.09,'sine');tone(3720,.22,.04,'sine');tone(5300,.12,.018,'sine');noise(.02,4200,5,.07);tone(330,.05,.05,'sine',200);
+      [.07,.12,.16,.21].forEach((d,k)=>{tone(2900+k*260+Math.random()*120,.11,.025,'triangle',null,d);noise(.012,6500,6,.02,'bandpass',null,d)})},
     ping(){if(!ok())return;tone(1760,.35,.045,'sine');tone(2637,.25,.02,'sine',null,.01)},
     later(ms,fn){const id=setTimeout(()=>{pend.delete(id);fn()},ms);pend.add(id);return id},
     cancelLater(){pend.forEach(clearTimeout);pend.clear()},
@@ -1547,7 +1550,12 @@ const HOLIDAY_THEMES={
     hang(sp,slot){const L=sp.querySelector('.iz-lights');if(!L)return;const lr=L.getBoundingClientRect();
       const t=Math.min(1,Math.max(0,(slot.left+slot.width/2-lr.left)/lr.width)),wire=lr.top+lr.height*(8+34*4*t*(1-t))/100;   // same curve as the wire in build()
       const ribBottom=slot.top-slot.height*.08,len=Math.max(20,ribBottom-wire+1);
-      sp.style.setProperty('--rib-h',len.toFixed(1)+'px');sp.style.setProperty('--rib-pivot',(-(len+slot.height*.08)).toFixed(1)+'px')},
+      sp.style.setProperty('--rib-h',len.toFixed(1)+'px');sp.style.setProperty('--rib-pivot',(-(len+slot.height*.08)).toFixed(1)+'px');
+      // the swing back to the right stops exactly where the ball touches the lettering (owner, Dec 5, 2026: it hits the title)
+      const ball=sp.querySelector('#izMainBall'),title=sp.querySelector('.iz-title');
+      if(ball&&title){const gap=title.getBoundingClientRect().left-(slot.left+slot.width/2+ball.offsetWidth/2),R=slot.height/2+len+slot.height*.08;
+        const deg=Math.asin(Math.min(1,Math.max(0,gap+1)/R))*180/Math.PI;sp.style.setProperty('--hit',(-Math.min(6,deg)).toFixed(2)+'deg')}},
+    hitAt:1900,   // ms after the splash starts: the ball meets the lettering (same moment as 40.3% of iz-orn-swing in app.css)
     build(layer){
       // a string of Christmas lights in the four game colours (Boledo, Sunday Jackpot, Fantasy 5, Pick 3).
       // The wire stretches with the screen; the bulbs are placed on it in % and keep their own shape.
@@ -1611,10 +1619,10 @@ const INTRO=(()=>{
     build(dx,dy,r.width);
     if(theme&&theme.hang)theme.hang(sp,r);
   }
-  let timer=0,running=false,t0=0,soundOn=false;
+  let timer=0,running=false,t0=0,soundOn=false,hitT=0;
   const elapsed=()=>(performance.now()-t0)/1000;
   let fadeT=0;
-  function end(){clearTimeout(timer);clearTimeout(fadeT);clearTimeout(statT);sp.classList.remove('iz-play','iz-exit','iz-skip','iz-short');sp.hidden=true;running=false;sp.dataset.endedAt=Date.now();introFading()}
+  function end(){clearTimeout(timer);clearTimeout(hitT);clearTimeout(fadeT);clearTimeout(statT);sp.classList.remove('iz-play','iz-exit','iz-skip','iz-short');sp.hidden=true;running=false;sp.dataset.endedAt=Date.now();introFading()}
   // how long it stays (owner, Nov 22, 2026): 5 s on the first open of the day, 3 s if it already played today. Was 6.8 s.
   // The words are all on screen by 1.5 s; the rest is reading time, with a breathing ball and a status line so it never looks frozen.
   const FULL=5000,SHORT=3000,FADE=300,DAYKEY='bz-intro-day';
@@ -1654,6 +1662,7 @@ const INTRO=(()=>{
     if(withSound){if(SND.running()){SND.intro(0);soundOn=true}
       else SND.unlock(()=>{if(!soundOn&&running){soundOn=true;SND.intro(elapsed())}})}
     else if(!SND.isMuted()){SND.init();const go=()=>{if(!soundOn&&running&&SND.running()&&elapsed()<.4){soundOn=true;SND.intro(elapsed())}};go();setTimeout(go,120)}
+    clearTimeout(hitT);if(theme&&theme.hitAt)hitT=setTimeout(()=>{if(running&&soundOn&&!sp.classList.contains('iz-skip'))SND.ornHit()},theme.hitAt);
     introOn=true;fadeT=setTimeout(introFading,total-FADE-50);
     timer=setTimeout(end,total);return true;
   }
