@@ -695,7 +695,7 @@
     "How to play": "Cómo jugar",
     "Where to buy": "Dónde comprar",
     "How to claim": "Cómo cobrar",
-    "Good to know": "Bueno saber",
+    "Good to know": "Para tomar en cuenta",
     "More details": "Más detalles",
     "No special games right now.": "Ahora no hay juegos especiales.",
     "_note": "The special game's own text (name, how to play...) comes from data/specials.json, written in Admin. Session 2: add optional Spanish fields there."

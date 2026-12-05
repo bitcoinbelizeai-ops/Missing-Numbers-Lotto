@@ -519,7 +519,9 @@ $('holSave').onclick=async()=>{
    the "Remove expired specials" job deletes expired entries every morning. Times are Belize time. */
 const SPEC_PATH='data/specials.json';let specials=null,specEdit=null;
 const SPEC_FIELDS={name:'spName',badge:'spBadge',color:'spColor',prize:'spPrize',price:'spPrice',drawAt:'spDraw',removeAt:'spRemove',showFrom:'spFrom',
-  result:'spResult',play:'spPlay',where:'spWhere',claim:'spClaim',extra:'spExtra',link:'spLink',linkText:'spLinkText'};
+  result:'spResult',play:'spPlay',where:'spWhere',claim:'spClaim',extra:'spExtra',link:'spLink',linkText:'spLinkText',
+  // Spanish text for the /es/ pages (optional, 5 Dec 2026); empty = the English text is shown
+  prize_es:'spPrizeEs',price_es:'spPriceEs',play_es:'spPlayEs',where_es:'spWhereEs',claim_es:'spClaimEs',extra_es:'spExtraEs',linkText_es:'spLinkTextEs'};
 function specMs(v,endOfDay){const m=/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2}))?$/.exec(String(v||''));if(!m)return NaN;
   return Date.UTC(+m[1],+m[2]-1,+m[3],(m[4]!=null?+m[4]:(endOfDay?23:0))+6,m[5]!=null?+m[5]:(endOfDay?59:0))}
 function specWhen(v){const t=specMs(v,true);if(isNaN(t))return '?';const d=new Date(t-6*3600e3),iso=d.toISOString().slice(0,10),h=d.getUTCHours(),mi=d.getUTCMinutes();
@@ -582,7 +584,7 @@ $('spSave').onclick=async()=>{
   if(specMs(v.removeAt)<=specMs(v.drawAt))return err('"Remove from site" must be after the draw.');
   if(v.showFrom&&specMs(v.showFrom)>specMs(v.drawAt))return err('"Show on site from" must be before the draw.');
   if(v.link&&!/^https:\/\/[^\s"'<>]+$/i.test(v.link))return err('The button link must start with https://');
-  if(!v.link)v.linkText='';
+  if(!v.link){v.linkText='';v.linkText_es=''}
   const item={};Object.keys(SPEC_FIELDS).forEach(k=>{if(v[k]||k==='result')item[k]=v[k]});
   $('spSave').disabled=true;
   try{msg($('spMsg'),'Saving…');const old=specEdit;

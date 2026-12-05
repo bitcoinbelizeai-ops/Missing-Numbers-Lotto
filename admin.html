@@ -305,6 +305,18 @@ h3.week:first-child{margin-top:0}
       <label>Button link (https://, optional)<input type="url" id="spLink" maxlength="200" placeholder="https://fiweboledo.bz"></label>
       <label>Button text<input type="text" id="spLinkText" maxlength="40" placeholder="Buy online at fiweboledo.bz"></label>
     </div>
+    <details class="fold-help" id="spEsFold"><summary>Spanish text for the /es/ pages (optional)</summary>
+    <p class="help">Shown to visitors on the Spanish pages. Leave a box empty and the English text is shown there instead. The game name stays in English.</p>
+    <div class="hol-form" lang="es">
+      <label>Prize (Spanish)<input type="text" id="spPrizeEs" maxlength="60" placeholder="BZ$1,000,000, libre de impuestos"></label>
+      <label>Ticket price (Spanish)<input type="text" id="spPriceEs" maxlength="40" placeholder="$5 el boleto"></label>
+      <label class="wide">How to play (Spanish)<textarea id="spPlayEs" rows="2" maxlength="400"></textarea></label>
+      <label class="wide">Where to buy (Spanish)<textarea id="spWhereEs" rows="3" maxlength="500"></textarea></label>
+      <label class="wide">How to claim (Spanish)<textarea id="spClaimEs" rows="3" maxlength="500"></textarea></label>
+      <label class="wide">Good to know (Spanish)<textarea id="spExtraEs" rows="2" maxlength="400"></textarea></label>
+      <label class="wide">Button text (Spanish)<input type="text" id="spLinkTextEs" maxlength="40" placeholder="Compra en línea en fiweboledo.bz"></label>
+    </div>
+    </details>
     <div class="row"><button class="btn" id="spSave">Add special</button><button class="btn ghost" id="spCancel" hidden>Cancel</button></div>
     <div class="msg" id="spMsg" role="status"></div>
     </div></details>
@@ -355,7 +367,7 @@ h3.week:first-child{margin-top:0}
 
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="admin.js?v=15"></script>
+<script src="admin.js?v=16"></script>
 
 </body>
 </html>

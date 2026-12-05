@@ -19,9 +19,12 @@
     return Date.UTC(+m[1],+m[2]-1,+m[3],h+6,mi)}
   const bzDate=ms=>new Date(ms-6*3600e3);
   const isoOf=ms=>bzDate(ms).toISOString().slice(0,10);
-  function niceTime(d){const h=d.getUTCHours(),m=d.getUTCMinutes();if(h===12&&m===0)return '12:00 noon';
+  function niceTime(d){const h=d.getUTCHours(),m=d.getUTCMinutes();if(h===12&&m===0)return ES?'12:00 del mediodía':'12:00 noon';
     return ((h%12)||12)+':'+String(m).padStart(2,'0')+' '+(h<12?'am':'pm')}
   const niceDay=ms=>{const d=bzDate(ms);return DAY[d.getUTCDay()]+' '+d.getUTCDate()+' '+MON[d.getUTCMonth()]};
+  // Spanish pages use the Spanish text from the file when it is there (prize_es, play_es, ...), else the English (5 Dec 2026)
+  const ES=document.documentElement.lang==='es';
+  const tx=(s,k)=>{const v=ES&&String(s[k+'_es']||'').trim();return v||s[k]};
   const safeLink=u=>/^https:\/\/[^\s"'<>]+$/i.test(String(u||''))?String(u):'';
 
   let list=[];
@@ -73,7 +76,7 @@
     const coin=el('span','spec-coin sp-coin');coin.setAttribute('aria-hidden','true');const face=el('span','spec-face');const b=el('b','spec-amt',String(s.badge||'★').slice(0,5));
     if(b.textContent.length>3)b.classList.add('long');face.appendChild(b);coin.appendChild(face);head.appendChild(coin);
     const txt=el('div','sp-head');txt.appendChild(el('h2','sp-name',s.name));
-    const meta=[s.prize,s.price].filter(Boolean).join(' · ');if(meta)txt.appendChild(el('p','sp-meta',meta));
+    const meta=[tx(s,'prize'),tx(s,'price')].filter(Boolean).join(' · ');if(meta)txt.appendChild(el('p','sp-meta',meta));
     head.appendChild(txt);box.appendChild(head);
     const at=bzMs(s.drawAt),p=phase(s,now);
     if(!isNaN(at)){
@@ -92,9 +95,9 @@
         when.appendChild(el('span','sp-when-sub',p==='today'?'Last chance to buy a ticket':(days===1?'Tomorrow':'In '+days+' days')));
       }
       box.appendChild(when)}
-    [['How to play',s.play],['Where to buy',s.where],['How to claim',s.claim],['Good to know',s.extra]].forEach(([t,v])=>{const n=block(t,v);if(n)box.appendChild(n)});
+    [['How to play',tx(s,'play')],['Where to buy',tx(s,'where')],['How to claim',tx(s,'claim')],['Good to know',tx(s,'extra')]].forEach(([t,v])=>{const n=block(t,v);if(n)box.appendChild(n)});
     const href=safeLink(s.link);
-    if(href&&p!=='result'&&p!=='drawn'){const a=el('a','sp-go',s.linkText||'More details');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
+    if(href&&p!=='result'&&p!=='drawn'){const a=el('a','sp-go',tx(s,'linkText')||'More details');a.href=href;a.target='_blank';a.rel='noopener noreferrer';
       a.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>');box.appendChild(a)}
     return box}
   function fill(){const list=$('spList'),now=Date.now();list.textContent='';
