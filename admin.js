@@ -599,7 +599,8 @@ $('spSave').onclick=async()=>{
 /* ---------- Holiday splash screens box: data/splash-themes.json (5 Dec 2026) ----------
    The look of each theme lives in the site code (app.js HOLIDAY_THEMES + app.css .iz-th-<id>); this box only sets
    when each one runs. SPL_THEMES must list the same ids as HOLIDAY_THEMES in app.js. */
-const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year'};let splash=null;
+const splSpan=(a,b)=>a===b?splDay(a)+' only':splDay(a)+' to '+splDay(b);   // one-day holidays read 'Jan 15 only'
+const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day'};let splash=null;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function splDay(md){const m=/^(\d\d)-(\d\d)$/.exec(md||'');return m?MON[+m[1]-1]+' '+(+m[2]):'?'}
 function splRuns(t,md){return t.from<=t.until?(md>=t.from&&md<=t.until):(md>=t.from||md<=t.until)}
@@ -617,7 +618,7 @@ function showSplash(){
   const sel=$('splTheme'),keep=sel.value;sel.innerHTML='';list.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o)});if(keep)sel.value=keep;
   list.forEach(t=>{const [st,cls]=splState(t);const it=document.createElement('div');it.className='item hol spl'+(cls==='past'?' past':'');
     const stack=document.createElement('div');stack.className='stack';
-    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+splDay(t.from)+' to '+splDay(t.until));
+    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+splSpan(t.from,t.until));
     const why=document.createElement('span');why.className='why';why.textContent=st;stack.append(top,why);it.appendChild(stack);
     const btns=document.createElement('div');btns.className='btns';
     const pv=document.createElement('a');pv.className='btnlink';pv.textContent='Preview';pv.href='/?splash='+encodeURIComponent(t.id);pv.target='_blank';pv.rel='noopener';btns.appendChild(pv);
@@ -653,7 +654,7 @@ $('splSave').onclick=async()=>{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(f)||!/^\d{4}-\d{2}-\d{2}$/.test(u)){msg($('splMsg'),'Pick the first and last day.','err');return}
   $('splSave').disabled=true;
   try{msg($('splMsg'),'Saving…');await splCommit(d=>{const x=splItem(d,id);x.from=f.slice(5);x.until=u.slice(5)},'Admin: holiday splash '+id+' dates '+f.slice(5)+' to '+u.slice(5));
-    msg($('splMsg'),SPL_THEMES[id]+': '+splDay(f.slice(5))+' to '+splDay(u.slice(5))+'. Phones pick it up from their next open.','ok')}
+    msg($('splMsg'),SPL_THEMES[id]+': '+splSpan(f.slice(5),u.slice(5))+'. Phones pick it up from their next open.','ok')}
   catch(e){msg($('splMsg'),'Not saved: '+e.message,'err')}
   finally{$('splSave').disabled=false}
 };
