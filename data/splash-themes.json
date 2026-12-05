@@ -36,6 +36,12 @@
    "holiday": "Holy Saturday",
    "holidayUntil": "Easter Monday",
    "on": true
+  },
+  {
+   "id": "labour",
+   "name": "Labour Day",
+   "holiday": "Labour Day",
+   "on": true
   }
  ]
 }
