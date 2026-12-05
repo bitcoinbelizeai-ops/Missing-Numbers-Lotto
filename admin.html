@@ -172,6 +172,13 @@ h2{font-size:18px;letter-spacing:.08em}
 h3.week{margin:10px 0 2px;font:700 15px Barlow,sans-serif;letter-spacing:.02em;color:var(--gold-hi);padding-bottom:6px;border-bottom:1px solid var(--line)}
 h3.week:first-child{margin-top:0}
 ::selection{background:rgba(246,205,92,.35);color:#fff}
+/* Holiday splash screens box (Dec 5, 2026): Preview link styled like the row buttons, and the on/off checkbox */
+.item a.btnlink{display:inline-flex;align-items:center;min-height:40px;font:600 15px Barlow,sans-serif;border:1px solid rgba(233,196,106,.62);color:var(--muted);border-radius:999px;padding:4px 16px;text-decoration:none}
+label.check{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;width:100%;gap:10px;min-height:44px;font:600 16px Barlow,sans-serif;color:var(--muted);cursor:pointer}
+label.check input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-color:var(--gold)}
+.item.spl{flex-wrap:wrap}
+.item.spl .stack{flex:1 1 100%}
+.item.spl .btns{flex:1 1 100%;justify-content:flex-start}
 </style>
 </head>
 <body data-g="boledo">
@@ -321,6 +328,25 @@ h3.week:first-child{margin-top:0}
     </div></details>
   </section>
 
+  <section class="panel" id="splBox" hidden>
+    <details class="fold" id="splFold"><summary><h2>Holiday splash screens <span class="count" id="splCount"></span></h2></summary>
+    <div class="fold-body">
+    <p class="help">The opening splash dresses up for holidays on the dates below (Belize time, both days included), then goes back to the normal splash by itself. Change a date or turn a theme off here; each phone picks up the change the next time it opens the site. <b>Preview</b> shows a theme now, on any day.</p>
+    <div class="row"><label class="check"><input type="checkbox" id="splAll"> Holiday splash screens on</label></div>
+    <div class="list" id="splList"></div>
+    <hr class="sep">
+    <h2 id="splFormTitle">Change dates</h2>
+    <div class="hol-form">
+      <label class="wide">Theme<select id="splTheme"></select></label>
+      <label>First day<input type="date" id="splFrom"></label>
+      <label>Last day<input type="date" id="splUntil"></label>
+    </div>
+    <p class="help">Only the month and day count: the same dates repeat every year.</p>
+    <div class="row"><button class="btn" id="splSave">Save dates</button></div>
+    <div class="msg" id="splMsg" role="status"></div>
+    </div></details>
+  </section>
+
   <section class="panel" id="allBox" hidden>
     <details class="fold" id="allFold"><summary><h2>All past results · <span id="allGame">Boledo</span> <span class="count" id="allCount"></span></h2></summary>
     <div class="fold-body">
@@ -366,7 +392,7 @@ h3.week:first-child{margin-top:0}
 
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="admin.js?v=16"></script>
+<script src="admin.js?v=18"></script>
 
 </body>
 </html>

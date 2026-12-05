@@ -41,7 +41,7 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-600.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-500.woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="app.css?v=cee4367e">
+<link rel="stylesheet" href="app.css?v=68399599">
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
@@ -348,6 +348,7 @@
   <footer><nav class="gamelinks" aria-label="Resultados por juego"><span class="gamelinks-lbl">Resultados por juego</span><a href="/es/">Todos los juegos</a><a href="/es/boledo/">Boledo</a><a href="/es/fantasy-5/" aria-current="page">Fantasy 5</a><a href="/es/pick-3/">Pick 3</a><a href="/es/sunday-jackpot/">Sunday Jackpot</a></nav><span>Cada sorteo es al azar. Un número que no ha jugado en un tiempo no tiene más probabilidad de jugar en el próximo.</span><button type="button" class="more" data-label="About this tracker" data-more="footFine" aria-expanded="false" aria-controls="footFine">Sobre este sitio</button><span class="disclaimer fine" id="footFine" hidden>Los días y horas de los sorteos vienen de Belize Government Lotteries Ltd. y los operadores de los juegos. Este sitio independiente no está afiliado a Belize Government Lotteries Ltd. ni a los operadores.</span></footer>
 <div class="iz-splash" id="izSplash" hidden aria-hidden="true">
   <div class="iz-bloom"></div>
+  <div class="iz-hol" id="izHol"></div><!-- holiday splash layers (snow, lights...), filled by app.js only while a holiday theme runs -->
   <div class="iz-lockup" id="izLockup">
     <div class="iz-shower iz-fx" id="izShower"></div>
     <div class="iz-ballslot" id="izBallslot">
@@ -356,7 +357,7 @@
       <div class="iz-ghost iz-k1"><div class="iz-ballgrow"><div class="iz-ball"></div></div></div>
       <div class="iz-ghost iz-k2"><div class="iz-ballgrow"><div class="iz-ball"></div></div></div>
       <div class="iz-ghost iz-k3"><div class="iz-ballgrow"><div class="iz-ball"></div></div></div>
-      <div class="iz-ballmove"><div class="iz-floor"></div><div class="iz-halo"></div><div class="iz-ballgrow"><div class="iz-ball" id="izMainBall"></div></div></div>
+      <div class="iz-ballmove"><div class="iz-orn"><i class="iz-ribbon"></i><img class="iz-cap" id="izCap" alt="" width="128" height="128"></div><div class="iz-floor"></div><div class="iz-halo"></div><div class="iz-ballgrow"><div class="iz-ball" id="izMainBall"></div></div></div>
       <div class="iz-fx iz-pop" id="izPop"></div>
     </div>
     <div class="iz-title">
@@ -408,8 +409,8 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="es/i18n.js?v=0e322faa"></script>
-<script src="app.js?v=5b89270e"></script>
+<script src="es/i18n.js?v=6432623a"></script>
+<script src="app.js?v=d4eaa27d"></script>
 <script src="alerts.js?v=ac014f90"></script>
 <script src="talk.js?v=5"></script>
 <script src="specials.js?v=b7ee48fa"></script>
