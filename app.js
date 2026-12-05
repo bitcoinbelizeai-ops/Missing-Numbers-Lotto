@@ -421,6 +421,11 @@ const SND=(()=>{
     // Christmas splash: the glass ornament knocks into the lettering, a bright clink and a little jingle (Dec 5, 2026)
     ornHit(){if(!ok())return;tone(2350,.32,.09,'sine');tone(3720,.22,.04,'sine');tone(5300,.12,.018,'sine');noise(.02,4200,5,.07);tone(330,.05,.05,'sine',200);
       [.07,.12,.16,.21].forEach((d,k)=>{tone(2900+k*260+Math.random()*120,.11,.025,'triangle',null,d);noise(.012,6500,6,.02,'bandpass',null,d)})},
+    // New Year splash: twelve soft chimes, one per grape (85 ms apart, same as the grapes in app.css), the last one fuller
+    nyChimes(){if(!ok())return;for(let i=0;i<12;i++){const d=i*.085,last=i===11;tone(last?1568:1046.5+i*18,last?.9:.22,last?.08:.035,'sine',null,d);tone((last?1568:1046.5+i*18)*2.76,.12,.012,'sine',null,d)}},
+    // fireworks: a soft thump, then a crackle for each burst (same times as the bursts in app.css)
+    fireworks(){if(!ok())return;for(let k=0;k<5;k++){const d=k*.23;noise(.18,180,.8,.09,'lowpass',null,d);tone(120,.12,.06,'sine',60,d);
+      for(let j=0;j<7;j++)noise(.012,3500+Math.random()*3500,6,.03+Math.random()*.03,'bandpass',null,d+.12+Math.random()*.4)}},
     ping(){if(!ok())return;tone(1760,.35,.045,'sine');tone(2637,.25,.02,'sine',null,.01)},
     later(ms,fn){const id=setTimeout(()=>{pend.delete(id);fn()},ms);pend.add(id);return id},
     cancelLater(){pend.forEach(clearTimeout);pend.clear()},
@@ -1539,7 +1544,12 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();
    (edited on the Admin page). That file is fetched after the page loads and kept on the phone, so an Admin change
    shows from each phone's next open. ?splash=christmas previews a theme, ?splash=default turns themes off for that visit.
    Themes are secular on purpose: anyone can enjoy them. */
-const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-30',on:true}]};
+/* WHEN themes show (owner, Dec 5, 2026: follow the standard used by large sites such as Google's holiday Doodles):
+   - a one-day holiday shows on that day only, midnight to midnight Belize time
+   - New Year shows on the Eve and the Day (Google runs a New Year's Eve doodle, then a New Year's Day one, each in local time)
+   - a season (Christmas) gets a short lead-up and ends the day after the holiday (Boxing Day), then the default comes back
+   Admin can still change any dates. */
+const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true}]};
 const SPLASH_KEY='bz-splash-themes';
 const HOLIDAY_THEMES={
   christmas:{
@@ -1555,7 +1565,7 @@ const HOLIDAY_THEMES={
       const ball=sp.querySelector('#izMainBall'),title=sp.querySelector('.iz-title');
       if(ball&&title){const gap=title.getBoundingClientRect().left-(slot.left+slot.width/2+ball.offsetWidth/2),R=slot.height/2+len+slot.height*.08;
         const deg=Math.asin(Math.min(1,Math.max(0,gap+1)/R))*180/Math.PI;sp.style.setProperty('--hit',(-Math.min(6,deg)).toFixed(2)+'deg')}},
-    hitAt:1900,   // ms after the splash starts: the ball meets the lettering (same moment as 40.3% of iz-orn-swing in app.css)
+    sfx:[[1900,'ornHit']],   // ms after the splash starts: the ball meets the lettering (same moment as 40.3% of iz-orn-swing in app.css)
     build(layer){
       // a string of Christmas lights in the four game colours (Boledo, Sunday Jackpot, Fantasy 5, Pick 3).
       // The wire stretches with the screen; the bulbs are placed on it in % and keep their own shape.
@@ -1567,6 +1577,26 @@ const HOLIDAY_THEMES={
         lights.appendChild(b)}
       layer.appendChild(lights);
       // no snow: it doesn't snow in Belize (owner, Dec 5, 2026)
+    }
+  },
+  /* New Year (Dec 31 - Jan 1). From research on Belize customs (Dec 5, 2026): at midnight people eat twelve grapes,
+     one per chime, a wish for each month; fireworks over the seaside parks and at home. Here the gold 00 ball becomes
+     a midnight clock: twelve grapes pop on as its hour marks, one per chime, then fireworks in the four game colours. */
+  newyear:{
+    tag:'Happy New Year!\nTwelve grapes, twelve wishes',
+    loading:'Counting down to the latest results\u2026',ready:'Latest results, fresh for the new year',hint:'Tap to ring them in',
+    sfx:[[1200,'nyChimes'],[2200,'fireworks']],
+    build(layer,slot){
+      const grapes=document.createElement('div');grapes.className='iz-grapes iz-hol-x';
+      for(let i=0;i<12;i++){const a=(i/12)*Math.PI*2-Math.PI/2,R=37;const e=document.createElement('i');e.className='iz-grape';
+        e.style.cssText='--i:'+i+';left:'+(50+R*Math.cos(a)).toFixed(2)+'%;top:'+(50+R*Math.sin(a)).toFixed(2)+'%';grapes.appendChild(e)}
+      if(slot)slot.appendChild(grapes);
+      // fireworks: four bursts, one per game colour, high up and to the sides so they never sit on the words
+      const C=['#f7c600','#dd2f2f','#1fa35a','#8a4ad6'],P=[[24,15,0,1],[76,11,1,.85],[52,6,2,.7],[86,25,3,.6],[13,27,1,.6]];
+      P.forEach(([x,y,c,sc],k)=>{const f=document.createElement('div');f.className='iz-fw';f.style.cssText='left:'+x+'%;top:'+y+'%;--c:'+C[c]+';--s:'+sc+';--d:'+(2200+k*230)+'ms';
+        for(let j=0;j<22;j++){const a='--a:'+(j*360/22+k*7).toFixed(1)+'deg;--r:'+(j%2?62:50)+'px';const p=document.createElement('i');p.style.cssText=a;f.appendChild(p);
+          if(j%2===0){const g=document.createElement('b');g.style.cssText=a;f.appendChild(g)}}
+        layer.appendChild(f)});
     }
   }
 };
@@ -1619,10 +1649,10 @@ const INTRO=(()=>{
     build(dx,dy,r.width);
     if(theme&&theme.hang)theme.hang(sp,r);
   }
-  let timer=0,running=false,t0=0,soundOn=false,hitT=0;
+  let timer=0,running=false,t0=0,soundOn=false,sfxT=[];
   const elapsed=()=>(performance.now()-t0)/1000;
   let fadeT=0;
-  function end(){clearTimeout(timer);clearTimeout(hitT);clearTimeout(fadeT);clearTimeout(statT);sp.classList.remove('iz-play','iz-exit','iz-skip','iz-short');sp.hidden=true;running=false;sp.dataset.endedAt=Date.now();introFading()}
+  function end(){clearTimeout(timer);sfxT.forEach(clearTimeout);clearTimeout(fadeT);clearTimeout(statT);sp.classList.remove('iz-play','iz-exit','iz-skip','iz-short');sp.hidden=true;running=false;sp.dataset.endedAt=Date.now();introFading()}
   // how long it stays (owner, Nov 22, 2026): 5 s on the first open of the day, 3 s if it already played today. Was 6.8 s.
   // The words are all on screen by 1.5 s; the rest is reading time, with a breathing ball and a status line so it never looks frozen.
   const FULL=5000,SHORT=3000,FADE=300,DAYKEY='bz-intro-day';
@@ -1634,14 +1664,14 @@ const INTRO=(()=>{
   function applyTheme(id){
     const th=id&&HOLIDAY_THEMES[id];
     sp.className=sp.className.replace(/\biz-th-\S+/g,'').trim();
-    const layer=g('izHol');if(layer)layer.textContent='';
+    const layer=g('izHol');if(layer)layer.textContent='';sp.querySelectorAll('.iz-hol-x').forEach(e=>e.remove());
     theme=th||null;
     const tag=sp.querySelector('.iz-tag'),hint=sp.querySelector('.iz-skiphint');
     if(tag)tag.textContent=th&&th.tag||DEF.tag;if(hint)hint.textContent=th&&th.hint||DEF.hint;
     if(!th)return;
     sp.classList.add('iz-th-'+id);
     const cap=g('izCap');if(cap&&th.cap&&!cap.getAttribute('src'))cap.src=th.cap;
-    if(layer&&th.build)th.build(layer);
+    if(layer&&th.build)th.build(layer,g('izBallslot'));
   }
   const statusText=()=>theme?(state.loaded?theme.ready:theme.loading):(state.loaded?'Latest results ready':'Loading the latest results\u2026');
   let statT=0;
@@ -1662,7 +1692,7 @@ const INTRO=(()=>{
     if(withSound){if(SND.running()){SND.intro(0);soundOn=true}
       else SND.unlock(()=>{if(!soundOn&&running){soundOn=true;SND.intro(elapsed())}})}
     else if(!SND.isMuted()){SND.init();const go=()=>{if(!soundOn&&running&&SND.running()&&elapsed()<.4){soundOn=true;SND.intro(elapsed())}};go();setTimeout(go,120)}
-    clearTimeout(hitT);if(theme&&theme.hitAt)hitT=setTimeout(()=>{if(running&&soundOn&&!sp.classList.contains('iz-skip'))SND.ornHit()},theme.hitAt);
+    sfxT.forEach(clearTimeout);sfxT=(theme&&theme.sfx||[]).map(([at,fn])=>setTimeout(()=>{if(running&&soundOn&&!sp.classList.contains('iz-skip'))SND[fn]()},at));
     introOn=true;fadeT=setTimeout(introFading,total-FADE-50);
     timer=setTimeout(end,total);return true;
   }
