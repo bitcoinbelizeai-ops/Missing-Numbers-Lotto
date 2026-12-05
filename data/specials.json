@@ -1,6 +1,6 @@
 {
  "note": "Special games and limited-time offers. Each one shows as a round badge in the middle of the game buttons from 'showFrom' until 'removeAt' (Belize time), then the site goes back to normal by itself. The 'Remove expired specials' job also deletes expired entries from this file every morning. Edit from the Admin page.",
- "updated": "2026-12-04",
+ "updated": "2026-12-05",
  "specials": [
   {
    "id": "million-dalla-2026",
@@ -18,7 +18,14 @@
    "extra": "Christmas special, once a year. Last year's winning number was 4485 (9 winners, about $111,111 each). The draw is shown on the usual lottery channels.",
    "link": "https://fiweboledo.bz",
    "linkText": "Buy online at fiweboledo.bz",
-   "result": ""
+   "result": "",
+   "prize_es": "BZ$1,000,000, libre de impuestos",
+   "price_es": "$5 el boleto",
+   "play_es": "Escoge cualquier número de 4 cifras, del 0000 al 9999. Cada número extra en el mismo boleto cuesta otros $5.",
+   "where_es": "Con más de 500 subagentes de lotería en todo Belice, en la app Fi We Boledo o en línea en fiweboledo.bz (pagas con DigiWallet). Si compras en línea, te queda una copia electrónica de tu boleto. Las ventas cierran el día del sorteo, el sábado 19 de diciembre.",
+   "claim_es": "Guarda tu boleto. Los ganadores cobran en la oficina de Belize Government Lotteries, 11223 Hummingbird Highway, Belmopan, con su identificación, dentro de los 30 días después del sorteo. Si más de un boleto tiene el número ganador, el millón se reparte en partes iguales.",
+   "extra_es": "Especial de Navidad, una vez al año. El número ganador del año pasado fue 4485 (9 ganadores, unos $111,111 cada uno). El sorteo se transmite por los canales de siempre de la lotería.",
+   "linkText_es": "Compra en línea en fiweboledo.bz"
   }
  ]
 }
