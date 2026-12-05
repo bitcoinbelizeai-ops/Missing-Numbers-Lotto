@@ -429,6 +429,7 @@ const SND=(()=>{
     // George Price Day: the flag reaches the top of the pole - three soft rising bell notes (G, C, E)
     gpRaise(){if(!ok())return;[783.99,1046.5,1318.5].forEach((f,i)=>{tone(f,i===2?1.1:.5,.06,'sine',null,i*.16);tone(f*2.76,.18,.012,'sine',null,i*.16)})},
     // Heroes and Benefactors Day: a ship's bell, two double strikes, rings the regatta off
+    helmet(){if(!ok())return;tone(300,.16,.12,'triangle',170);noise(.05,1500,2,.1,'bandpass');tone(300,.08,.05,'triangle',200,.2)},   // the helmet lands on the ball
     bell(){if(!ok())return;[0,.28,.75,1.03].forEach(d=>{tone(1174.7,1.1,.07,'sine',null,d);tone(1174.7*2.4,.4,.02,'sine',null,d);tone(1174.7*3.9,.15,.008,'sine',null,d);noise(.01,5000,4,.03,'bandpass',null,d)})},
     ping(){if(!ok())return;tone(1760,.35,.045,'sine');tone(2637,.25,.02,'sine',null,.01)},
     later(ms,fn){const id=setTimeout(()=>{pend.delete(id);fn()},ms);pend.add(id);return id},
@@ -1557,7 +1558,7 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();
      with holidayUntil:'<name>' too it runs from that holiday to the next one (Easter: Holy Saturday to Easter Monday).
      Good Friday keeps the normal splash: it is the solemn day (church, a dry day), and large sites mark Easter, not Good Friday
    Admin can still change any dates. */
-const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true},{id:'heroes',name:'Heroes and Benefactors Day',holiday:'National Heroes and Benefactors Day',on:true},{id:'easter',name:'Easter weekend',holiday:'Holy Saturday',holidayUntil:'Easter Monday',on:true}]};
+const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true},{id:'heroes',name:'Heroes and Benefactors Day',holiday:'National Heroes and Benefactors Day',on:true},{id:'easter',name:'Easter weekend',holiday:'Holy Saturday',holidayUntil:'Easter Monday',on:true},{id:'labour',name:'Labour Day',holiday:'Labour Day',on:true}]};
 const SPLASH_KEY='bz-splash-themes';
 const HOLIDAY_THEMES={
   christmas:{
@@ -1685,6 +1686,43 @@ const HOLIDAY_THEMES={
         kite('iz-kite iz-kite-far iz-kf1',['#dd2f2f','#f7c600','#dd2f2f','#f7c600'],'')+kite('iz-kite iz-kite-far iz-kf2',['#1fa35a','#8a4ad6','#1fa35a','#8a4ad6'],'')+
         '<i class="iz-kstring-far iz-ksf1"></i><i class="iz-kstring-far iz-ksf2"></i>');
       layer.appendChild(w);
+    }
+  },
+  /* Labour Day (May 1; moved to Monday when it falls on a Sunday, e.g. 2027-05-03 in the holiday list). Research (Dec 5,
+     2026: Holidays Act Cap. 289, Government Press Office, Breaking Belize News, Amandala, Greater Belize): honours Belize's
+     workers and the labour movement begun in 1934 by Antonio Soberanis Gomez; trade union rallies, Labour Day messages,
+     a day off for family picnics and the beach. The working tools on the national coat of arms (paddle, squaring axe,
+     beating axe, saw) stand for the forestry workers who built the country. National, not party. */
+  labour:{
+    tag:'Happy Labour Day!\nHonouring every Belizean worker',
+    loading:'Clocking in the latest results\u2026',ready:'Latest results clocked in',hint:'Tap to see them',
+    sfx:[[1000,'helmet'],[1700,'gust']],
+    // the day off: our gold ball wears a red firefighter's helmet (owner's pick, Dec 5; rendered in Blender on the ball itself:
+    // Splash-Video/scripts/blender/fire_helmet.py + fire_shield.py), and a Belizean rests in a hammock between two palms
+    build(layer,slot){
+      if(slot)slot.insertAdjacentHTML('beforeend','<i class="iz-lab-hat iz-hol-x"><img src="/icons/fire-helmet-red.webp" alt="" width="300" height="132" decoding="async"></i>');
+      // one picture with a fixed shape (340 x 100), so the person is never stretched. The sling and the person swing
+      // together about the middle of the two tie points; each rope turns about its palm in step (angles worked out
+      // for a 3 degree swing), so the ropes stay tied at both ends.
+      const palm=x=>{const f=x>170?-1:1,X=v=>x+f*v;return '<path d="M'+X(-10)+' 100C'+X(-6)+' 70 '+X(-2)+' 40 '+X(2)+' 12" fill="none" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>'+
+        '<g fill="#3f9a35" transform="translate('+X(2)+' 12) scale('+f+' 1)"><path d="M0 0C-12-8-26-6-34 2-24-2-12-2 0 0z"/><path d="M0 0C-4-12-12-18-20-18-13-12-6-6 0 0z"/><path d="M0 0C8-12 18-16 26-14 17-9 8-4 0 0z"/>'+
+        '<path d="M0 0C12-4 26-2 32 8 22 3 11 1 0 0z"/><path d="M0 0C-8 4-14 12-14 22-9 13-5 7 0 0z"/><path d="M0 0C6 6 10 14 8 24 5 15 3 8 0 0z"/></g>'};
+      const rope=(cls,ax,ex)=>'<g class="'+cls+'"><path d="M'+ax+' 30L'+(ax+(ex-ax)*.62)+' 40" stroke="#e8d2a8" stroke-width="1.6" fill="none"/>'+
+        [38,41,44,47,50].map(y=>'<path d="M'+(ax+(ex-ax)*.62)+' 40L'+ex+' '+y+'" stroke="#e8d2a8" stroke-width=".7" fill="none"/>').join('')+'</g>';
+      const st=document.createElement('div');st.className='iz-lab-strip';
+      st.insertAdjacentHTML('beforeend','<svg class="iz-lab-scene" viewBox="0 0 340 100" aria-hidden="true"><defs><clipPath id="izLabCut"><path d="M70 44C100 84 192 92 272 46C196 112 104 106 70 44z"/></clipPath></defs>'+
+        palm(34)+palm(306)+rope('iz-lab-rl',34,70)+rope('iz-lab-rr',306,272)+
+        '<g class="iz-lab-sling">'+
+          // a woman resting in the hammock, propped up at the high end with her knees up, a hand on her stomach (pose after the owner's photo,
+          // Dec 5): a dark silhouette with a soft moonlit edge, drawn behind the net so she sits IN it
+          '<g fill="none" stroke="#9fbcf2" stroke-opacity=".5" stroke-linecap="round" stroke-linejoin="round"><path d="M104 56Q118 74 148 80" stroke-width="17.6"/><path d="M150 82L184 56L206 74" stroke-width="10.6"/><path d="M148 80L188 52" stroke-width="13.6"/><path d="M188 52L212 72" stroke-width="11.1"/><path d="M110 61L126 70" stroke-width="8.1"/><path d="M126 70L142 74" stroke-width="7.1"/></g>'+
+          '<g fill="#9fbcf2" fill-opacity=".5"><circle cx="100" cy="45" r="9.6"/><ellipse cx="91" cy="50" rx="6.3" ry="4.8" transform="rotate(30 91 50)"/><ellipse cx="215" cy="73" rx="6.3" ry="3.9" transform="rotate(30 215 73)"/></g>'+
+          '<g fill="none" stroke="#06173a" stroke-linecap="round" stroke-linejoin="round"><path d="M104 56Q118 74 148 80" stroke-width="15.0"/><path d="M150 82L184 56L206 74" stroke-width="8.0"/><path d="M148 80L188 52" stroke-width="11.0"/><path d="M188 52L212 72" stroke-width="8.5"/><path d="M110 61L126 70" stroke-width="5.5"/><path d="M126 70L142 74" stroke-width="4.5"/></g>'+
+          '<g fill="#06173a"><circle cx="100" cy="45" r="8.3"/><ellipse cx="91" cy="50" rx="5" ry="3.5" transform="rotate(30 91 50)"/><ellipse cx="215" cy="73" rx="5" ry="2.6" transform="rotate(30 215 73)"/></g>'+
+          // the hammock: a deep rope net that sags under her, longer than she is; the front of the net covers her seat
+          '<path d="M70 44C100 84 192 92 272 46C196 112 104 106 70 44z" fill="#eadcbd" fill-opacity=".14"/><g clip-path="url(#izLabCut)" fill="none" stroke="#eadcbd" stroke-opacity=".8" stroke-width=".7"><path d="M30 40L68 116M30 40L-8 116"/><path d="M37 40L75 116M37 40L-1 116"/><path d="M44 40L82 116M44 40L6 116"/><path d="M51 40L89 116M51 40L13 116"/><path d="M58 40L96 116M58 40L20 116"/><path d="M65 40L103 116M65 40L27 116"/><path d="M72 40L110 116M72 40L34 116"/><path d="M79 40L117 116M79 40L41 116"/><path d="M86 40L124 116M86 40L48 116"/><path d="M93 40L131 116M93 40L55 116"/><path d="M100 40L138 116M100 40L62 116"/><path d="M107 40L145 116M107 40L69 116"/><path d="M114 40L152 116M114 40L76 116"/><path d="M121 40L159 116M121 40L83 116"/><path d="M128 40L166 116M128 40L90 116"/><path d="M135 40L173 116M135 40L97 116"/><path d="M142 40L180 116M142 40L104 116"/><path d="M149 40L187 116M149 40L111 116"/><path d="M156 40L194 116M156 40L118 116"/><path d="M163 40L201 116M163 40L125 116"/><path d="M170 40L208 116M170 40L132 116"/><path d="M177 40L215 116M177 40L139 116"/><path d="M184 40L222 116M184 40L146 116"/><path d="M191 40L229 116M191 40L153 116"/><path d="M198 40L236 116M198 40L160 116"/><path d="M205 40L243 116M205 40L167 116"/><path d="M212 40L250 116M212 40L174 116"/><path d="M219 40L257 116M219 40L181 116"/><path d="M226 40L264 116M226 40L188 116"/><path d="M233 40L271 116M233 40L195 116"/><path d="M240 40L278 116M240 40L202 116"/><path d="M247 40L285 116M247 40L209 116"/><path d="M254 40L292 116M254 40L216 116"/><path d="M261 40L299 116M261 40L223 116"/><path d="M268 40L306 116M268 40L230 116"/><path d="M275 40L313 116M275 40L237 116"/><path d="M282 40L320 116M282 40L244 116"/><path d="M289 40L327 116M289 40L251 116"/><path d="M296 40L334 116M296 40L258 116"/><path d="M303 40L341 116M303 40L265 116"/><path d="M310 40L348 116M310 40L272 116"/><path d="M317 40L355 116M317 40L279 116"/></g>'+
+          '<path d="M272 46C196 112 104 106 70 44" fill="none" stroke="#e8d2a8" stroke-width="1.2"/><path d="M70 44C100 84 192 92 272 46" fill="none" stroke="#e8d2a8" stroke-width="1.8"/></g></svg><i class="iz-lab-sun"></i>');
+      layer.appendChild(st);
     }
   },
   newyear:{

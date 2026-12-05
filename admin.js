@@ -600,7 +600,7 @@ $('spSave').onclick=async()=>{
    The look of each theme lives in the site code (app.js HOLIDAY_THEMES + app.css .iz-th-<id>); this box only sets
    when each one runs. SPL_THEMES must list the same ids as HOLIDAY_THEMES in app.js. */
 const splSpan=(a,b)=>a===b?splDay(a)+' only':splDay(a)+' to '+splDay(b);   // one-day holidays read 'Jan 15 only'
-const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day',heroes:'Heroes and Benefactors Day',easter:'Easter weekend'};let splash=null;
+const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day',heroes:'Heroes and Benefactors Day',easter:'Easter weekend',labour:'Labour Day'};let splash=null;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function splDay(md){const m=/^(\d\d)-(\d\d)$/.exec(md||'');return m?MON[+m[1]-1]+' '+(+m[2]):'?'}
 function splRuns(t,md){return t.from<=t.until?(md>=t.from&&md<=t.until):(md>=t.from||md<=t.until)}
