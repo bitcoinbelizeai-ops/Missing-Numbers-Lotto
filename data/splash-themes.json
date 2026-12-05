@@ -29,6 +29,13 @@
    "name": "Heroes and Benefactors Day",
    "holiday": "National Heroes and Benefactors Day",
    "on": true
+  },
+  {
+   "id": "easter",
+   "name": "Easter weekend",
+   "holiday": "Holy Saturday",
+   "holidayUntil": "Easter Monday",
+   "on": true
   }
  ]
 }

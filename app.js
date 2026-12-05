@@ -1553,9 +1553,11 @@ $('addForm').addEventListener('submit',async e=>{e.preventDefault();
    - New Year shows on the Eve and the Day (Google runs a New Year's Eve doodle, then a New Year's Day one, each in local time)
    - a season (Christmas) gets a short lead-up and ends the day after the holiday (Boxing Day), then the default comes back
    - a holiday whose date moves (e.g. Heroes and Benefactors Day, the Monday nearest Mar 9) uses holiday:'<name>' instead of
-     from/until: it shows on the day the public-holiday list (data/holidays.json, edited in Admin) gives that name
+     from/until: it shows on the day the public-holiday list (data/holidays.json, edited in Admin) gives that name;
+     with holidayUntil:'<name>' too it runs from that holiday to the next one (Easter: Holy Saturday to Easter Monday).
+     Good Friday keeps the normal splash: it is the solemn day (church, a dry day), and large sites mark Easter, not Good Friday
    Admin can still change any dates. */
-const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true},{id:'heroes',name:'Heroes and Benefactors Day',holiday:'National Heroes and Benefactors Day',on:true}]};
+const SPLASH_DEFAULTS={on:true,themes:[{id:'christmas',name:'Christmas',from:'12-15',until:'12-26',on:true},{id:'newyear',name:'New Year',from:'12-31',until:'01-01',on:true},{id:'georgeprice',name:'George Price Day',from:'01-15',until:'01-15',on:true},{id:'heroes',name:'Heroes and Benefactors Day',holiday:'National Heroes and Benefactors Day',on:true},{id:'easter',name:'Easter weekend',holiday:'Holy Saturday',holidayUntil:'Easter Monday',on:true}]};
 const SPLASH_KEY='bz-splash-themes';
 const HOLIDAY_THEMES={
   christmas:{
@@ -1638,6 +1640,53 @@ const HOLIDAY_THEMES={
       layer.appendChild(sea);
     }
   },
+  /* Easter weekend (Holy Saturday to Easter Monday; Good Friday keeps the normal splash: it is the solemn day). Research
+     (Dec 5, 2026: Travel Belize, Chaa Creek blog, centralamerica.com, San Pedro Sun): Belizean families make kites from
+     bamboo or coconut-leaf sticks and coloured tissue paper and fly them at Easter, on the beach in coastal towns (a kite
+     contest on Ambergris Caye on Easter day); also the Holy Saturday Cross Country Cycling Classic and the Easter Monday
+     Castleton Derby at Burrell Boom. The moment: our gold ball flies a kite. A tissue-paper kite in the four game colours
+     rises from the ball on its string with a gust of wind, tail fluttering; two more kites fly far off. */
+  easter:{
+    tag:'Happy Easter weekend!\nKites up high, results in',
+    loading:'Reeling in the latest results\u2026',ready:'Latest results reeled in',hint:'Tap to see them',
+    sfx:[[1050,'gust']],
+    // the kite and its string turn together about the knot on the ball (.iz-kfly), so the kite sweeps across the
+    // sky in an arc while the string stays tied at both ends (owner, Dec 5: one full sway from left to right).
+    // hang() picks the longest string and the widest arc that keep the kite on screen and the tail above the words.
+    hang(sp,slot){const cs=getComputedStyle(sp),bx=slot.left+slot.width*.74,by=slot.top+slot.height*.16;
+      const top=(parseFloat(cs.getPropertyValue('--sat'))||0)+8,want=(parseFloat(cs.getPropertyValue('--kamp'))||32)*Math.PI/180;
+      const kw=Math.min(62,Math.max(40,innerWidth*.13),innerHeight*.08),kh=kw*200/60;
+      const t=sp.querySelector('.iz-title'),floor=(t?t.getBoundingClientRect().top:slot.top+slot.height)-20;   // the tail ends above this
+      const up=kw*.8,down=kh-kw*.67,side=kw*.55+down*.3,R=Math.PI/180;   // room for the lean
+      const ok=(L,e)=>{const x=bx+L*Math.cos(e),y=by-L*Math.sin(e);return y-up>=top&&y+down<=floor&&x+side<=innerWidth-6&&x-side>=6};
+      let best=null;
+      for(let L=Math.min(330,innerHeight*.42);L>=70;L-=4){let lo=-1,hi=-1,run=0,bl=-1,bh=-1;
+        for(let d=20;d<=160;d++){if(ok(L,d*R)){if(lo<0)lo=d;hi=d;if(hi-lo>bh-bl){bl=lo;bh=hi}}else lo=-1}
+        if(bl<0)continue;const w=(bh-bl)*R/2;
+        if(!best||w>best.w+.01)best={L,lo:bl*R,hi:bh*R,w};
+        if(w>=want)break}
+      if(!best)best={L:90,lo:60*R,hi:80*R,w:10*R};
+      const amp=Math.min(want,best.w),rest=Math.min(best.hi-amp,Math.max(best.lo+amp,70*R));   // rests up and to the right
+      const dx=best.L*Math.cos(rest),dy=-best.L*Math.sin(rest);
+      [['--bx',bx],['--by',by],['--kdx',dx],['--kdy',dy],['--ldx',-dx],['--ldy',-dy],['--kw',kw]].forEach(([k,v])=>sp.style.setProperty(k,v.toFixed(1)+'px'));
+      sp.style.setProperty('--amp',(amp/R).toFixed(1)+'deg');
+      const ln=sp.querySelector('.iz-kfly line');if(ln){ln.setAttribute('x1','0');ln.setAttribute('y1','0');ln.setAttribute('x2',dx.toFixed(1));ln.setAttribute('y2',dy.toFixed(1))}},
+    build(layer){
+      const kite=(cls,cols,num)=>'<div class="'+cls+'"><svg viewBox="0 0 60 200" aria-hidden="true">'+
+        '<path d="M30 2L56 34 30 2z"/><path d="M30 2L56 34H30z" fill="'+cols[0]+'"/><path d="M30 2L4 34H30z" fill="'+cols[1]+'"/>'+
+        '<path d="M4 34L30 78V34z" fill="'+cols[2]+'"/><path d="M56 34L30 78V34z" fill="'+cols[3]+'"/>'+
+        '<path d="M30 2L56 34 30 78 4 34z" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1"/>'+
+        '<path d="M30 2V78M4 34H56" stroke="#8a6a3a" stroke-width="1.6"/>'+   // bamboo sticks
+        (num?'<circle cx="30" cy="36" r="9.5" fill="#fff"/><text x="30" y="39.6" font-size="10" font-weight="800" font-family="Outfit,sans-serif" fill="#0b2a5b" text-anchor="middle">'+num+'</text>':'')+
+        '<g class="iz-kite-tail"><path d="M30 78c-6 8 6 14 0 22s6 12 0 18s6 12 0 18s6 12 0 18s6 12 0 18s6 12 0 18" fill="none" stroke="#e8edf6" stroke-width="1.2"/>'+   // long tail (owner, Dec 5)
+        [90,106,122,138,154,170,186].map((y,i)=>'<path d="M26 '+y+'l4 3 4-3-4-1.5z" fill="'+cols[i%4]+'"/>').join('')+'</g></svg></div>';
+      const w=document.createElement('div');w.className='iz-kites';
+      w.insertAdjacentHTML('beforeend','<div class="iz-kfly"><svg class="iz-kstring" aria-hidden="true"><line pathLength="1"/></svg>'+kite('iz-kite',['#f7c600','#dd2f2f','#1fa35a','#8a4ad6'],'')+'</div>'+
+        kite('iz-kite iz-kite-far iz-kf1',['#dd2f2f','#f7c600','#dd2f2f','#f7c600'],'')+kite('iz-kite iz-kite-far iz-kf2',['#1fa35a','#8a4ad6','#1fa35a','#8a4ad6'],'')+
+        '<i class="iz-kstring-far iz-ksf1"></i><i class="iz-kstring-far iz-ksf2"></i>');
+      layer.appendChild(w);
+    }
+  },
   newyear:{
     tag:'Happy New Year!\nTwelve grapes, twelve wishes',
     loading:'Counting down to the latest results\u2026',ready:'Latest results, fresh for the new year',hint:'Tap to ring them in',
@@ -1664,7 +1713,10 @@ const SPLASH=(()=>{
     if(force)return force==='default'?null:force;
     if(cfg.on===false)return null;
     const iso=bzNow().iso,d=md(iso),hol=HOLIDAYS[iso]&&HOLIDAYS[iso].name;
-    const t=(cfg.themes||[]).find(t=>t&&t.on!==false&&HOLIDAY_THEMES[t.id]&&(t.holiday?t.holiday===hol:   // moving holiday: on the day the holiday list names it
+    // a run between two named holidays (Holy Saturday .. Easter Monday): one on or before today, the other on or after, within a week
+    const dayN=x=>Date.UTC(+x.slice(0,4),+x.slice(5,7)-1,+x.slice(8,10))/864e5,now=dayN(iso);
+    const near=(name,sign)=>Object.keys(HOLIDAYS).some(k=>HOLIDAYS[k]&&HOLIDAYS[k].name===name&&(sign*(dayN(k)-now))>=0&&Math.abs(dayN(k)-now)<=7);
+    const t=(cfg.themes||[]).find(t=>t&&t.on!==false&&HOLIDAY_THEMES[t.id]&&(t.holiday?(t.holidayUntil?near(t.holiday,-1)&&near(t.holidayUntil,1):t.holiday===hol):   // moving holiday: on the day(s) the holiday list names
       /^\d\d-\d\d$/.test(t.from||'')&&/^\d\d-\d\d$/.test(t.until||'')&&
       (t.from<=t.until?(d>=t.from&&d<=t.until):(d>=t.from||d<=t.until))));   // e.g. 12-28 to 01-02 runs over New Year
     return t?t.id:null}

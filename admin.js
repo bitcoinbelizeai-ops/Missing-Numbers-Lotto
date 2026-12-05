@@ -600,7 +600,7 @@ $('spSave').onclick=async()=>{
    The look of each theme lives in the site code (app.js HOLIDAY_THEMES + app.css .iz-th-<id>); this box only sets
    when each one runs. SPL_THEMES must list the same ids as HOLIDAY_THEMES in app.js. */
 const splSpan=(a,b)=>a===b?splDay(a)+' only':splDay(a)+' to '+splDay(b);   // one-day holidays read 'Jan 15 only'
-const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day',heroes:'Heroes and Benefactors Day'};let splash=null;
+const SPL_PATH='data/splash-themes.json',SPL_THEMES={christmas:'Christmas',newyear:'New Year',georgeprice:'George Price Day',heroes:'Heroes and Benefactors Day',easter:'Easter weekend'};let splash=null;
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 function splDay(md){const m=/^(\d\d)-(\d\d)$/.exec(md||'');return m?MON[+m[1]-1]+' '+(+m[2]):'?'}
 function splRuns(t,md){return t.from<=t.until?(md>=t.from&&md<=t.until):(md>=t.from||md<=t.until)}
@@ -610,6 +610,11 @@ const fmtIso=iso=>{const [y,m,dd]=iso.split('-');return MON[+m-1]+' '+(+dd)+', '
 function splState(t){const md=bz().iso.slice(5);
   if(splash&&splash.on===false)return['All holiday splashes are off','past'];
   if(t.on===false)return['Off','past'];
+  if(t.holiday&&t.holidayUntil){const today=bz().iso,a=splHolDays(t),b=splHolDays({holiday:t.holidayUntil});   // a run: Holy Saturday .. Easter Monday
+    const end=a.map(x=>[x,b.find(y=>y>=x&&y<=addDays(x,7))]).filter(r=>r[1]);
+    const now=end.find(r=>today>=r[0]&&today<=r[1]);if(now)return['Showing now, until '+fmtIso(now[1]),'live'];
+    const nx=end.find(r=>r[0]>today);if(!nx)return['No dates in the public-holiday list yet: add the next '+t.holiday+' and '+t.holidayUntil+' there','past'];
+    let n=0,iso=today;while(iso<nx[0]&&n<800){iso=addDays(iso,1);n++}return['Next: '+fmtIso(nx[0])+' to '+fmtIso(nx[1])+' (in '+n+' day'+(n===1?'':'s')+')','soon']}
   if(t.holiday){const today=bz().iso,days=splHolDays(t);if(days.includes(today))return['Showing now, today only','live'];
     const next=days.find(x=>x>today);if(!next)return['No date in the public-holiday list yet: add the next '+t.holiday+' there','past'];
     let n=0,iso=today;while(iso<next&&n<800){iso=addDays(iso,1);n++}return['Next: '+fmtIso(next)+' (in '+n+' day'+(n===1?'':'s')+')','soon']}
@@ -625,7 +630,7 @@ function showSplash(){
   const sel=$('splTheme'),keep=sel.value;sel.innerHTML='';dated.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.appendChild(o)});if(keep)sel.value=keep;
   list.forEach(t=>{const [st,cls]=splState(t);const it=document.createElement('div');it.className='item hol spl'+(cls==='past'?' past':'');
     const stack=document.createElement('div');stack.className='stack';
-    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+(t.holiday?'on the public holiday (date from the holiday list)':splSpan(t.from,t.until)));
+    const top=document.createElement('span');const b=document.createElement('b');b.textContent=t.name;top.appendChild(b);top.append(' · '+(t.holidayUntil?t.holiday+' to '+t.holidayUntil+' (dates from the holiday list)':t.holiday?'on the public holiday (date from the holiday list)':splSpan(t.from,t.until)));
     const why=document.createElement('span');why.className='why';why.textContent=st;stack.append(top,why);it.appendChild(stack);
     const btns=document.createElement('div');btns.className='btns';
     const pv=document.createElement('a');pv.className='btnlink';pv.textContent='Preview';pv.href='/?splash='+encodeURIComponent(t.id);pv.target='_blank';pv.rel='noopener';btns.appendChild(pv);
