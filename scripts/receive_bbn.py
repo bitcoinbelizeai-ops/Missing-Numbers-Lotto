@@ -111,6 +111,7 @@ def check(ans):
         if len(set(vals)) != 5 or not all(1 <= v <= 39 for v in vals):
             return None, f"Fantasy 5 numbers must be 5 different numbers from 1 to 39, got {nums}"
         draw["nums"] = [str(v).zfill(2) for v in vals]
+        draw["order"] = [str(int(x)).zfill(2) for x in nums]  # as BBN drew them, for showing (owner, Dec 6, 2026)
         letter = ans.get("letter")
         if letter:
             letter = str(letter).strip().upper()
@@ -266,13 +267,21 @@ def main():
                 site_data["source"] = "BBN Belize"  # file label; the old backup source was cancelled 27 Nov 2026
                 save(DRAWS, site_data)
                 entry["published"] = True
-            elif why == "the site already has this draw" and entry["status"] == "match" and draw.get("jackpot"):
-                # Same numbers as the site (e.g. Love FM or the Admin page got there first): only add BBN's next jackpot amount.
+            elif why == "the site already has this draw" and entry["status"] == "match" and (draw.get("jackpot") or draw.get("order")):
+                # Same numbers as the site (e.g. Love FM or the Admin page got there first): only add BBN's next jackpot amount
+                # and BBN's draw order.
                 have = next(d for d in site if d.get("id") == draw["id"])
-                if have.get("jackpot") != draw["jackpot"]:
+                changed = False
+                if draw.get("jackpot") and have.get("jackpot") != draw["jackpot"]:
                     have["jackpot"] = draw["jackpot"]
-                    save(DRAWS, site_data)
                     entry["jackpot_added"] = True
+                    changed = True
+                if draw.get("order") and have.get("order") != draw["order"]:
+                    have["order"] = draw["order"]
+                    entry["order_added"] = True
+                    changed = True
+                if changed:
+                    save(DRAWS, site_data)
             elif entry["status"] != "match":
                 entry["detail"] = why
 

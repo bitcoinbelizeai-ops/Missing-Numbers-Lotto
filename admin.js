@@ -30,12 +30,14 @@ function msg(el,text,kind){el.textContent=text;el.className='msg '+(kind||'info'
   const r=el.getBoundingClientRect();if(acted&&text&&(r.top<0||r.bottom>innerHeight))el.scrollIntoView({block:'nearest',behavior:'smooth'})}
 const toks=()=>$('nums').value.trim().split(/[\s,;\-\/.]+/).filter(Boolean);
 const digits=t=>t.map(x=>x.replace(/\D/g,'')).filter(Boolean);
+// Fantasy 5 shown in BBN's draw order when known (Dec 6, 2026); nums stays sorted
+const ord=d=>Array.isArray(d.order)&&d.order.length===(d.nums||[]).length?d.order:(d.nums||[]);
 function make(g,t){
   const n=digits(t);
   if(g==='boledo'){if(!n.length||n[0].length>2)return null;return{nums:[pad(n[0],2)]}}
   if(g==='lottery'){const v=(n.length===1&&n[0].length===12)?n[0].match(/.{4}/g):n.filter(x=>x.length<=4);if(v.length<3)return null;return{nums:v.slice(0,3).map(x=>pad(x,4))}}
   if(g==='fantasy5'){const letter=(t.find(x=>/^[A-Za-z]$/.test(x))||'').toUpperCase();const v=[...new Set(n.map(Number))].filter(x=>x>=1&&x<=39);
-    if(v.length!==5||!letter)return null;return{nums:v.sort((a,b)=>a-b).map(x=>pad(x,2)),letter}}
+    if(v.length!==5||!letter)return null;return{nums:v.slice().sort((a,b)=>a-b).map(x=>pad(x,2)),order:v.map(x=>pad(x,2)),letter}}  // order = as typed (BBN's draw order)
   let v=n;if(v.length===1&&v[0].length===3)v=v[0].split('');if(v.length<3||v.slice(0,3).some(x=>x.length!==1))return null;return{nums:v.slice(0,3)}
 }
 function ball(v){const b=document.createElement('span');b.className='ball'+(v?'':' blank');b.innerHTML='<i>'+(v||'?')+'</i>';return b}
@@ -85,7 +87,7 @@ function showAll(){
   if(!rows.length){box.innerHTML='<p class="help">No '+LABEL[game]+' results on the site yet.</p>';return}
   rows.slice(0,shown).forEach(d=>{const it=document.createElement('div');it.className='item'+(d.nodraw?' skip':'');
     const yr=d.date.slice(0,4)!==bz().iso.slice(0,4)?' '+d.date.slice(0,4):'';
-    const nums=d.nodraw?'no draw'+(d.holiday?' · '+esc(d.holiday):' (skipped)'):d.nums.join(' ')+(d.letter?' '+d.letter:'');
+    const nums=d.nodraw?'no draw'+(d.holiday?' · '+esc(d.holiday):' (skipped)'):ord(d).join(' ')+(d.letter?' '+d.letter:'');
     it.innerHTML='<span>'+fmtDay(d.date)+yr+' · <b>'+nums+'</b>'+(d.source==='admin'?' <small>(you)</small>':'')+'</span>';
     const b=document.createElement('button');b.textContent='Remove';b.setAttribute('aria-label','Remove '+LABEL[d.game]+' '+d.date);b.onclick=()=>removeEntry(d);it.appendChild(b);
     box.appendChild(it)});
@@ -99,7 +101,7 @@ function showRecent(){
   waits.forEach(w=>box.appendChild(waitRow(w,true)));
   if(!rows.length&&!waits.length){box.innerHTML='<p class="help">Nothing in the last 7 days.</p>';return}
   rows.forEach(d=>{const it=document.createElement('div');it.className='item';
-    const nums=d.nodraw?'no draw'+(d.holiday?' · '+esc(d.holiday):''):d.nums.join(' ')+(d.letter?' '+d.letter:'');
+    const nums=d.nodraw?'no draw'+(d.holiday?' · '+esc(d.holiday):''):ord(d).join(' ')+(d.letter?' '+d.letter:'');
     it.innerHTML='<span><b>'+LABEL[d.game]+'</b> · '+fmtDay(d.date)+' · '+nums+(d.source==='admin'?' <small>(you)</small>':'')+'</span>';
     if(d.source==='admin'){const b=document.createElement('button');b.textContent='Remove';b.onclick=()=>removeEntry(d);it.appendChild(b)}
     box.appendChild(it)});
@@ -122,8 +124,8 @@ function review(){
   const id=game+'-'+date;const exists=current&&current.data.draws.find(d=>d.id===id);
   const notDay=!SCHED[game].days.includes(dowOf(date));
   pending=Object.assign({id,game,date},o,{source:'admin',added:new Date().toISOString().slice(0,19)+'Z'});
-  $('confirmText').innerHTML='<b>'+LABEL[game]+'</b> · '+fmtDay(date)+'<br><span style="font-size:22px;font-weight:700;color:#fff">'+o.nums.join(' ')+(o.letter?' '+o.letter:'')+'</span>'+
-    (exists&&!exists.nodraw?'<br><small style="color:#ffd27a">This replaces the result already on the site: '+exists.nums.join(' ')+(exists.letter?' '+exists.letter:'')+'</small>':'')+
+  $('confirmText').innerHTML='<b>'+LABEL[game]+'</b> · '+fmtDay(date)+'<br><span style="font-size:22px;font-weight:700;color:#fff">'+(o.order||o.nums).join(' ')+(o.letter?' '+o.letter:'')+'</span>'+
+    (exists&&!exists.nodraw?'<br><small style="color:#ffd27a">This replaces the result already on the site: '+ord(exists).join(' ')+(exists.letter?' '+exists.letter:'')+'</small>':'')+
     (notDay?'<br><small style="color:#ffd27a">'+LABEL[game]+' isn\'t normally drawn on that day.</small>':'')+
     (holidayOn(game,date)?'<br><small style="color:#ffd27a">That day is a public holiday ('+esc(holidayOn(game,date).name)+'): normally no draw.</small>':'');
   $('publish').textContent='Publish to everyone';$('publish').onclick=doPublish;$('cancel').onclick=()=>$('confirm').classList.remove('show');
@@ -131,9 +133,9 @@ function review(){
 }
 async function doPublish(){
   if(!pending)return;const p=pending;$('publish').disabled=true;msg($('msg'),'Publishing…');
-  try{await commit(data=>{data.draws=data.draws.filter(x=>x.id!==p.id);data.draws.push(p)},'Admin: '+LABEL[p.game]+' '+p.date+' '+p.nums.join(' ')+(p.letter?' '+p.letter:''));
+  try{await commit(data=>{data.draws=data.draws.filter(x=>x.id!==p.id);data.draws.push(p)},'Admin: '+LABEL[p.game]+' '+p.date+' '+ord(p).join(' ')+(p.letter?' '+p.letter:''));
     $('confirm').classList.remove('show');$('nums').value='';preview();pending=null;
-    msg($('msg'),'Posted! '+LABEL[p.game]+' '+fmtDay(p.date)+': '+p.nums.join(' ')+(p.letter?' '+p.letter:'')+'. Phones get it within about 1 to 10 minutes.','ok')}
+    msg($('msg'),'Posted! '+LABEL[p.game]+' '+fmtDay(p.date)+': '+ord(p).join(' ')+(p.letter?' '+p.letter:'')+'. Phones get it within about 1 to 10 minutes.','ok')}
   catch(e){msg($('msg'),'Not posted: '+e.message,'err')}
   finally{$('publish').disabled=false}
 }
@@ -165,7 +167,8 @@ function checkDraw(d){
   else if(d.game==='lottery'){if(n.length<3||n.slice(0,3).some(x=>!/^\d{1,4}$/.test(x)))return null;out.nums=n.slice(0,3).map(x=>pad(x,4))}
   else if(d.game==='fantasy5'){const v=[...new Set(n.map(Number))];if(v.length!==5||v.some(x=>!(x>=1&&x<=39)))return null;out.nums=v.sort((a,b)=>a-b).map(x=>pad(x,2));
     if(d.letter){if(!/^[A-Za-z]$/.test(d.letter))return null;out.letter=d.letter.toUpperCase()}
-    if(Number.isInteger(d.jackpot)&&d.jackpot>=10000&&d.jackpot<=10000000)out.jackpot=d.jackpot}  // BBN's "Next Jackpot" (Nov 25, 2026)
+    if(Number.isInteger(d.jackpot)&&d.jackpot>=10000&&d.jackpot<=10000000)out.jackpot=d.jackpot  // BBN's "Next Jackpot" (Nov 25, 2026)
+    if(Array.isArray(d.order)&&d.order.length===5){const o=d.order.map(x=>pad(String(x).trim(),2));if(o.slice().sort().join()===out.nums.slice().sort().join())out.order=o}}  // BBN's draw order (Dec 6, 2026)
   else{if(n.length<3||n.slice(0,3).some(x=>!/^\d$/.test(x)))return null;out.nums=n.slice(0,3)}
   return out;
 }
@@ -292,14 +295,14 @@ $('bbnMore').onclick=()=>{bbnWeeks++;renderBbnWeeks();const hs=$('bbnList').quer
 function bbnItem(e){
     const it=document.createElement('div');it.className='item'+(e.manual?' mine':'');
     const lbl=LABEL[e.game]||e.game,dayTxt=/^\d{4}-\d{2}-\d{2}$/.test(e.date||'')?fmtDay(e.date):esc(e.date||'no date');
-    const siteTxt=e.siteNow?e.siteNow.nums.join(' ')+(e.siteNow.letter?' '+e.siteNow.letter:''):'';
+    const siteTxt=e.siteNow?ord(e.siteNow).join(' ')+(e.siteNow.letter?' '+e.siteNow.letter:''):'';
     if(e.manual){
       it.innerHTML='<div class="bbnrow"><span class="head"><b>'+esc(lbl)+'</b> · '+dayTxt+'</span>'+
         '<span class="nums">You posted: <b>'+esc(siteTxt)+'</b></span>'+
         '<span><span class="chip admin">'+STATUS.admin+'</span> <small>BBN didn\'t send this draw</small></span>'+
         (e.received&&minsAfter(e.game,e.date,e.received)!=null?'<small>Posted '+esc(dur(minsAfter(e.game,e.date,e.received)))+' after the draw</small>':'')+'</div>';
       return it}
-    const bbn=e.draw?e.draw.nums.join(' ')+(e.draw.letter?' '+e.draw.letter:''):(e.read_as&&e.read_as.nums?[].concat(e.read_as.nums).join(' '):'?');
+    const bbn=e.draw?ord(e.draw).join(' ')+(e.draw.letter?' '+e.draw.letter:''):(e.read_as&&e.read_as.nums?[].concat(e.read_as.nums).join(' '):'?');
     it.innerHTML='<div class="bbnrow"><span class="head"><b>'+esc(lbl)+'</b> · '+dayTxt+'</span>'+
         '<span class="nums">'+srcName(e)+': <b>'+esc(bbn)+'</b>'+(siteTxt?' · Site: <b>'+esc(siteTxt)+'</b>':'')+(e.draw&&e.draw.jackpot?' · Next jackpot <b>$'+Number(e.draw.jackpot).toLocaleString('en-US')+'</b>'+(e.jackpot_added?' <small>(added to the site)</small>':''):'')+'</span>'+
         '<span><span class="chip '+e.now+'">'+STATUS[e.now]+'</span>'+(e.published?' <small>added automatically</small>':e.siteNow&&e.siteNow.source==='admin'?' <small>you posted it first</small>':'')+(e.detail?' <small>'+esc(e.detail)+'</small>':'')+'</span>'+timingLine(e)+'</div>';
@@ -362,7 +365,7 @@ function waitingDraws(){
 function waitInfo(start,now,bbn){
   return{mag:bbn?'Not on the site yet: add it below, or enter it by hand.':now-start<BBN_USUAL_MIN*60000?'Waiting for BBN (usually posts within minutes).':'BBN hasn\'t sent it. Enter it by hand, or check Make.com → "BBN results (main)" → History.'}}
 function bbnFor(id){if(!bbnData)return null;const r=(bbnData.results||[]).filter(e=>e.draw&&e.draw.id===id);return r.length?r[r.length-1]:null}
-const numTxt=d=>d.nums.join(' ')+(d.letter?' '+d.letter:'');
+const numTxt=d=>ord(d).join(' ')+(d.letter?' '+d.letter:'');
 
 function waitRow(w,compact){
   const red=w.mins>=LATE_MIN,it=document.createElement('div');it.className='item '+(red?'red':'gold');

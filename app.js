@@ -16,6 +16,10 @@ const fmtMk=o=>{let F=null;try{F=new Intl.DateTimeFormat(document.documentElemen
 const fmtDate=fmtMk({day:'numeric',month:'short',year:'numeric'});
 const fmtDay=fmtMk({weekday:'short',day:'numeric',month:'short',year:'numeric'});
 const todayISO=()=>{const t=new Date();return t.getFullYear()+'-'+pad(t.getMonth()+1,2)+'-'+pad(t.getDate(),2)};
+// Fantasy 5 in the order BBN drew them (owner, Dec 6, 2026). d.nums stays sorted for counting and matching;
+// d.order (when it holds the same five numbers) is only how the balls are shown.
+const shownNums=d=>{const n=d.nums||[];if(d.game!=='fantasy5'||!Array.isArray(d.order)||d.order.length!==n.length)return n;
+  const a=d.order.map(x=>pad(x,2));return a.slice().sort().join()===n.map(x=>pad(x,2)).sort().join()?a:n};
 const range=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(pad(i,2));return r};
 const digitsOf=tokens=>tokens.map(t=>t.replace(/\D/g,'')).filter(Boolean);
 // Jackpot: the three prizes may be typed with spaces or dots, or as 12 digits in a row (iPhone number pad has no space)
@@ -37,7 +41,7 @@ const GAMES={
     make(t){const n=jackDigits(t);if(!n.length)return null;return{nums:n.slice(0,3).map(x=>pad(x,4))}}},
   fantasy5:{label:'Fantasy 5',mode:'board',board:range(1,39),wins:['5','10','15','all'],def:'10',hotWins:['10','20','30','all'],hotDef:'20',
     ph:'12 18 25 27 33 Y',hint:'Type the five numbers with spaces between, then the letter if you have it, like 12 18 25 27 33 Y.',
-    keys:d=>d.nums.map(n=>pad(n,2)),show:d=>d.nums.map(n=>pad(n,2)).join(' ')+(d.letter?' · '+d.letter:''),
+    keys:d=>shownNums(d).map(n=>pad(n,2)),show:d=>shownNums(d).map(n=>pad(n,2)).join(' ')+(d.letter?' · '+d.letter:''),
     make(t){const letter=(t.find(x=>/^[A-Za-z]$/.test(x))||'').toUpperCase();
       const n=[...new Set(digitsOf(t).map(Number))].filter(x=>x>=1&&x<=39);
       if(n.length!==5)return null;const o={nums:n.sort((a,b)=>a-b).map(x=>pad(x,2))};if(letter)o.letter=letter;return o}},
@@ -722,7 +726,7 @@ async function makeShareImage(){
       ctx.fillStyle='#c9d5ea';ctx.font='700 34px "Barlow Condensed", sans-serif';ctx.textAlign='right';ctx.fillText(prizes[row],xs-80,y+12);
       digits.forEach((dg,i)=>drawBall(ctx,xs+i*gap,y,r,dg,c))});
   }else{
-    const labels=state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String);if(d.letter)labels.push(d.letter);
+    const labels=state.game==='boledo'?[pad(d.nums[0],2)]:shownNums(d).map(String);if(d.letter)labels.push(d.letter);
     const r=state.game==='boledo'?150:labels.length>4?72:100,gap=r*2.25,x1=S/2-gap*(labels.length-1)/2;
     labels.forEach((l,i)=>drawBall(ctx,x1+i*gap,cy,r,l,i===labels.length-1&&d.letter?{hi:'#ffffff',main:'#e9e2cf',deep:'#9a917a'}:c));
   }
@@ -1033,7 +1037,7 @@ function latestSentence(d){
   const [y,m,dd]=d.date.split('-').map(Number),t=new Date(Date.UTC(y,m-1,dd));
   const day=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][t.getUTCDay()]+' '+dd+' '+
     ['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]+' '+y;
-  const n=d.nums.map(String);
+  const n=shownNums(d).map(String);
   const val=d.game==='boledo'?pad(n[0],2):d.game==='pick3'?n.join('-'):d.game==='fantasy5'?n.map(x=>pad(x,2)).join(' ')+(d.letter?', letter '+d.letter:'')
     :'1st prize '+pad(n[0],4)+(n[1]?', 2nd '+pad(n[1],4):'')+(n[2]?', 3rd '+pad(n[2],4):'');
   if(window.MN_ES)return MN_ES.latestSentence(d,esc);   // /es/ pages: same sentence in Spanish
@@ -1072,7 +1076,7 @@ function render(){
 
   /* last draw: rebuilt only when its results change, so a refresh with the same results
      doesn't cut the roll-in short */
-  const ldNew=all.length?state.game+'|'+(state.sample?'s':'r')+'|'+all.slice(-8).map(x=>x.id+':'+(x.nums||[]).join('.')+(x.letter||'')+(x.nodraw?'x':'')).join(','):'empty|'+state.game;
+  const ldNew=all.length?state.game+'|'+(state.sample?'s':'r')+'|'+all.slice(-8).map(x=>x.id+':'+shownNums(x).join('.')+(x.letter||'')+(x.nodraw?'x':'')).join(','):'empty|'+state.game;
   if(all.length&&ldNew===ldSig){const d=all[all.length-1];$('lastDate').textContent='Last draw · '+fmtDay(d.date)+(d.nodraw?'':' · '+fmtTime(state.game));$('shareBtn').hidden=!!d.nodraw}
   else if(all.length){
     ldSig=ldNew;last.innerHTML='';
@@ -1098,7 +1102,7 @@ function render(){
         last.appendChild(row)});
       const ln=document.createElement('p');ln.className='lnote';ln.textContent='The gold-ringed balls are the last two digits of the 1st prize, the number the board counts. The 2nd and 3rd prize pairs are there to spot your Lucky Numbers.';last.appendChild(ln);
     }else{
-      (state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String)).forEach((k,i)=>{const t=ballEl(k,true);t.style.setProperty('--i',bi++);
+      (state.game==='boledo'?[pad(d.nums[0],2)]:shownNums(d).map(String)).forEach((k,i)=>{const t=ballEl(k,true);t.style.setProperty('--i',bi++);
         if(d.nodraw){last.appendChild(t);return}
         const p3=state.game==='pick3',key=p3?i+':'+k:k;
         last.appendChild(tapBall(t,key,k,ldFacts(key),p3?'Digit '+k+', '+SPOTS[i]+' spot':'Winning number '+k))});
@@ -1213,7 +1217,7 @@ function resRow(d){
   }else{
     // a Lucky Number star on each ball that is one of yours (Pick 3: the digit saved for that spot)
     const p3=state.game==='pick3',ks=p3?d.nums.map((n,i)=>i+':'+n):GAMES[state.game].keys(d);
-    (state.game==='boledo'?[pad(d.nums[0],2)]:d.nums.map(String)).forEach((k,i)=>{const t=ballEl(k,true);t.classList.add('rb');
+    (state.game==='boledo'?[pad(d.nums[0],2)]:shownNums(d).map(String)).forEach((k,i)=>{const t=ballEl(k,true);t.classList.add('rb');
       if(ks[i]!=null){t.dataset.key=ks[i];if(isMine(ks[i]))t.classList.add('is-mine')}bx.appendChild(t)});
     if(d.letter){const l=document.createElement('div');l.className='letter rbl';l.textContent=d.letter;l.title='Free letter';bx.appendChild(l)}
   }
