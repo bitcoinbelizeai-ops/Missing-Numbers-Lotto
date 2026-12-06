@@ -1,0 +1,47 @@
+name: Confirm new alert sign-ups
+
+# Security scan follow-up (6 Dec 2026): every 10 minutes, each new "Notify me" sign-up gets one
+# "alerts are on" notification. Real phones are confirmed; made-up sign-ups are refused by the push
+# service and deleted at once (scripts/send_alerts.py --confirm, supabase/signup-and-alert-confirm-2026-12-06.sql).
+# Most runs find nothing and stop after one quick check, without installing anything.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: confirm-alerts
+  cancel-in-progress: false
+
+jobs:
+  confirm:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Get the site files
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned to its exact version
+        with:
+          sparse-checkout: |
+            scripts
+            supabase-config.js
+          sparse-checkout-cone-mode: false
+
+      - name: Any new sign-ups?
+        id: check
+        env:
+          PUSH_SENDER_TOKEN: ${{ secrets.PUSH_SENDER_TOKEN }}
+        run: python3 scripts/send_alerts.py --confirm --count
+
+      - name: Send "alerts are on" to new sign-ups
+        if: steps.check.outputs.pending != '' && steps.check.outputs.pending != '0'
+        timeout-minutes: 2
+        env:
+          VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
+          PUSH_SENDER_TOKEN: ${{ secrets.PUSH_SENDER_TOKEN }}
+        run: |
+          python3 -m venv /tmp/alerts && /tmp/alerts/bin/pip install --quiet --disable-pip-version-check pywebpush==2.0.3
+          /tmp/alerts/bin/python scripts/send_alerts.py --confirm
