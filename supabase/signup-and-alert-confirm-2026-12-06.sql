@@ -3,9 +3,11 @@
 --
 -- 1) Sign-up check on the server (scan F2). Supabase runs public.hook_before_user_created before it creates any
 --    new account (switch it on in Authentication -> Auth Hooks -> "Before User Created" -> Postgres -> this function).
---    a. Throwaway email services are refused (the site's form already checked a few in the browser; anyone could skip that).
---    b. One person, one account: name+anything@... and, for Gmail, dots in the name count as the same address as one
---       that already has an account, so name+1@gmail.com, name+2@gmail.com and n.ame@gmail.com can't each make an account.
+--    Throwaway email services are refused (the site's form already checked a few in the browser; anyone could skip that).
+--    (Refusing copies of an existing email at sign-up was dropped after review: it would tell strangers who has an account,
+--    and an unconfirmed copy could block the real owner. Copies are handled in 1b instead.)
+-- 1b) Comment reports: copies of one inbox (name+1@gmail.com, n.ame@gmail.com ...) count as ONE member towards the
+--    3 reports that hide a comment, so one person with several plus-addresses can't hide comments alone.
 -- 2) Alert sign-ups are confirmed within minutes (scan F1). A GitHub job (confirm-alerts.yml, every 10 minutes) sends each
 --    new sign-up one "alerts are on" notification. If the push service accepts it, the sign-up is confirmed. If it refuses
 --    (made-up sign-ups always are), the sign-up is deleted at once. So junk can't pile up, and the site-wide limits on
@@ -43,19 +45,49 @@ begin
     return jsonb_build_object('error', jsonb_build_object('http_code', 400,
       'message', 'Please use a permanent email address.'));
   end if;
-  -- one account per inbox: plus-addresses and Gmail dots count as the same address
-  if exists (select 1 from auth.users u where u.email is not null and public.email_norm(u.email) = public.email_norm(em)) then
-    return jsonb_build_object('error', jsonb_build_object('http_code', 400,
-      'message', 'An account already uses this email address. Please sign in with it instead.'));
-  end if;
   return '{}'::jsonb;
 end $$;
 
-grant execute on function public.email_norm(text) to supabase_auth_admin;
 grant execute on function public.hook_before_user_created(jsonb) to supabase_auth_admin;
 revoke execute on function public.hook_before_user_created(jsonb) from public, anon, authenticated;
 revoke execute on function public.email_norm(text) from public, anon, authenticated;
 grant usage on schema public to supabase_auth_admin;
+
+-- 1b) reports: count established members by inbox, not by account
+create or replace function public.talk_report(p_id bigint)
+returns void language plpgsql security definer set search_path = public, pg_temp as $$
+declare u uuid := public.talk_member(); n int; trusted int; rv timestamptz;
+begin
+  if (select count(*) from public.comment_reports r where r.user_id = u and r.created_at > now() - interval '1 day') >= 20 then
+    raise exception 'Too many reports today';
+  end if;
+  if exists (select 1 from public.comments c where c.id = p_id and c.user_id = u) then raise exception 'You can delete your own comment instead'; end if;
+  if exists (select 1 from public.profiles p where p.id = u and p.created_at > now() - interval '1 day') then
+    raise exception 'New accounts can report comments after their first day';
+  end if;
+  insert into public.comment_reports (comment_id, user_id)
+    select p_id, u where exists (select 1 from public.comments c where c.id = p_id)
+    on conflict do nothing;
+  select c.reviewed_at into rv from public.comments c where c.id = p_id;
+  -- reports since the owner last reviewed it (all of them show in Admin)
+  select count(*) into n from public.comment_reports r
+   where r.comment_id = p_id and r.created_at > coalesce(rv, '-infinity'::timestamptz);
+  -- only established members can hide a comment (account 7+ days old, at least one comment of their own),
+  -- and copies of one inbox (plus-addresses, Gmail dots) count once
+  select count(distinct coalesce(public.email_norm(au.email), r.user_id::text)) into trusted
+    from public.comment_reports r
+    join public.profiles p on p.id = r.user_id
+    left join auth.users au on au.id = r.user_id
+   where r.comment_id = p_id and r.created_at > coalesce(rv, '-infinity'::timestamptz)
+     and p.created_at <= now() - interval '7 days'
+     and exists (select 1 from public.comments c2 where c2.user_id = r.user_id and c2.id <> p_id);
+  update public.comments set report_count = n,
+         hidden = case when trusted >= 3 and not hidden then true else hidden end,
+         hidden_by = case when trusted >= 3 and not hidden then 'reports' else hidden_by end
+   where id = p_id;
+end $$;
+revoke all on function public.talk_report(bigint) from public, anon, authenticated;
+grant execute on function public.talk_report(bigint) to authenticated;
 
 -- ---------- 2) alert sign-ups: confirm within minutes ----------
 create or replace function public.push_save(p_endpoint text, p_p256dh text, p_auth text, p_games text[],

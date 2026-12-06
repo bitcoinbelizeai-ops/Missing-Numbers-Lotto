@@ -178,7 +178,8 @@ begin
   return query select now_liked, (select count(*)::int from public.comment_likes cl where cl.comment_id = p_id);
 end $$;
 
--- 3 reports from established members (7+ day old account, 1+ comment) hide a comment until the owner looks at it (6 Dec 2026)
+-- 3 reports from established members (7+ day old account, 1+ comment; copies of one inbox count once) hide a comment
+-- until the owner looks at it (6 Dec 2026). Needs public.email_norm from signup-and-alert-confirm-2026-12-06.sql.
 create or replace function public.talk_report(p_id bigint)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
 declare u uuid := public.talk_member(); n int; trusted int; rv timestamptz;
@@ -197,8 +198,12 @@ begin
   -- reports since the owner last reviewed it (all of them show in Admin)
   select count(*) into n from public.comment_reports r
    where r.comment_id = p_id and r.created_at > coalesce(rv, '-infinity'::timestamptz);
-  -- only established members can hide a comment: account 7+ days old and at least one comment of their own
-  select count(*) into trusted from public.comment_reports r join public.profiles p on p.id = r.user_id
+  -- only established members can hide a comment (account 7+ days old, at least one comment of their own),
+  -- and copies of one inbox (plus-addresses, Gmail dots) count once
+  select count(distinct coalesce(public.email_norm(au.email), r.user_id::text)) into trusted
+    from public.comment_reports r
+    join public.profiles p on p.id = r.user_id
+    left join auth.users au on au.id = r.user_id
    where r.comment_id = p_id and r.created_at > coalesce(rv, '-infinity'::timestamptz)
      and p.created_at <= now() - interval '7 days'
      and exists (select 1 from public.comments c2 where c2.user_id = r.user_id and c2.id <> p_id);
