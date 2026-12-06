@@ -468,7 +468,57 @@ def tidy_sub(s):
             "lang": "es" if s.get("lang") == "es" else "en"}
 
 
+# ---------- confirming new sign-ups (security scan follow-up, 6 Dec 2026) ----------
+# .github/workflows/confirm-alerts.yml runs this every 10 minutes. Each new sign-up gets one "alerts are on"
+# notification. Accepted = a real phone, confirmed. Refused = made up, deleted at once (supabase/signup-and-alert-confirm-2026-12-06.sql).
+def welcome_message(lang):
+    if lang == "es":
+        return {"title": "Avisos de WEHPLAY? activados ✓",
+                "body": "Te avisaremos después de cada sorteo de tus juegos.", "url": "/es/", "tag": "mn-welcome"}
+    return {"title": "WEHPLAY? alerts are on ✓",
+            "body": "We'll let you know after each draw of your games.", "url": "/", "tag": "mn-welcome"}
+
+
+def confirm_main():
+    token, private_key = clean(os.environ.get("PUSH_SENDER_TOKEN", "")), clean(os.environ.get("VAPID_PRIVATE_KEY", ""))
+    if not token:
+        print("Alert check: secrets not set, nothing to do.")
+        return
+    pending = rpc("push_pending", {"p_token": token}) or []
+    if "--count" in sys.argv:                       # first step of the job: no extra tools needed to just count
+        print(f"Alert check: {len(pending)} new sign-up(s) waiting.")
+        out = os.environ.get("GITHUB_OUTPUT")
+        if out:
+            with open(out, "a", encoding="utf-8") as f:
+                f.write(f"pending={len(pending)}\n")
+        return
+    if not private_key:
+        print("Alert check: VAPID_PRIVATE_KEY not set, nothing sent.")
+        return
+    ok, refused, later = [], [], 0
+    deadline = time.monotonic() + SEND_BUDGET_S
+    for s in pending:
+        if time.monotonic() > deadline:
+            print("Alert check: time budget used, saving progress")
+            break
+        if not (isinstance(s, dict) and all(isinstance(s.get(k), str) and s.get(k) for k in ("endpoint", "p256dh", "auth"))):
+            continue
+        r = send(s, welcome_message(s.get("lang")), private_key)
+        if r == "sent":
+            ok.append(s["endpoint"])
+        elif r in ("gone", "rejected"):
+            refused.append(s["endpoint"])
+        else:
+            later += 1                              # network trouble: try again next run
+    print(f"Alert check: {len(ok)} confirmed, {len(refused)} refused and removed, {later} to retry.")
+    if ok or refused:
+        rpc("push_confirmed", {"p_token": token, "p_ok": ok, "p_refused": refused})
+
+
 def main():
+    if "--confirm" in sys.argv:
+        confirm_main()
+        return
     dry = "--dry-run" in sys.argv
     now = dt.datetime.now(BELIZE)
     if "--now" in sys.argv:

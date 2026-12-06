@@ -554,6 +554,7 @@
     "Choose your district.": "Escoge tu distrito.",
     "Check the email address.": "Revisa el correo.",
     "Please use a permanent email address.": "Por favor usa un correo permanente.",
+    "An account already uses this email address. Please sign in with it instead.": "Ya hay una cuenta con este correo. Por favor entra con ese correo.",
     "Please tick the box to confirm you are 18 or older and agree.": "Por favor marca la casilla para confirmar que tienes 18 años o más y que aceptas.",
     "Enter all the digits from the email.": "Escribe todos los dígitos del correo.",
     "Too many tries. Send a new code.": "Demasiados intentos. Manda un código nuevo.",
