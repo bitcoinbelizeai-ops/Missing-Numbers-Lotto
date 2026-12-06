@@ -6,8 +6,8 @@
 --    a. The per-address limit now counts a whole IPv6 block (/64) as one address, so switching addresses inside
 --       your own block no longer gets around it. IPv4 addresses are counted one by one, as before.
 --       Limits per address: 20 new sign-ups an hour (as before) and now also 50 a day.
---    b. The site-wide limits (200 new an hour, 5000 in total) now only count sign-ups that have never received an
---       alert. Phones that really get alerts no longer use them up.
+--    b. The hourly limit (200 new) and a new limit of 2000 waiting sign-ups only count sign-ups that have never
+--       received an alert, so junk can't use up room meant for real phones. The overall limit of 5000 stays.
 --    c. The alert sender reports sign-ups the push services refuse (made-up keys get refused). After 3 refusals in a
 --       row a sign-up that never received an alert is deleted (10 in a row for one that did). So junk rows clean
 --       themselves up instead of staying forever.
@@ -50,10 +50,11 @@ begin
     end if;
   end loop;
   if not exists (select 1 from public.push_alerts where endpoint = p_endpoint) then
-    -- site-wide limits count only sign-ups that have never received an alert
+    -- site-wide limits: 200 new an hour and 2000 waiting in total count only sign-ups that have never received an
+    -- alert (junk ones are removed after 3 refusals); 5000 in total still counts every sign-up, as before
     if (select count(*) from public.push_alerts where ok_at is null and created_at > now() - interval '1 hour') >= 200
-       or (select count(*) from public.push_alerts where ok_at is null) >= 5000
-       or (select count(*) from public.push_alerts) >= 50000 then
+       or (select count(*) from public.push_alerts where ok_at is null) >= 2000
+       or (select count(*) from public.push_alerts) >= 5000 then
       raise exception 'Alerts are busy, please try again later';
     end if;
     ip := nullif(trim(coalesce(nullif(current_setting('request.headers', true), '')::json ->> 'cf-connecting-ip', '')), '');
@@ -82,7 +83,8 @@ end $$;
 revoke all on function public.push_save(text, text, text, text[], jsonb, text) from public;
 grant execute on function public.push_save(text, text, text, text[], jsonb, text) to anon, authenticated;
 
--- phones that have received an alert before come first, then the rest oldest first
+-- phones that have received an alert before come first (oldest sign-ups first within each group), so a burst of new
+-- sign-ups, real or fake, can never push established members past the sender's time limit
 create or replace function public.push_due(p_token text, p_ids text[])
 returns jsonb language plpgsql security definer set search_path = '' as $$
 begin
