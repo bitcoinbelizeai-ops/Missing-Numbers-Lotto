@@ -1314,7 +1314,35 @@
     "letter": "U"
    },
    "jackpot_added": true
+  },
+  {
+   "received": "2026-12-06T16:10:12Z",
+   "source": "bbn",
+   "post_id": "300184130690312_2124431325176322",
+   "post_time": "2026-12-06T16:09:04.000Z",
+   "game": "lottery",
+   "date": "2026-12-06",
+   "read_as": {
+    "nums": [
+     "7615",
+     "2672",
+     "6187"
+    ],
+    "letter": null
+   },
+   "draw": {
+    "id": "lottery-2026-12-06",
+    "game": "lottery",
+    "date": "2026-12-06",
+    "nums": [
+     "7615",
+     "2672",
+     "6187"
+    ]
+   },
+   "status": "only-bbn",
+   "published": true
   }
  ],
- "updated": "2026-12-06T06:50:19Z"
+ "updated": "2026-12-06T16:10:12Z"
 }
