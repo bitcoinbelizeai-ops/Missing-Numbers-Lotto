@@ -22,6 +22,7 @@ create table if not exists public.comments (
 );
 create index if not exists comments_draw_idx on public.comments (draw_id, id desc);
 create index if not exists comments_user_idx on public.comments (user_id, created_at desc);
+alter table public.comments add column if not exists reviewed_at timestamptz;   -- owner showed it again (security fixes 6 Dec 2026)
 
 create table if not exists public.comment_likes (
   comment_id bigint not null references public.comments(id) on delete cascade,
@@ -177,10 +178,10 @@ begin
   return query select now_liked, (select count(*)::int from public.comment_likes cl where cl.comment_id = p_id);
 end $$;
 
--- 3 reports from different members hide a comment until the owner looks at it
+-- 3 reports from established members (7+ day old account, 1+ comment) hide a comment until the owner looks at it (6 Dec 2026)
 create or replace function public.talk_report(p_id bigint)
 returns void language plpgsql security definer set search_path = public, pg_temp as $$
-declare u uuid := public.talk_member(); n int;
+declare u uuid := public.talk_member(); n int; trusted int; rv timestamptz;
 begin
   if (select count(*) from public.comment_reports r where r.user_id = u and r.created_at > now() - interval '1 day') >= 20 then
     raise exception 'Too many reports today';
@@ -192,10 +193,18 @@ begin
   insert into public.comment_reports (comment_id, user_id)
     select p_id, u where exists (select 1 from public.comments c where c.id = p_id)
     on conflict do nothing;
-  select count(*) into n from public.comment_reports r where r.comment_id = p_id;
+  select c.reviewed_at into rv from public.comments c where c.id = p_id;
+  -- reports since the owner last reviewed it (all of them show in Admin)
+  select count(*) into n from public.comment_reports r
+   where r.comment_id = p_id and r.created_at > coalesce(rv, '-infinity'::timestamptz);
+  -- only established members can hide a comment: account 7+ days old and at least one comment of their own
+  select count(*) into trusted from public.comment_reports r join public.profiles p on p.id = r.user_id
+   where r.comment_id = p_id and r.created_at > coalesce(rv, '-infinity'::timestamptz)
+     and p.created_at <= now() - interval '7 days'
+     and exists (select 1 from public.comments c2 where c2.user_id = r.user_id and c2.id <> p_id);
   update public.comments set report_count = n,
-         hidden = case when n >= 3 and not hidden then true else hidden end,
-         hidden_by = case when n >= 3 and not hidden then 'reports' else hidden_by end
+         hidden = case when trusted >= 3 and not hidden then true else hidden end,
+         hidden_by = case when trusted >= 3 and not hidden then 'reports' else hidden_by end
    where id = p_id;
 end $$;
 
@@ -220,10 +229,11 @@ returns void language plpgsql security definer set search_path = public, pg_temp
 declare n text;
 begin
   if not public.is_admin() then raise exception 'Only admins can do this'; end if;
+  -- showing it again keeps the reports (so the same members can't report it again) and marks it reviewed
   update public.comments set hidden = p_hide, hidden_by = case when p_hide then 'admin' else null end,
-         report_count = case when p_hide then report_count else 0 end
+         report_count = case when p_hide then report_count else 0 end,
+         reviewed_at = case when p_hide then reviewed_at else now() end
    where id = p_id;
-  if not p_hide then delete from public.comment_reports where comment_id = p_id; end if;
   select left(body, 60) into n from public.comments where id = p_id;
   perform public.admin_write_log(case when p_hide then 'comment hidden' else 'comment shown' end, '#' || p_id || ' ' || coalesce(n, ''));
 end $$;

@@ -331,7 +331,8 @@ def rpc(fn, body):
 
 
 def send(sub, payload, private_key):
-    """Returns 'sent', 'gone' (phone unsubscribed; forget it) or 'error'."""
+    """Returns 'sent', 'gone' (phone unsubscribed; forget it), 'rejected' (the push service refused this
+    sign-up, e.g. made-up keys: counted, and removed after a few in a row) or 'error' (network trouble, busy service)."""
     from pywebpush import webpush, WebPushException
     info = {"endpoint": sub["endpoint"], "keys": {"p256dh": sub["p256dh"], "auth": sub["auth"]}}
     try:
@@ -343,7 +344,7 @@ def send(sub, payload, private_key):
         if code in (404, 410):
             return "gone"
         print(f"  push failed ({code}): {str(e)[:160]}")
-        return "error"
+        return "rejected" if isinstance(code, int) and 400 <= code < 500 and code != 429 else "error"
     except Exception as e:                                  # network trouble etc.
         print(f"  push failed: {str(e)[:160]}")
         return "error"
@@ -509,7 +510,7 @@ def main():
         print("Quiet hours: holding " + ", ".join(d["id"] for d in fresh))
         fresh = []
 
-    sent, gone, paused = [], [], []
+    sent, gone, paused, failed, weekly_sent = [], [], [], [], []
     # time budget (security review 3 Dec 2026): the workflow step stops after 2 minutes, so stop sending
     # in time for push_done to save what was sent; otherwise one slow list would stall every later run
     deadline = time.monotonic() + SEND_BUDGET_S
@@ -536,10 +537,13 @@ def main():
                 continue
             if s.get("lang") == "es":
                 payload = to_spanish(payload)
-            print(("[dry run] " if dry else "") + f"-> {payload['title']} | {payload['body']}")
+            if dry:                                         # never print a phone's alert in real runs: the
+                print(f"[dry run] -> {payload['title']} | {payload['body']}")   # Actions log is public (scan 6 Dec 2026)
             r = "sent" if dry else send(s, payload, private_key)
             if r == "gone":
                 gone.append(s["endpoint"])
+            elif r == "rejected":
+                failed.append(s["endpoint"])
             elif r == "sent":
                 (paused if is_pause else sent).append(s["endpoint"])
     if weekly_due and weekly_id not in done and not quiet(now):
@@ -559,14 +563,28 @@ def main():
                 continue
             if s.get("lang") == "es":
                 payload = to_spanish(payload)
-            print(("[dry run] " if dry else "") + f"-> {payload['title']} | {payload['body']}")
+            if dry:
+                print(f"[dry run] -> {payload['title']} | {payload['body']}")
             r = "sent" if dry else send(s, payload, private_key)
             if r == "gone":
                 gone.append(s["endpoint"])
+            elif r == "rejected":
+                failed.append(s["endpoint"])
+            elif r == "sent":
+                weekly_sent.append(s["endpoint"])
 
-    print(f"Draw alerts: {len(fresh)} new draw(s), {len(sent)} sent, {len(paused)} paused, {len(gone)} removed, {len(subs)} phone(s) signed up.")
+    print(f"Draw alerts: {len(fresh)} new draw(s), {len(sent)} sent, {len(paused)} paused, {len(weekly_sent)} weekly, "
+          f"{len(failed)} refused, {len(gone)} removed, {len(subs)} phone(s) signed up.")
     if not dry and handled:
-        rpc("push_done", {"p_token": token, "p_ids": handled, "p_sent": sent, "p_gone": gone, "p_paused": paused})
+        body = {"p_token": token, "p_ids": handled, "p_sent": sent, "p_gone": gone, "p_paused": paused}
+        # refused and delivered weekly phones (security scan 6 Dec 2026): the database removes sign-ups the push
+        # services keep refusing, and puts phones that were ever delivered to first in line.
+        # Needs supabase/security-fixes-2026-12-06.sql; without it, save the old way so alerts never stop.
+        try:
+            rpc("push_done", {**body, "p_failed": failed, "p_ok": weekly_sent})
+        except urllib.error.HTTPError as e:
+            print(f"Draw alerts: new push_done refused ({e.code}), saving the old way")
+            rpc("push_done", body)
 
 
 if __name__ == "__main__":
