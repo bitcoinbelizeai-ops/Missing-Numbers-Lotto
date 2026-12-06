@@ -13,7 +13,10 @@
   ES.latestSentence=function(d,esc){
     var p=d.date.split('-').map(Number),t=new Date(Date.UTC(p[0],p[1]-1,p[2])),dt=ES.dates;
     var day=dt.days[t.getUTCDay()]+' '+p[2]+' de '+dt.months[p[1]-1]+' de '+p[0];
-    var n=d.nums.map(String),z=function(x,w){return String(x).padStart(w,'0')};
+    var z=function(x,w){return String(x).padStart(w,'0')},n=d.nums.map(String);
+    // Fantasy 5 in BBN's draw order when known (same as shownNums() in app.js, Dec 6, 2026)
+    if(d.game==='fantasy5'&&Array.isArray(d.order)&&d.order.length===n.length){var o=d.order.map(function(x){return z(x,2)});
+      if(o.slice().sort().join()===n.map(function(x){return z(x,2)}).sort().join())n=o}
     var val=d.game==='boledo'?z(n[0],2):d.game==='pick3'?n.join('-'):d.game==='fantasy5'?n.map(function(x){return z(x,2)}).join(' ')+(d.letter?', letra '+d.letter:'')
       :'1er premio '+z(n[0],4)+(n[1]?', 2do '+z(n[1],4):'')+(n[2]?', 3er '+z(n[2],4):'');
     return 'Último resultado: <b>'+esc(val)+'</b>, sorteado el '+day+'.';

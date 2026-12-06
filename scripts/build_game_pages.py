@@ -90,11 +90,22 @@ def esc(s):
     return (str(s).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace('"', "&quot;"))
 
 
+def shown_nums(d):
+    """Fantasy 5 in BBN's draw order when known (same as shownNums() in app.js); nums stay sorted."""
+    n = [str(x) for x in d["nums"]]
+    o = d.get("order")
+    if d.get("game") == "fantasy5" and isinstance(o, list) and len(o) == len(n):
+        a = [str(x).zfill(2) for x in o]
+        if sorted(a) == sorted(x.zfill(2) for x in n):
+            return a
+    return n
+
+
 def latest_sentence(d):
     """Same wording as latestSentence() in app.js."""
     t = datetime.date.fromisoformat(d["date"])
     day = f"{DAYS[t.weekday()]} {t.day} {MONTHS[t.month - 1]} {t.year}"
-    n = [str(x) for x in d["nums"]]
+    n = shown_nums(d)
     g = d["game"]
     if g == "boledo":
         val = n[0].zfill(2)
@@ -212,7 +223,7 @@ def latest_sentence_es(d, dates):
     """Same wording as MN_ES.latestSentence in scripts/i18n_runtime.js."""
     t = datetime.date.fromisoformat(d["date"])
     day = f"{dates['days'][(t.weekday() + 1) % 7]} {t.day} de {dates['months'][t.month - 1]} de {t.year}"
-    n = [str(x) for x in d["nums"]]
+    n = shown_nums(d)
     g = d["game"]
     if g == "boledo":
         val = n[0].zfill(2)

@@ -83,6 +83,9 @@ def shown(d):
     if g == "lottery":
         return " · ".join(f"{int(x):04d}" for x in n)
     if g == "fantasy5":
+        o = d.get("order")                                  # BBN's draw order when known (owner, Dec 6, 2026)
+        if isinstance(o, list) and sorted(f"{int(x):02d}" for x in o) == sorted(f"{int(x):02d}" for x in n):
+            n = o
         return " ".join(f"{int(x):02d}" for x in n) + (f" · {d['letter']}" if d.get("letter") else "")
     return "-".join(str(x) for x in n)
 
