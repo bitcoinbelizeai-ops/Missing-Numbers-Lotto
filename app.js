@@ -2016,6 +2016,11 @@ if(!strip||!sheet||!CFG.url||/PASTE/.test(CFG.url)||!CFG.key||/PASTE/.test(CFG.k
 
 const PENDING='mn-pending-profile',SYNCAT='mn-sync-at',NUDGED='mn-acct-nudged';
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+/* sign-up details wait here only while the email code is checked, then are deleted (security scan 6 Dec 2026):
+   anything older than 1 hour is thrown away, and signing out or deleting the account clears it too */
+const PENDING_MAX=3600e3;
+function pending(){const p=ls.get(PENDING);if(p&&!(typeof p.at==='number'&&Date.now()-p.at<PENDING_MAX)){ls.del(PENDING);return null}return p}
+pending();
 const msg=(el,t,k)=>{el.textContent=t||'';el.className='ac-msg'+(k?' '+k:'')};
 const emailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e);
 const NICK_RE=/^[A-Za-z0-9_]{3,16}$/;
@@ -2155,7 +2160,7 @@ $('acCode').addEventListener('submit',async e=>{
   clearInterval(resendTimer);user=data.user;await afterSignIn(true);
 });
 $('acResend').onclick=async()=>{if(codeEmail)await sendCode(codeEmail,$('acResend'),$('acCodeMsg'))};
-$('acBack').onclick=()=>{clearInterval(resendTimer);view(ls.get(PENDING)?'up':'in')};
+$('acBack').onclick=()=>{clearInterval(resendTimer);view(pending()?'up':'in')};
 
 /* record a visit (keeps the account from the 2-year clean-up); at most once every 20 hours */
 let seenAt=0;
@@ -2168,12 +2173,12 @@ async function afterSignIn(fromSheet){
   if(error){if(fromSheet){view('up');msg($('acUpMsg'),explain(error),'bad')}return}
   if(prof){profile=prof;ls.del(PENDING);touchSeen();
     await firstSync();drawStrip();if(fromSheet){view('me');window.bzToast&&window.bzToast('Signed in. Your Lucky Numbers are saved to your account.')}return}
-  const p=ls.get(PENDING);
+  const p=pending();
   if(p&&p.email===(user.email||'').toLowerCase()){await makeProfile(fromSheet);return}
   profile=null;drawStrip();if(fromSheet)view('finish');
 }
 async function makeProfile(){
-  const p=ls.get(PENDING);if(!p||!user)return;
+  const p=pending();if(!p||!user)return;
   const row={id:user.id,nickname:p.nickname,first_name:p.first_name,age_range:p.age_range,district:p.district,news_opt_in:!!p.news_opt_in,terms_version:CFG.termsVersion||'2026-11'};
   const {data,error}=await sb.from('profiles').insert(row).select().single();
   if(error){view('finish');msg($('acUpMsg'),explain(error)+' Your email is confirmed; choose another nickname and press Save my details.','bad');return}
@@ -2226,7 +2231,7 @@ function fillMe(note){
   $('acMeSync').style.color=note?'#ffb0a8':'';$('acDelNick').textContent=profile.nickname;
 }
 async function signOut(scope){
-  await sb.auth.signOut({scope}).catch(()=>{});user=null;profile=null;lastSaved=null;ls.del(SYNCAT);closeSheet();drawStrip();
+  await sb.auth.signOut({scope}).catch(()=>{});user=null;profile=null;lastSaved=null;ls.del(SYNCAT);ls.del(PENDING);closeSheet();drawStrip();
   window.bzToast&&window.bzToast('Signed out. Your Lucky Numbers stay on this device.');
 }
 $('acOut').onclick=()=>signOut('local');
@@ -2240,7 +2245,7 @@ $('acDelGo').onclick=async()=>{
   delDisarm();
   $('acDelGo').disabled=true;const {error}=await sb.rpc('delete_my_account');$('acDelGo').disabled=false;
   if(error){msg($('acMeMsg'),explain(error),'bad');return}
-  await sb.auth.signOut({scope:'local'}).catch(()=>{});user=null;profile=null;lastSaved=null;ls.del(SYNCAT);closeSheet();drawStrip();
+  await sb.auth.signOut({scope:'local'}).catch(()=>{});user=null;profile=null;lastSaved=null;ls.del(SYNCAT);ls.del(PENDING);closeSheet();drawStrip();
   window.bzToast&&window.bzToast('Your account was deleted. Your Lucky Numbers stay on this device.');
 };
 
