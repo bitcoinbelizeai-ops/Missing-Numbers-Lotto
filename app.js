@@ -2312,6 +2312,9 @@ whenLibrary(async ok=>{
   if(window.bzLucky)window.bzLucky.onChange=onAnyChange;
   const {data:{session}}=await sb.auth.getSession();
   if(session&&session.user){user=session.user;await afterSignIn(false)}else drawStrip();
+  // links like /#signin or /#join (from Lucky Drop) open the account pop-up straight away (7 Dec 2026)
+  const want={'#signin':'in','#join':'up'}[location.hash];
+  if(want){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!user)openSheet(want)}
 });
 })();
 
