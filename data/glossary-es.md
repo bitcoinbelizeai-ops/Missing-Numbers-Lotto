@@ -132,3 +132,16 @@ Findings:
 3. Never add words that promise winning ("seguro", "el que va a caer", "fijo", "probables", "cábalas", "pronósticos").
 4. Keep it short: buttons must fit at 320 px wide, same as the English.
 5. One way per word: if "avisos" is chosen, never mix in "alertas" or "notificaciones".
+
+## Belizean reviewer decisions (word check sheet returned 7 Dec 2026)
+Confirmed as written: pieza, Al revés, Próximo jackpot (keep "jackpot"), the alert wording, and most site phrases.
+Changed on the site:
+- Bottom menu tab "Missing": Faltan -> **Los que faltan** (reviewer's tick; "Los números que faltan" made the tab 3 lines tall on phones)
+- "Belize Lottery Missing Numbers": -> **Lotería de Belice: Números que faltan**
+- "Last draw Dec 3" on the game buttons: -> **Último: 3 de diciembre** (full month as asked; "Último sorteo 3 de diciembre" was cut off on small phones)
+- "Past 12 Draws": -> **Los anteriores 12 sorteos**
+- Pick 3 "1st/2nd/3rd spot" under a lucky number: -> **primer / segundo / tercer lugar**
+- Boxing Day: -> **Día de San Esteban**
+- "Added! Find Missing Numbers on your Home Screen.": -> **¡Listo! Busca los números que faltan en tu pantalla de inicio.**
+- Special game disclaimer: "no es parte de **la Lotería del Gobierno de Belice Ltd.**"; claim text: "en la oficina de **Loterías del Gobierno de Belice**"
+Not changed (owner to decide): "sorteos sin jugar" -> "sorteos extraídos" (sheet answers disagree), Straight -> "automáticamente" / Box -> "suscribe", "La Ordinary Lottery" -> "La lotería ordinaria" (game names stay English).
