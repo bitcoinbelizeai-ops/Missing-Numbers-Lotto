@@ -45,10 +45,17 @@
 
   /* ---------- state ---------- */
   function fresh() {
-    return { cols: [[], [], [], [], []], cur: 0, next: 0, score: 0, swaps: 3, pops: 1, made: 4, nextPopAt: POP_EVERY, over: false, moves: 0, ticket: null, saved: false };
+    return { cols: [[], [], [], [], []], cur: 0, next: 0, score: 0, swaps: 3, pops: 1, made: 4, nextPopAt: POP_EVERY, over: false, moves: 0, ticket: null, saved: false, rs: 0, log: null };
   }
   function spawn() {
     const top = Math.min(Math.max(4, S.made - 2), 7);            // 1..4 at start, up to 1..7 later
+    if (S.rs) {
+      // leaderboard games: the server's seed decides every ball, so it can replay the game (same maths as ld__spawn in lucky-drop.sql)
+      S.rs = (S.rs * 48271) % 2147483647;
+      let x = S.rs % (top * (top + 1) / 2);
+      for (let k = 1; k <= top; k++) { x -= top + 1 - k; if (x < 0) return k; }
+      return 1;
+    }
     let total = 0; const w = [];
     for (let k = 1; k <= top; k++) { w.push(top + 1 - k); total += top + 1 - k; }
     let r = Math.random() * total;
@@ -65,6 +72,7 @@
       const d = JSON.parse(store.get(KEY));
       if (!d || !Array.isArray(d.cols) || d.cols.length !== COLS) return null;
       d.cols = d.cols.map(c => c.slice(0, ROWS).map(v => ({ id: uid++, v: Math.max(1, Math.min(99, v | 0)) })));
+      delete d.pending;
       return { ...fresh(), ...d };
     } catch (e) { return null; }
   }
@@ -336,8 +344,9 @@
   }
 
   /* ---------- core moves ---------- */
+  const waitTicket = () => { if (S.pending) { say('Getting your leaderboard game ready…'); return true; } return false; };
   async function drop(c) {
-    if (busy || S.over) return;
+    if (busy || S.over || waitTicket()) return;
     if (popMode) { const col = S.cols[c]; if (col.length) popBall(col[col.length - 1].id); return; }
     aim(c);
     const col = S.cols[c], v = S.cur, top = col[col.length - 1];
@@ -347,6 +356,7 @@
       say(`Column ${c + 1} is full. It only takes a ${top.v}.`);
       return;
     }
+    if (S.log) S.log.push(c);                 // the move list the server replays
     busy = true; const t0 = performance.now(); S.moves = (S.moves || 0) + 1;
     S.cur = S.next; S.next = spawn();
     held.style.visibility = 'hidden'; ghost.hidden = true;
@@ -425,6 +435,7 @@
   async function popBall(id) {
     if (busy || S.pops < 1) return;
     const p = find(id); if (!p) return;
+    if (S.log) S.log.push(100 + p.c * 10 + p.i);
     busy = true;
     const [b] = S.cols[p.c].splice(p.i, 1);
     const el = els.get(b.id); el.classList.add('gone'); els.delete(b.id);
@@ -479,12 +490,13 @@
   }
   $('swapBtn').addEventListener('click', () => {
     if (demo) { leaveDemo(); return; }
-    if (busy || S.swaps < 1 || S.over) return;
+    if (busy || S.swaps < 1 || S.over || waitTicket()) return;
+    if (S.log) S.log.push(9);
     [S.cur, S.next] = [S.next, S.cur]; S.swaps--;
     SFX.swap(); buzz(10);
     paintQueue(); updateHUD(); aim(sel, true); save(); say(`Swapped. Now ${S.cur}, next ${S.next}.`);
   });
-  $('popBtn').addEventListener('click', () => { if (demo) { leaveDemo(); return; } if (busy) return; setPopMode(!popMode); SFX.arm(popMode); });
+  $('popBtn').addEventListener('click', () => { if (demo) { leaveDemo(); return; } if (busy || waitTicket()) return; setPopMode(!popMode); SFX.arm(popMode); });
   board.addEventListener('click', e => {
     if (!popMode) return;
     const b = e.target.closest('.ball[data-id]'); if (b) popBall(+b.dataset.id);
@@ -676,6 +688,15 @@
   window.addEventListener('load', () => { if (!busy) { measure(); renderAll(); } });
   startDemo();
   // test hook for automated checks (harmless in play)
-  window.__luckyDrop = { get state() { return S; }, drop, newGame, save, toast, leaveDemo, get busy() { return busy; }, get demo() { return demo; } };
+  // leaderboard: members.js hands over the server's seed before the first move; the two opening balls are re-drawn from it
+  function setSeed(seed) {
+    seed = Math.floor(+seed);
+    if (!(seed >= 1 && seed <= 2147483646) || demo || S.moves || S.swaps !== 3 || S.pops !== 1 || S.score) return false;
+    S.made = 4; S.rs = seed; S.log = [];
+    S.cur = spawn(); S.next = spawn();
+    paintQueue(); aim(sel, true); save();
+    return true;
+  }
+  window.__luckyDrop = { get state() { return S; }, drop, newGame, save, toast, leaveDemo, setSeed, get busy() { return busy; }, get demo() { return demo; } };
   loadScenes();
 })();

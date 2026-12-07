@@ -43,16 +43,25 @@
     if (S.ticket || S.over || asking === S) return;
     if ((S.moves || 0) > 0) return;          // game was already under way before sign-in: not eligible
     asking = S;
+    S.pending = true;                          // the game holds the first move until the seed is here (a moment)
+    const giveUp = setTimeout(() => { S.pending = false; }, 8000);
     try {
       for (let i = 0; i < 2; i++) {
         // stop if the player moved on to another game, or this one already has a ticket
         if (g.state !== S || S.ticket || g.demo) return;
         const { data, error } = await sb.rpc('ld_start');
-        if (!error && data) { if (g.state === S && !S.ticket) { S.ticket = data; S.saved = false; S.noTicket = false; g.save(); } return; }
+        if (!error && data && data.id) {
+          // the server's seed decides every ball from here, so ld_finish can replay the game
+          if (g.state === S && !S.ticket) {
+            S.pending = false;
+            if (g.setSeed(data.seed)) { S.ticket = data.id; S.saved = false; S.noTicket = false; g.save(); }
+          }
+          return;
+        }
         if (i === 0) await new Promise(r => setTimeout(r, 3200));
       }
       if (g.state === S && !S.ticket) S.noTicket = true;   // the leaderboard couldn't be reached when this game began
-    } finally { if (asking === S) asking = null; }
+    } finally { clearTimeout(giveUp); S.pending = false; if (asking === S) asking = null; }
   }
 
   async function finish(detail) {
@@ -63,18 +72,19 @@
       return;
     }
     if (S.saved) { line.hidden = false; line.textContent = 'This game is already on the board.'; return; }
-    if (!S.ticket) {
+    if (!S.ticket || !Array.isArray(S.log)) {
       line.hidden = false;
       line.textContent = S.noTicket ? 'We couldn\'t reach the leaderboard when this game began, so it isn\'t on the board. Your next game counts!'
                                     : 'This game started before you signed in, so it isn\'t on the board. Your next game counts!';
       return;
     }
     line.hidden = false; line.textContent = 'Saving your score…';
-    const { data, error } = await sb.rpc('ld_finish', { p_game: S.ticket, p_score: detail.score, p_top: Math.max(1, detail.top), p_moves: Math.max(1, detail.moves) });
+    // only the moves are sent: the server replays them and works out the score itself
+    const { data, error } = await sb.rpc('ld_finish', { p_game: S.ticket, p_log: S.log });
     if (error) { line.textContent = 'Score not saved: ' + (error.message || 'please try again later'); return; }
     S.saved = true; g.save();
     const r = Array.isArray(data) ? data[0] : data;
-    line.textContent = r ? `Saved! You're #${r.rank_week} this week and #${r.rank_all} of all time.` : 'Saved!';
+    line.textContent = r ? `Saved: ${fmt(r.score)} points! You're #${r.rank_week} this week and #${r.rank_all} of all time.` : 'Saved!';
   }
 
   /* ---------- board dialog ---------- */
