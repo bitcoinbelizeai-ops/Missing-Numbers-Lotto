@@ -21,12 +21,15 @@
       :'1er premio '+z(n[0],4)+(n[1]?', 2do '+z(n[1],4):'')+(n[2]?', 3er '+z(n[2],4):'');
     return 'Último resultado: <b>'+esc(val)+'</b>, sorteado el '+day+'.';
   };
+  // "Último sorteo 3 de diciembre" on the game buttons (Belizean reviewer, 7 Dec 2026): text only
+  var LONGDATE={'Last draw {date}':1};
+  function longDate(x){var m=/^(\d{1,2}) ([a-zé]{3})[a-zé]*\.?$/i.exec(x),i=m?ES.dates.months_short.indexOf(m[2].toLowerCase()):-1;return i<0?x:m[1]+' de '+ES.dates.months[i]}
   var esc=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
   Object.keys(D).forEach(function(k){
     var en=k.trim(),es=D[k].trim();if(!en||!es)return;
     if(en.indexOf('{')<0){EXACT.set(en,es);return}
     var names=[],re='^'+en.split(/(\{\w+\})/).map(function(p){var m=/^\{(\w+)\}$/.exec(p);if(m){names.push(m[1]);return SHORT[m[1]]?ONE:MANY}return esc(p)}).join('')+'$';
-    TPL.push({re:new RegExp(re),names:names,es:es,lit:en.replace(/\{\w+\}/g,'').length});
+    TPL.push({re:new RegExp(re),names:names,es:es,lit:en.replace(/\{\w+\}/g,'').length,long:!!LONGDATE[en]});
   });
   TPL.sort(function(a,b){return b.lit-a.lit});
   var LETTERS=/[A-Za-z]/,cache=new Map();
@@ -39,7 +42,7 @@
     if(cache.has(s))return cache.get(s);
     var out=null;
     for(var i=0;i<TPL.length;i++){var t=TPL[i],m=t.re.exec(s);if(!m)continue;
-      var v={};for(var j=0;j<t.names.length;j++){var c=m[j+1],nm=t.names[j],x=nm==='spot'&&SPOT[c.trim()]||piece(c.trim(),depth);if(x&&nm==='when')x=x.charAt(0).toLowerCase()+x.slice(1);v[nm]=x!=null?x:c}
+      var v={};for(var j=0;j<t.names.length;j++){var c=m[j+1],nm=t.names[j],x=nm==='spot'&&SPOT[c.trim()]||piece(c.trim(),depth);if(x&&nm==='when')x=x.charAt(0).toLowerCase()+x.slice(1);if(t.long&&nm==='date')x=longDate(c.trim());v[nm]=x!=null?x:c}
       out=t.es.replace(/\{(\w+)\}/g,function(_,n){return v[n]!=null?v[n]:'{'+n+'}'});break}
     // no whole match: try each piece ("a · b · c", or one sentence at a time)
     if(out==null)out=pieces(s,depth);

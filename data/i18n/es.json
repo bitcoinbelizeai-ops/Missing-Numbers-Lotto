@@ -16,7 +16,7 @@
   "page": {
     "Belize Lottery Results: Boledo, Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers": "Resultados de la Lotería de Belice: Boledo, Fantasy 5, Pick 3, Sunday Jackpot | Missing Numbers",
     "Latest Belize Boledo, Fantasy 5, Pick 3 and Sunday Jackpot results within minutes of each draw, plus which numbers haven't played lately. Free, no account needed.": "Los últimos resultados del Boledo de Belice, Fantasy 5, Pick 3 y Sunday Jackpot a los pocos minutos de cada sorteo, y qué números no han jugado últimamente. Gratis, sin cuenta.",
-    "Belize Lottery Missing Numbers": "Lotería de Belice: Missing Numbers",
+    "Belize Lottery Missing Numbers": "Lotería de Belice: Números que faltan",
     "Latest Boledo, Sunday Jackpot, Fantasy 5 and Pick 3 results, and which numbers haven't played lately.": "Los últimos resultados del Boledo, Sunday Jackpot, Fantasy 5 y Pick 3, y qué números no han jugado últimamente."
   },
   "game_pages": {
@@ -123,7 +123,7 @@
     "Special game": "Juego especial",
     "A limited-time draw from the lottery": "Un sorteo especial de la lotería, por tiempo limitado",
     "Close special game": "Cerrar juego especial",
-    "Missing Numbers is an independent tracker, not part of Belize Government Lotteries Ltd. Check details with your seller before you buy. 18+ only. Play responsibly.": "Missing Numbers es un sitio independiente, no es parte de Belize Government Lotteries Ltd. Confirma los detalles con tu vendedor antes de comprar. Solo mayores de 18. Juega con responsabilidad.",
+    "Missing Numbers is an independent tracker, not part of Belize Government Lotteries Ltd. Check details with your seller before you buy. 18+ only. Play responsibly.": "Missing Numbers es un sitio independiente, no es parte de la Lotería del Gobierno de Belice Ltd. Confirma los detalles con tu vendedor antes de comprar. Solo mayores de 18. Juega con responsabilidad.",
     "Results by game": "Resultados por juego",
     "All games": "Todos los juegos",
     "Every draw is random. A number that hasn't played for a while is not more likely to play next.": "Cada sorteo es al azar. Un número que no ha jugado en un tiempo no tiene más probabilidad de jugar en el próximo.",
@@ -223,8 +223,8 @@
     "Happy Garifuna Settlement Day! 🪘": "¡Feliz Día del Asentamiento Garífuna! 🪘",
     "Christmas Day": "Navidad",
     "Merry Christmas! 🎄": "¡Feliz Navidad! 🎄",
-    "Boxing Day": "Boxing Day",
-    "Happy Boxing Day! 🎁": "¡Feliz Boxing Day! 🎁",
+    "Boxing Day": "Día de San Esteban",
+    "Happy Boxing Day! 🎁": "¡Feliz Día de San Esteban! 🎁",
     "Happy {holiday}!": "¡Feliz {holiday}!"
   },
   "dates": {
@@ -283,7 +283,7 @@
     "Latest result": "Último resultado",
     "Latest result: {result}, drawn {date}": "Último resultado: {result}, sorteado el {date}",
     "Latest results: {results}": "Últimos resultados: {results}",
-    "Last draw {date}": "Último sorteo {date}",
+    "Last draw {date}": "Último: {date}",
     "Last draw · {date}": "Último sorteo · {date}",
     "No results yet": "Todavía no hay resultados",
     "No {game} results yet.": "Todavía no hay resultados del {game}.",
@@ -299,9 +299,9 @@
     "The gold-ringed balls are the last two digits of the 1st prize, the number the board counts. The 2nd and 3rd prize pairs are there to spot your Lucky Numbers.": "Las bolas con aro dorado son los dos últimos dígitos del 1er premio, el número que cuenta el tablero. Los pares del 2do y 3er premio están para que veas tus números de la suerte.",
     "Digit {n}": "Dígito {n}",
     "Free letter": "Letra gratis",
-    "Past 4 Draws": "Últimos 4 sorteos",
-    "Past 3 Draws": "Últimos 3 sorteos",
-    "Past {n} Draws": "Últimos {n} sorteos",
+    "Past 4 Draws": "Los anteriores 4 sorteos",
+    "Past 3 Draws": "Los anteriores 3 sorteos",
+    "Past {n} Draws": "Los anteriores {n} sorteos",
     "Previous Draw": "Sorteo anterior",
     "Draw Before": "Sorteo anterior",
     "Earlier draw, {date}": "Sorteo anterior, {date}",
@@ -332,9 +332,9 @@
     "{n} digits have not come out in their spot in {range}.": "{n} dígitos no han jugado en su posición en {range}.",
     "Every digit from 0 to 9 has come out in every spot in {range}.": "Todos los dígitos del 0 al 9 han jugado en cada posición en {range}.",
     "A Pick 3 number has 3 spots, read left to right. Each row shows the digits that have not come out in that spot.": "Un número del Pick 3 tiene 3 posiciones, de izquierda a derecha. Cada fila muestra los dígitos que no han jugado en esa posición.",
-    "1st spot": "1ra",
-    "2nd spot": "2da",
-    "3rd spot": "3ra",
+    "1st spot": "primer lugar",
+    "2nd spot": "segundo lugar",
+    "3rd spot": "tercer lugar",
     "Show all {n} more": "Mostrar los {n} restantes",
     "Continue {n} more": "Ver {n} más",
     "Close the list and go back to the top of Missing Numbers": "Cerrar la lista y volver arriba de Números que faltan",
@@ -675,7 +675,7 @@
   "install": {
     "Get the app": "Instala la app",
     "Install app": "Instalar app",
-    "Added! Find Missing Numbers on your Home Screen.": "¡Listo! Busca Missing Numbers en tu pantalla de inicio.",
+    "Added! Find Missing Numbers on your Home Screen.": "¡Listo! Busca los números que faltan en tu pantalla de inicio.",
     "Open this page in your phone’s browser first": "Primero abre esta página en el navegador de tu teléfono",
     "Tap the ••• menu at the top of this screen": "Toca el menú ••• arriba en esta pantalla",
     "then Open in {browser} or Open in browser": "luego Abrir en {browser} o Abrir en el navegador",
@@ -761,6 +761,6 @@
     "Last {n} draws": "Últimos {n} sorteos",
     "Digit {n}, {spot} spot, drawn {date}": "Dígito {n}, {spot} posición, sorteado el {date}",
     "{n} in the {spot} spot": "{n} en la {spot} posición",
-    "Missing": "Faltan"
+    "Missing": "Los que faltan"
   }
 }
