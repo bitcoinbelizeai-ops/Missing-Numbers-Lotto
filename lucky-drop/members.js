@@ -82,9 +82,11 @@
     // only the moves are sent: the server replays them and works out the score itself
     const { data, error } = await sb.rpc('ld_finish', { p_game: S.ticket, p_log: S.log });
     if (error) { line.textContent = 'Score not saved: ' + (error.message || 'please try again later'); return; }
-    S.saved = true; g.save();
     const r = Array.isArray(data) ? data[0] : data;
-    line.textContent = r ? `Saved: ${fmt(r.score)} points! You're #${r.rank_week} this week and #${r.rank_all} of all time.` : 'Saved!';
+    // no row back = the server's replay didn't accept this game (it keeps count; 3 tries per game)
+    if (!r) { line.textContent = 'Score not accepted. Your next game counts!'; return; }
+    S.saved = true; g.save();
+    line.textContent = `Saved: ${fmt(r.score)} points! You're #${r.rank_week} this week and #${r.rank_all} of all time.`;
   }
 
   /* ---------- board dialog ---------- */

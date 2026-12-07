@@ -4,7 +4,10 @@
 --   * ld_start gives the member a ticket AND a seed. The seed decides every ball that comes up (same maths in game.js).
 --   * The phone sends only its list of moves. ld_finish replays them with the seed, refuses any illegal move,
 --     and stores the score, top ball and move count IT worked out. The phone's own score is never used.
---   * Still checked: one save per ticket, 24 h limit, at least 0.2 s per drop, start/finish rate limits.
+--   * Still checked: one save per ticket, 24 h limit, at least 0.2 s per drop (checked before the replay),
+--     at most 3 refused tries per game, 150 games a day, 3 s between starts.
+--   * Known limit: the phone must know the coming balls to play smoothly, so a bot could still play well;
+--     but every saved score now comes from legal moves at human speed.
 --   Move list codes: 0-4 = drop in column 1-5, 9 = swap, 100 + column*10 + row = pop that ball (column 0-4, row 0-6).
 
 create table if not exists public.lucky_drop_games (
@@ -17,6 +20,7 @@ create table if not exists public.lucky_drop_games (
   moves       int  check (moves between 1 and 20000)
 );
 alter table public.lucky_drop_games add column if not exists seed bigint;
+alter table public.lucky_drop_games add column if not exists tries int not null default 0;   -- refused save attempts (max 3 per game)
 create index if not exists lucky_drop_games_user_idx  on public.lucky_drop_games (user_id, started_at desc);
 create index if not exists lucky_drop_games_score_idx on public.lucky_drop_games (finished_at, score desc) where finished_at is not null;
 
@@ -61,7 +65,7 @@ begin
   if p_seed is null or p_seed < 1 or p_seed > 2147483646 then
     return query select 0::bigint, 0, 0, false, 'bad seed'; return;
   end if;
-  if p_log is null or coalesce(array_length(p_log, 1), 0) < 1 or array_length(p_log, 1) > 30000 then
+  if p_log is null or coalesce(array_length(p_log, 1), 0) < 1 or array_length(p_log, 1) > 21000 then
     return query select 0::bigint, 0, 0, false, 'bad move list'; return;
   end if;
   select s.o_rs, s.o_v into rs, cur from public.ld__spawn(rs, made) s;
@@ -190,7 +194,7 @@ begin
   if exists (select 1 from public.lucky_drop_games where user_id = u and started_at > now() - interval '3 seconds') then
     raise exception 'Please wait a moment';
   end if;
-  if (select count(*) from public.lucky_drop_games where user_id = u and started_at > now() - interval '1 day') >= 400 then
+  if (select count(*) from public.lucky_drop_games where user_id = u and started_at > now() - interval '1 day') >= 150 then
     raise exception 'That''s a lot of games today! The leaderboard opens again tomorrow';
   end if;
   -- tidy: unfinished tickets older than 2 days are dropped
@@ -204,18 +208,27 @@ end $$;
 create or replace function public.ld_finish(p_game uuid, p_log int[])
 returns table (best int, rank_all bigint, rank_week bigint, score int, top_ball int)
 language plpgsql security definer set search_path = public, pg_temp as $$
-declare u uuid := public.talk_member(); g public.lucky_drop_games; r record;
+declare u uuid := public.talk_member(); g public.lucky_drop_games; r record; n int; drops int; secs numeric; good boolean := false;
 begin
   select * into g from public.lucky_drop_games lg where lg.id = p_game and lg.user_id = u for update;
   if not found then raise exception 'Game not found'; end if;
   if g.finished_at is not null then raise exception 'Game already saved'; end if;
   if g.started_at < now() - interval '24 hours' then raise exception 'Game too old to save'; end if;
-  if g.seed is null then raise exception 'Score not accepted'; end if;
-  select * into r from public.ld_replay(g.seed, p_log);
-  if r.r_error is not null or not r.r_over or r.r_moves < 1 or r.r_moves > 20000 then raise exception 'Score not accepted'; end if;
-  if r.r_score > 50000000 or r.r_top > 40 then raise exception 'Score not accepted'; end if;
-  -- humans need time: at least 0.2 s per drop (the game itself never drops faster than 0.25 s)
-  if extract(epoch from now() - g.started_at) < r.r_moves * 0.2 then raise exception 'Score not accepted'; end if;
+  if g.seed is null or g.tries >= 3 then raise exception 'Score not accepted'; end if;
+  -- cheap checks first, so a bad list never costs a replay: size, and enough time for the drops in it
+  -- (humans need time: at least 0.2 s per drop; the game itself never drops faster than 0.25 s)
+  n := coalesce(array_length(p_log, 1), 0);
+  secs := extract(epoch from now() - g.started_at);
+  select count(*) into drops from unnest(p_log) a where a between 0 and 4;
+  if n >= 1 and n <= 21000 and drops <= 20000 and secs >= drops * 0.2 then
+    select * into r from public.ld_replay(g.seed, p_log);
+    good := r.r_error is null and r.r_over and r.r_moves between 1 and 20000 and r.r_score <= 50000000 and r.r_top <= 40;
+  end if;
+  if not coalesce(good, false) then
+    -- refused: count the try (kept, because nothing is raised) and return no row; the game shows "not accepted"
+    update public.lucky_drop_games lg set tries = lg.tries + 1 where lg.id = p_game;
+    return;
+  end if;
   update public.lucky_drop_games lg set finished_at = now(), score = r.r_score, top_ball = greatest(1, r.r_top), moves = r.r_moves
     where lg.id = p_game;
   return query
