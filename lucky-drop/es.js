@@ -48,6 +48,8 @@ window.LD_ES = {
   'from the air': 'desde el aire',
   'Palms and pier': 'Palmeras y muelle',
   // members.js
+  '{s} points would be #{r} on the board this week!': '¡{s} puntos serían el #{r} en la tabla de esta semana!',
+  'Join free so your next game counts': 'Regístrate gratis para que tu próximo juego cuente',
   'Members get on the Leaders board. Sign in or join free from the home page.': 'Los miembros salen en la tabla de líderes. Entra o regístrate gratis desde la página principal.',
   'This game is already on the board.': 'Este juego ya está en la tabla.',
   'We couldn\'t reach the leaderboard when this game began, so it isn\'t on the board. Your next game counts!': 'No pudimos conectar con la tabla de líderes cuando empezó este juego, así que no cuenta. ¡Tu próximo juego sí cuenta!',

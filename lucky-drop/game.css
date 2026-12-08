@@ -241,3 +241,5 @@ body.credits-page{height:auto;min-height:100dvh;overflow:auto;background:linear-
 .credits-main ul{margin:14px 0 0;padding-left:20px;display:grid;gap:8px}
 .credits-main a{color:#f6d888;text-underline-offset:3px}
 .credits-back{display:inline-flex;align-items:center;min-height:44px}
+/* guest game over: where the score would land + join link (8 Dec 2026) */
+.over-board .over-join{display:inline-flex;align-items:center;min-height:44px;color:var(--gold-hi);text-decoration:underline;text-underline-offset:3px;font-weight:700}

@@ -258,6 +258,16 @@ label.check input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-col
   </section>
 
   <!-- comments on draws: moderation (29 Nov 2026). Uses the admin member sign-in from the main site on this device. -->
+  <section class="panel" id="numBox" hidden>
+    <details class="fold" id="numFold"><summary><h2>Site numbers</h2></summary>
+    <div class="fold-body">
+    <p class="help" id="numState">Checking your member sign-in…</p>
+    <div class="list" id="numList"></div>
+    <p class="help">Visits and pages: <a href="https://dash.cloudflare.com/?to=/:account/web-analytics" target="_blank" rel="noopener">Cloudflare Web Analytics</a> (sign in to Cloudflare).</p>
+    <div class="row"><button type="button" class="btn ghost" id="numRefresh">Refresh</button></div>
+    </div></details>
+  </section>
+
   <section class="panel" id="talkBox" hidden>
     <details class="fold" id="talkFold"><summary><h2>Comments <span class="count" id="talkCount" hidden></span></h2></summary>
     <div class="fold-body">
@@ -392,7 +402,7 @@ label.check input{width:22px;height:22px;padding:0;margin:0;flex:none;accent-col
 
 <script src="supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="admin.js?v=26"></script>
+<script src="admin.js?v=27"></script>
 
 </body>
 </html>
