@@ -70,7 +70,20 @@
     const g = G(); const S = g.state; const line = $('overBoard');
     if (!sb) return;
     if (!member) {
+      // guest (8 Dec 2026): show where this score would land this week, and invite them to join so the next one counts
       line.hidden = false; line.textContent = T('Members get on the Leaders board. Sign in or join free from the home page.');
+      const score = S.score || 0;
+      if (score <= 0 || G().demo) return;
+      const { data, error } = await sb.rpc('ld_board', { p_period: 'week', p_limit: 20 });
+      if (error || !Array.isArray(data) || G().state !== S) return;
+      const rank = data.filter(r => (r.score | 0) > score).length + 1;
+      if (rank > 20) return;
+      line.textContent = '';
+      const b = document.createElement('b');
+      b.textContent = T('{s} points would be #{r} on the board this week!', { s: fmt(score), r: rank });
+      const a = document.createElement('a'); a.href = HOME + '#join'; a.className = 'over-join';
+      a.textContent = T('Join free so your next game counts');
+      line.append(b, document.createElement('br'), a);
       return;
     }
     if (S.saved) { line.hidden = false; line.textContent = T('This game is already on the board.'); return; }

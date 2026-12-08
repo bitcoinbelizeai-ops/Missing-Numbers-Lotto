@@ -2007,3 +2007,17 @@ html.easy .cd-gsub{font-size:14px}
   .cd-gsub{display:none}
 }
 @media (prefers-reduced-motion:reduce){.cd-game{transition:none}}
+
+/* "Get draw results on your phone" strip under Like / Comments (8 Dec 2026, sample A) */
+.alert-nudge{display:flex;align-items:center;gap:10px;margin-top:12px;padding:6px 4px 6px 14px;border-radius:16px;
+  background:rgba(246,205,92,.12);border:1px solid rgba(246,205,92,.45);color:var(--cream)}
+.alert-nudge .an-ico{flex:none;display:flex;color:var(--gold)}
+.alert-nudge .an-ico svg{width:22px;height:22px;fill:currentColor}
+.alert-nudge .an-txt{flex:1;min-width:0;font:600 15px/1.25 var(--f-body)}
+.alert-nudge .an-go{flex:none;min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--gold);color:var(--felt-deep);
+  font:700 15px var(--f-label);letter-spacing:.05em;text-transform:uppercase;cursor:pointer}
+.alert-nudge .an-go:hover{background:var(--gold-hi)}
+.alert-nudge .an-x{flex:none;width:40px;min-height:44px;border:0;border-radius:12px;background:none;color:var(--muted);font-size:24px;line-height:1;cursor:pointer}
+.alert-nudge :is(.an-go,.an-x):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+html.easy .alert-nudge .an-txt{font-size:18px}
+@media (max-width:340px){.alert-nudge{gap:8px;padding-left:10px}.alert-nudge .an-txt{font-size:14px}.alert-nudge .an-go{padding:0 12px;font-size:14px}}

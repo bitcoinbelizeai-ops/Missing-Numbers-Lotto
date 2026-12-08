@@ -1,5 +1,7 @@
 /* ---------- Like + Comments on the draw shown in "Weh Play?" ----------
-   Anyone can see the counts and read comments; only signed-in members can like and post.
+   Anyone can see the counts and read comments; only signed-in members can post.
+   Likes (8 Dec 2026): anyone can like, no account needed: once per phone, using a random id saved on this
+   device (supabase/guest-likes-2026-12-08.sql). Members' likes count with their account as before.
    Everything goes through the checked database functions in supabase/talk.sql (talk_*).
    Comment text is always shown with textContent, never as HTML. */
 (function(){
@@ -29,11 +31,20 @@ function explain(e){const m=(e&&(e.message||String(e)))||'Something went wrong';
   return m.replace(/^.*?ERROR:\s*/,'')}
 
 let draw=null,sheetDraw=null,counts={},pendingLike=null,opener=null,oldest=null,busyLike=false,loadSeq=0,isAdmin=false;
+// guest likes: off until the database part is installed (then turned on by the first counts answer)
+let guestOK=true;
+const missingFn=e=>!!e&&(e.code==='PGRST202'||/schema cache|does not exist|Could not find the function/i.test(e.message||''));
+function guestId(){
+  const K='mn-guest-id';let v='';try{v=localStorage.getItem(K)||''}catch(e){}
+  if(!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(v)){
+    v=(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+    try{localStorage.setItem(K,v)}catch(e){}}
+  return v}
 
 /* ---------- the row on the card ---------- */
 function showCounts(){
   const c=draw&&counts[draw.id];
-  const likes=c?c.likes:0,coms=c?c.comments:0,liked=!!(c&&c.liked&&member());
+  const likes=c?c.likes:0,coms=c?c.comments:0,liked=!!(c&&c.liked&&(member()||guestOK));
   likeN.textContent=likes>0?String(likes):'';comN.textContent=coms>0?String(coms):'';
   likeBtn.setAttribute('aria-pressed',liked);likeBtn.classList.toggle('on',liked);
   likeBtn.setAttribute('aria-label',(liked?'You like this draw':'Like this draw')+(likes?', '+likes+(likes===1?' like':' likes'):''));
@@ -55,9 +66,12 @@ let countTimer=0;
 function loadCounts(){clearTimeout(countTimer);countTimer=setTimeout(fetchCounts,120)}
 async function fetchCounts(){
   const sb=client();if(!sb||!draw)return;const id=draw.id;
-  const {data,error}=await sb.rpc('talk_counts',{p_ids:[id]});
+  // a guest sends this phone's guest id so their own like shows; a member's like comes with their account
+  let {data,error}=await sb.rpc('talk_counts',member()||!guestOK?{p_ids:[id]}:{p_ids:[id],p_device:guestId()});
+  // guest likes aren't installed in the database yet: ask the old way, and likes stay members-only
+  if(missingFn(error)&&guestOK&&!member()){guestOK=false;({data,error}=await sb.rpc('talk_counts',{p_ids:[id]}))}
   // the database part (supabase/talk.sql) isn't installed yet: hide the row instead of showing an error
-  if(error&&(error.code==='PGRST202'||/schema cache|does not exist/i.test(error.message||''))){row.hidden=true;closeSheet();return}
+  if(missingFn(error)){row.hidden=true;closeSheet();return}
   if(error||!Array.isArray(data))return;
   data.forEach(r=>{counts[r.draw_id]={likes:r.likes|0,comments:r.comments|0,liked:!!r.liked}});
   if(!data.length)counts[id]={likes:0,comments:0,liked:false};
@@ -68,12 +82,15 @@ async function doLike(){
   if(!draw||busyLike)return;
   const sb=client();
   if(!sb){toast(acct()&&acct().offline()?'Likes need an internet connection.':'One moment, still connecting…');return}
-  if(!member()){pendingLike={id:draw.id,at:Date.now()};acct().open();return}
+  const guest=!member();
+  if(guest&&!guestOK){pendingLike={id:draw.id,at:Date.now()};acct().open();return}
   busyLike=true;const id=draw.id,c=counts[id]||{likes:0,comments:0,liked:false};
   // show it at once, then confirm with the server
   const was={...c};c.liked=!c.liked;c.likes=Math.max(0,c.likes+(c.liked?1:-1));counts[id]=c;showCounts();
   likeBtn.classList.remove('pop');if(c.liked){void likeBtn.offsetWidth;likeBtn.classList.add('pop')}
-  const {data,error}=await sb.rpc('talk_like',{p_draw:id});busyLike=false;
+  const {data,error}=await sb.rpc(guest?'talk_guest_like':'talk_like',guest?{p_draw:id,p_device:guestId()}:{p_draw:id});busyLike=false;
+  // guest likes aren't installed yet: undo, and ask them to sign in like before
+  if(guest&&missingFn(error)){guestOK=false;counts[id]=was;showCounts();pendingLike={id,at:Date.now()};acct().open();return}
   if(error){counts[id]=was;showCounts();toast(explain(error));return}
   const r=Array.isArray(data)?data[0]:data;if(r){c.liked=!!r.liked;c.likes=r.likes|0;showCounts()}
 }

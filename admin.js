@@ -686,8 +686,8 @@ $('splSave').onclick=async()=>{
 
 async function start(){
   token=getTok();if(!acted)scrollTo(0,0);
-  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;$('specBox').hidden=true;$('splBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
-  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;talkStart();$('splBox').hidden=$('specBox').hidden=$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
+  if(!token){$('foldCtl').hidden=true;$('talkBox').hidden=true;$('numBox').hidden=true;$('attnBox').hidden=true;$('holBox').hidden=true;$('specBox').hidden=true;$('splBox').hidden=true;document.title=BASE_TITLE;$('connect').hidden=false;$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=true;return}
+  $('connect').hidden=true;$('foldCtl').hidden=false;$('talkBox').hidden=false;$('numBox').hidden=false;talkStart();$('splBox').hidden=$('specBox').hidden=$('holBox').hidden=$('attnBox').hidden=$('entry').hidden=$('recentBox').hidden=$('allBox').hidden=$('bbnBox').hidden=$('backupBox').hidden=$('deviceBox').hidden=false;loadBbn();setGame(game);
   $('keyExp').value=getExp();
   try{await load();loadErr=''}catch(e){loadErr=e.message;renderAttention();msg($('msg'),e.message,'err')}
   refreshAttention(true);
@@ -726,9 +726,10 @@ async function talkLoad(){
   const list=$('talkList');
   try{
     const {data:{session}}=await talkSb.auth.getSession();
-    if(!session){list.textContent='';talkFlagged=0;talkBadge(0);talkState('Not signed in as a member on this device.',true);renderAttention();return}
+    if(!session){numState('Not signed in as a member on this device (see Comments below).');list.textContent='';talkFlagged=0;talkBadge(0);talkState('Not signed in as a member on this device.',true);renderAttention();return}
     const adm=await talkSb.rpc('is_admin');
-    if(adm.data!==true){list.textContent='';talkFlagged=0;talkBadge(0);talkState('The member account signed in on this device is not an admin, so comments can’t be moderated here.',true);renderAttention();return}
+    if(adm.data!==true){numState('The member account on this device is not an admin.');list.textContent='';talkFlagged=0;talkBadge(0);talkState('The member account signed in on this device is not an admin, so comments can’t be moderated here.',true);renderAttention();return}
+    numLoad();
     const flagged=await talkSb.rpc('admin_comments',{p_flagged_only:true,p_draw:null});
     if(flagged.error)throw flagged.error;
     const review=(flagged.data||[]).filter(r=>(r.report_count>0&&!r.hidden)||(r.hidden&&r.hidden_by==='reports'));
@@ -764,6 +765,22 @@ function talkRow(r){
       on=!on;su.textContent=lbl();msg($('talkMsg'),(r.nickname||'member')+(on?' is suspended: can’t sign in, like or post.':' can sign in again.'),'ok')};
     btns.appendChild(su)}
   it.append(st,btns);return it}
+/* ---------- Site numbers (8 Dec 2026): members, alerts, likes, comments, Lucky Drop, all time + last 7 days ----------
+   admin-only database function admin_numbers (supabase/guest-likes-2026-12-08.sql); the database checks the admin role. */
+const NUM_LABEL={members:'Members',alerts:'Phones with draw alerts',likes:'Likes on draws (members + guests)',comments:'Comments',ld_games:'Lucky Drop games on the board',ld_players:'Lucky Drop players on the board'};
+function numState(t){$('numState').textContent=t||''}
+async function numLoad(){
+  if(!talkSb)return;const list=$('numList');
+  const {data,error}=await talkSb.rpc('admin_numbers');
+  if(error){list.textContent='';numState(/admin_numbers|schema cache|does not exist|Could not find/i.test(error.message||'')?'Not set up yet: run supabase/guest-likes-2026-12-08.sql in the Supabase SQL Editor.':'Could not load: '+(error.message||error));return}
+  list.textContent='';
+  (data||[]).forEach(r=>{const it=document.createElement('div');it.className='item';
+    const st=document.createElement('div');st.className='stack';const b=document.createElement('b');b.textContent=NUM_LABEL[r.item]||r.item;
+    const sm=document.createElement('small');sm.textContent=(r.last7|0)+' new in the last 7 days';st.append(b,sm);
+    const n=document.createElement('b');n.textContent=String(r.total|0);n.style.fontSize='22px';
+    it.append(st,n);list.appendChild(it)});
+  numState('All time, with the last 7 days underneath. Updated '+new Date().toLocaleTimeString([], {hour:'numeric',minute:'2-digit'})+'.')}
+$('numRefresh').onclick=()=>{if(talkSb)numLoad();else talkLoad()};
 $('talkRefresh').onclick=()=>{msg($('talkMsg'),'');talkLoad()};
 $('talkTabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{talkFilter=b.dataset.f;$('talkTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));talkLoad()});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&talkSb&&!$('talkBox').hidden)talkLoad()});

@@ -61,6 +61,7 @@ const b64=s=>{const p='='.repeat((4-s.length%4)%4),raw=atob((s+p).replace(/-/g,'
 function paint(ring){
   // the bell shows "Alerts on" only for the game on screen if it's one of the chosen games
   const g=curGame(),label=(GAMES.find(x=>x[0]===g)||[,'this game'])[1];
+  if(sub)hideNudge(false);
   const on=!!sub&&myGames().includes(g);bell.classList.toggle('on',on);bell.setAttribute('aria-pressed',on);
   $('bellTxt').textContent=on?'Alerts on':'Notify me';
   bell.setAttribute('aria-label',on?label+' alerts are on. Change or turn off':sub?'Get '+label+' alerts too':'Notify me when draw results are in');
@@ -201,6 +202,37 @@ new MutationObserver(()=>paint()).observe(document.body,{attributes:true,attribu
 /* Lucky Numbers changed: send the new list with the alerts (a moment later, in case of several taps) */
 let syncT=0;
 document.addEventListener('bz-lucky',()=>{if(!sub)return;clearTimeout(syncT);syncT=setTimeout(()=>{saveRemote(sub,myGames()).catch(()=>{})},1500)});
+
+/* ---------- the "Get draw results on your phone" strip (8 Dec 2026, owner picked sample A) ----------
+   Shown under Like / Comments from a visitor's 2nd day on the site, until they turn alerts on.
+   × hides it for 14 days; tapping Turn on opens the same card as the bell (and also rests it 14 days,
+   so it never nags). Not shown inside Facebook/WhatsApp's own browsers, or if alerts are blocked.
+   Built before the page first draws, so nothing below it jumps. */
+const NUDGE='mn-alert-nudge',DAYS='mn-visit-days';
+var nudge=null;   // var: paint() may ask before this line runs
+function visitDays(){
+  const today=new Date().toLocaleDateString('en-CA');let o={n:0,last:''};
+  try{o=JSON.parse(localStorage.getItem(DAYS)||'null')||o}catch(e){}
+  if(o.last!==today){o={n:(o.n|0)+1,last:today};try{localStorage.setItem(DAYS,JSON.stringify(o))}catch(e){}}
+  return o.n|0}
+function hideNudge(rest){if(rest){try{localStorage.setItem(NUDGE,String(Date.now()))}catch(e){}}if(nudge){nudge.remove();nudge=null}}
+(()=>{
+  const days=visitDays();
+  let restAt=0;try{restAt=+localStorage.getItem(NUDGE)||0}catch(e){}
+  const blocked=canPush&&Notification.permission==='denied';
+  const fromAlert=new URLSearchParams(location.search).has('alert');
+  if(days<2||load()||fromAlert||inApp||blocked||Date.now()-restAt<14*864e5)return;
+  if(!canPush&&!(isIOS&&!standalone))return;   // a browser that can never show alerts: say nothing
+  const anchor=$('talkRow')&&!$('talkRow').hidden?$('talkRow'):bell.closest('.drawinfo');if(!anchor)return;
+  nudge=document.createElement('div');nudge.className='alert-nudge';
+  nudge.innerHTML='<span class="an-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 2.4c-.9 0-1.6.7-1.6 1.6v.5A6.6 6.6 0 0 0 5.4 11v4.4l-1.9 2.5c-.3.4 0 .9.5.9h16c.5 0 .8-.5.5-.9l-1.9-2.5V11a6.6 6.6 0 0 0-5-6.5V4c0-.9-.7-1.6-1.6-1.6z"/><path d="M9.4 20.1h5.2a2.6 2.6 0 0 1-5.2 0z"/></svg></span>'+
+    '<span class="an-txt">Get draw results on your phone</span>'+
+    '<button type="button" class="an-go">Turn on</button>'+
+    '<button type="button" class="an-x" aria-label="Not now"><span aria-hidden="true">×</span></button>';
+  anchor.after(nudge);
+  nudge.querySelector('.an-go').addEventListener('click',()=>{hideNudge(true);bell.click()});
+  nudge.querySelector('.an-x').addEventListener('click',()=>{hideNudge(true);toast('OK. The bell above turns alerts on any time.')});
+})();
 
 /* ---------- on page load ---------- */
 (async()=>{
