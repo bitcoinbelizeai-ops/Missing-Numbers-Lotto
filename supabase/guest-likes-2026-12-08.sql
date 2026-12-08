@@ -2,7 +2,8 @@
 -- Anyone can like a draw without an account: once per phone/browser (a random id saved on that device).
 -- The device id is never stored as is: only a salted hash. Flood guard: at most 5 guest likes per internet
 -- address per draw and 40 guest like taps per address per hour (address = Cloudflare cf-connecting-ip, hashed).
--- Paste the whole file into Supabase > SQL Editor and press Run. Safe to run again. Needs talk.sql and
+-- Paste the whole file into Supabase > SQL Editor and press Run. Safe to run again.
+-- If talk.sql is ever run again, run this file again afterwards (talk.sql puts the members-only counts back). Needs talk.sql and
 -- alerts-flood-guard-2026-12-04.sql (push_salt) to be in place first.
 
 create table if not exists public.draw_guest_likes (
@@ -72,6 +73,8 @@ returns table (liked boolean, likes int)
 language plpgsql security definer set search_path = public, extensions, pg_temp as $$
 declare g text; ip text; ipk text; now_liked boolean;
 begin
+  -- signed-in members like with their account (talk_like checks suspension); this door is for visitors only
+  if auth.uid() is not null then raise exception 'Please like with your account'; end if;
   if p_device is null then raise exception 'Please try again'; end if;
   if not public.talk_draw_open(p_draw) then raise exception 'This draw is closed for likes'; end if;
   g := public.talk_gkey(p_device);

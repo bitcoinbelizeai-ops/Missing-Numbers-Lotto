@@ -76,6 +76,9 @@ begin
 end $$;
 
 -- ---------- read (anyone) ----------
+-- guest-likes-2026-12-08.sql replaces this with talk_counts(text[], uuid); drop that first so the two never clash.
+-- Run guest-likes-2026-12-08.sql again after this file to bring guest likes back.
+drop function if exists public.talk_counts(text[], uuid);
 create or replace function public.talk_counts(p_ids text[])
 returns table (draw_id text, likes int, comments int, liked boolean)
 language sql stable security definer set search_path = public, pg_temp as $$

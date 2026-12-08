@@ -91,6 +91,8 @@ async function doLike(){
   const {data,error}=await sb.rpc(guest?'talk_guest_like':'talk_like',guest?{p_draw:id,p_device:guestId()}:{p_draw:id});busyLike=false;
   // guest likes aren't installed yet: undo, and ask them to sign in like before
   if(guest&&missingFn(error)){guestOK=false;counts[id]=was;showCounts();pendingLike={id,at:Date.now()};acct().open();return}
+  // signed in but the account isn't finished yet: finish it, then the like goes through with the account
+  if(guest&&/with your account/i.test((error&&error.message)||'')){counts[id]=was;showCounts();pendingLike={id,at:Date.now()};acct().open();return}
   if(error){counts[id]=was;showCounts();toast(explain(error));return}
   const r=Array.isArray(data)?data[0]:data;if(r){c.liked=!!r.liked;c.likes=r.likes|0;showCounts()}
 }
