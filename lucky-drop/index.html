@@ -7,10 +7,12 @@
 <meta name="description" content="Lucky Drop: drop lottery balls, match the numbers and merge them up to the gold Jackpot ball, over scenes from all over Belize. Free, with a members leaderboard.">
 <meta name="theme-color" content="#0a3a80">
 <link rel="canonical" href="https://missingnumbers.bz/lucky-drop/">
+<link rel="alternate" hreflang="en" href="https://missingnumbers.bz/lucky-drop/">
+<link rel="alternate" hreflang="es" href="https://missingnumbers.bz/es/lucky-drop/">
 <link rel="icon" href="/favicon.ico">
 <link rel="preload" href="/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css">
-<link rel="stylesheet" href="game.css?v=4">
+<link rel="stylesheet" href="game.css?v=5">
 </head>
 <body>
 <div class="scene" id="scene" aria-hidden="true"><div class="scene-img" id="sceneA"></div><div class="scene-img" id="sceneB"></div><div class="scene-tint"></div></div>
@@ -74,12 +76,8 @@
     <li>The <b>sound</b> button switches between music + sounds, sounds only, and off.</li>
     <li><b>Members</b> get their best scores on the <b>Leaders</b> board. Each new game shows a new place in Belize.</li>
   </ol>
-  <details class="credits">
-    <summary>Photo credits</summary>
-    <ul id="creditList"></ul>
-    <p class="credit-music">Music: "Caribbean Beach" by music_for_videos and "Tropical Beach Music (Happy Loop)" by Sonican, free licence via Pixabay.</p>
-  </details>
   <button class="btn" type="button" data-close>Let's play</button>
+  <p class="credit-link"><a href="credits.html">Photo credits</a></p>
 </dialog>
 
 <dialog class="sheet" id="overDlg" aria-labelledby="overTitle">
@@ -120,7 +118,7 @@
 
 <script src="/supabase-config.js?v=1"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
-<script src="game.js?v=5"></script>
-<script src="members.js?v=3"></script>
+<script src="game.js?v=7"></script>
+<script src="members.js?v=4"></script>
 </body>
 </html>

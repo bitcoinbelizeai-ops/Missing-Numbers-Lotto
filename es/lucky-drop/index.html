@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lucky Drop · Missing Numbers</title>
+<base href="/lucky-drop/">
+<meta name="description" content="Lucky Drop: deja caer bolas de lotería, junta los números iguales y súbelos hasta la bola de oro del Jackpot, con paisajes de toda Belice. Gratis, con tabla de líderes para miembros.">
+<meta name="theme-color" content="#0a3a80">
+<link rel="canonical" href="https://missingnumbers.bz/es/lucky-drop/">
+<link rel="alternate" hreflang="en" href="https://missingnumbers.bz/lucky-drop/">
+<link rel="alternate" hreflang="es" href="https://missingnumbers.bz/es/lucky-drop/">
+<link rel="icon" href="/favicon.ico">
+<link rel="preload" href="/fonts/barlow-condensed-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="game.css?v=5">
+</head>
+<body>
+<div class="scene" id="scene" aria-hidden="true"><div class="scene-img" id="sceneA"></div><div class="scene-img" id="sceneB"></div><div class="scene-tint"></div></div>
+<main class="app">
+  <header class="top">
+    <a class="home" href="/es/" aria-label="Volver a Missing Numbers">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
+    <h1 class="brand"><img src="img/ui/title.webp" width="231" height="40" alt="Lucky Drop"></h1>
+    <div class="scores">
+      <div class="plaque"><span>Puntos</span><b id="score">0</b></div>
+      <div class="plaque"><span>Récord</span><b id="best">0</b></div>
+    </div>
+  </header>
+
+  <section class="queue" aria-label="Bolas que vienen">
+    <div class="q-item"><span class="q-label">Ahora</span><div class="ball q-ball" id="nowBall" aria-hidden="true"><div class="orb"><span></span></div></div></div>
+    <div class="q-item q-next"><span class="q-label">Luego</span><div class="ball q-ball small" id="nextBall" aria-hidden="true"><div class="orb"><span></span></div></div></div>
+    <div class="q-item q-top"><span class="q-label">Más alta</span><div class="ball q-ball small top-ball empty" id="topBall" role="img" aria-label="Bola más alta: ninguna todavía"><div class="orb"><span></span></div></div></div>
+  </section>
+
+  <div class="field" id="field">
+    <div class="rail" id="rail" aria-hidden="true"></div>
+    <div class="board" id="board" aria-hidden="true"></div>
+    <div class="lanes" id="lanes" role="group" aria-label="Columnas. Escoge una para dejar caer la bola."></div>
+    <div class="attract" id="attract" hidden>
+      <div class="attract-go">
+        <button class="btn" type="button" id="contBtn" hidden>Seguir mi juego</button>
+        <button class="btn" type="button" id="playBtn">Toca para jugar</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="place" id="placeBtn" type="button" aria-label="Cambiar el paisaje de fondo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10" r="2.4" fill="currentColor"/></svg>
+    <span id="placeText">Belice</span>
+  </button>
+
+  <nav class="tools" aria-label="Herramientas del juego">
+    <button class="tool" id="swapBtn" type="button" aria-label="Swap: cambia la bola de ahora por la que sigue"><img src="img/ui/ic-swap.webp" alt="" width="26" height="26"><span>Swap</span><i id="swapCount">3</i></button>
+    <button class="tool" id="popBtn" type="button" aria-pressed="false" aria-label="Pop: quita una bola del tablero"><img src="img/ui/ic-pop.webp" alt="" width="26" height="26"><span>Pop</span><i id="popCount">1</i></button>
+    <button class="tool" id="boardBtn" type="button" aria-label="Tabla de líderes de miembros"><img src="img/ui/ic-trophy.webp" alt="" width="26" height="26"><span>Líderes</span></button>
+    <button class="tool" id="soundBtn" type="button" aria-pressed="true" aria-label="Sonido"><img id="soundIc" src="img/ui/ic-sound.webp" alt="" width="26" height="26"><span id="soundLabel">Música</span></button>
+    <button class="tool" id="helpBtn" type="button" aria-label="Cómo jugar"><img src="img/ui/ic-help.webp" alt="" width="26" height="26"><span>Ayuda</span></button>
+    <button class="tool" id="newBtn" type="button" aria-label="Juego nuevo"><img src="img/ui/ic-new.webp" alt="" width="26" height="26"><span>Nuevo</span></button>
+  </nav>
+</main>
+
+<p class="sr-only" id="live" aria-live="polite"></p>
+<div class="toast" id="toast" role="status" hidden></div>
+
+<dialog class="sheet" id="helpDlg" aria-labelledby="helpTitle">
+  <h2 id="helpTitle">Cómo jugar</h2>
+  <ol class="how">
+    <li><b>Toca una columna</b> para dejar caer la bola. En computadora: flechas + Enter, o las teclas 1 a 5.</li>
+    <li><b>Los números iguales que se tocan se unen</b> en un número más alto. Dos 3 hacen un 4. Tres 3 hacen un 5.</li>
+    <li><b>Las cadenas dan más puntos.</b> Cada unión en cadena duplica los puntos.</li>
+    <li>Una columna llena solo acepta una bola <b>igual a la de arriba</b>.</li>
+    <li><b>Swap</b> cambia la bola de Ahora por la de Luego. <b>Pop</b> quita cualquier bola. Ganas otro Pop cada 2,500 puntos.</li>
+    <li>Llega al <b>10</b> para la bola de oro del Jackpot. Sigue para más.</li>
+    <li>El botón de <b>sonido</b> cambia entre música + sonidos, solo sonidos, y apagado.</li>
+    <li>Los <b>miembros</b> salen con sus mejores puntos en la tabla de <b>Líderes</b>. Cada juego nuevo muestra otro lugar de Belice.</li>
+  </ol>
+  <button class="btn" type="button" data-close>¡A jugar!</button>
+  <p class="credit-link"><a href="credits.html">Créditos de las fotos</a></p>
+</dialog>
+
+<dialog class="sheet" id="overDlg" aria-labelledby="overTitle">
+  <h2 id="overTitle">Tablero lleno</h2>
+  <p class="over-score"><span>Puntos</span><b id="overScore">0</b></p>
+  <p class="over-line" id="overLine"></p>
+  <p class="over-board" id="overBoard" hidden></p>
+  <div class="row">
+    <button class="btn ghost" type="button" id="overLeaders">Líderes</button>
+    <button class="btn" type="button" id="againBtn">Jugar otra vez</button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="newDlg" aria-labelledby="newTitle">
+  <h2 id="newTitle">¿Empezar un juego nuevo?</h2>
+  <p class="over-line">Se borrarán tu tablero y tus puntos de ahora.</p>
+  <div class="row">
+    <button class="btn ghost" type="button" data-close>Seguir jugando</button>
+    <button class="btn" type="button" id="newYes">Juego nuevo</button>
+  </div>
+</dialog>
+
+<dialog class="sheet lb" id="lbDlg" aria-labelledby="lbTitle">
+  <div class="lb-head">
+    <img src="img/ui/ic-trophy.webp" alt="" width="40" height="40">
+    <h2 id="lbTitle">Líderes</h2>
+    <button class="x" type="button" data-close aria-label="Cerrar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Periodo de la tabla">
+    <button type="button" role="tab" id="tabWeek" aria-selected="true" data-period="week">Esta semana</button>
+    <button type="button" role="tab" id="tabAll" aria-selected="false" data-period="all">Todos los tiempos</button>
+  </div>
+  <ol class="lb-list" id="lbList" aria-live="polite"></ol>
+  <div class="lb-foot" id="lbFoot"></div>
+</dialog>
+
+<script src="/supabase-config.js?v=1"></script>
+<script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
+<script src="es.js?v=2"></script>
+<script src="game.js?v=7"></script>
+<script src="members.js?v=4"></script>
+</body>
+</html>

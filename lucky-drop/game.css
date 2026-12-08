@@ -185,12 +185,9 @@ body.demo .plaque b{opacity:.75}
   border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,var(--gold-deep));color:#2a1d00}
 .btn.ghost{background:transparent;color:var(--gold-ink)}
 
-/* Photo credits */
-.credits{margin:0 0 14px;font-size:13px}
-.credits summary{cursor:pointer;color:var(--gold-ink);font:700 14px var(--f-label);letter-spacing:.08em;text-transform:uppercase}
-.credits ul{margin:8px 0 0;padding-left:18px;max-height:160px;overflow:auto;display:grid;gap:4px;color:#e8eefb}
-.credits a{color:var(--gold-ink)}
-.credit-music{margin:8px 0 0;color:#e8eefb}
+/* small link to the photo credits page (credits are not in the instructions, owner 7 Dec 2026) */
+.credit-link{margin:10px 0 0;text-align:center;font-size:12px}
+.credit-link a{display:inline-flex;align-items:center;min-height:32px;padding:0 8px;color:#cfd9ec;text-underline-offset:3px}
 
 /* Leaderboard */
 .lb{width:min(420px,94vw);padding:16px 16px 18px}
@@ -236,3 +233,11 @@ body.demo .plaque b{opacity:.75}
   .scene-img{transition:opacity .3s;transform:none}
   #playBtn:not(.ghost){animation:none}
 }
+
+/* ---------- Photo credits page (credits.html, 7 Dec 2026) ---------- */
+body.credits-page{height:auto;min-height:100dvh;overflow:auto;background:linear-gradient(180deg,#1f67c9,#0a3a80) fixed;color:#f7f0dc}
+.credits-main{max-width:640px;margin:0 auto;padding:24px 18px 40px;font:16px/1.5 "Barlow",system-ui,sans-serif}
+.credits-main h1{margin:12px 0 6px;font:800 26px "Barlow Condensed","Arial Narrow",sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#f6d888}
+.credits-main ul{margin:14px 0 0;padding-left:20px;display:grid;gap:8px}
+.credits-main a{color:#f6d888;text-underline-offset:3px}
+.credits-back{display:inline-flex;align-items:center;min-height:44px}

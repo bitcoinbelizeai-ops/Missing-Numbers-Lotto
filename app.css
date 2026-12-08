@@ -1971,3 +1971,39 @@ html.easy .acctbtn.me{font-size:19px}
   html[lang="es"] .seg button{min-width:34px;padding:0 7px}
   html[lang="es"] .seg button.segcal{padding:0 6px}
 }
+
+/* ---------- Lucky Drop game link in the Next-draw box (owner, Dec 7, 2026; impeccable + ui-ux-pro-max) ----------
+   The left half shows the game link instead of the countdown. Around draw time (.cd.live: "Drawing now" /
+   "Results soon") it switches back to that status, so result checking is unchanged. The right half gets a small
+   "Next draw" caption over the day + time. Icon (owner): the site's own ball (.tile) in lime with "LD". Lime is a colour
+   no other ball on the site uses (not gold, red, green, purple, yellow, blue, orange, teal, magenta or silver). */
+.ld-ball{--b-hi:#eaffbd;--b-main:#8fd11e;--b-deep:#4b7a05;--gc:rgba(143,209,30,.5);flex:none;width:40px}
+.ld-ball span{width:64%;font:800 14px/1 var(--f-label);letter-spacing:.02em;color:#2f5203}
+.cd-game{display:none}
+.cd:not(.live) .cd-game{display:flex}
+.cd:not(.live) .cd-main>.cd-lbl,.cd:not(.live) .cd-main>#cdTime{display:none}
+.cd-game{align-items:center;justify-content:center;gap:9px;width:100%;min-height:46px;margin:-4px 0;padding:2px 4px;box-sizing:border-box;
+  border-radius:12px;color:var(--cream);text-decoration:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;transition:background .15s}
+.cd-game:hover{background:rgba(255,255,255,.07)}
+.cd-game:active{background:rgba(255,255,255,.11)}
+.cd-game:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.cd-gtxt{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;text-align:left}
+.cd-gname{font:700 15px/1.1 var(--f-label);letter-spacing:.08em;text-transform:uppercase;color:var(--cream);white-space:nowrap}
+.cd-gsub{display:inline-flex;align-items:center;gap:3px;font:500 13px/1.15 var(--f-body);color:var(--muted);opacity:.88;white-space:nowrap}
+.cd-gsub::after{content:"";width:6px;height:6px;border:solid currentColor;border-width:1.6px 1.6px 0 0;transform:rotate(45deg);margin-left:1px}
+.cd-when{gap:3px}
+.cd-cap{font:600 11px/1.1 var(--f-label);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);opacity:.78;white-space:nowrap}
+.cd-game:hover .cd-gsub,.cd-game:focus-visible .cd-gsub{opacity:1}
+html.easy .cd-gname{font-size:16px}
+html.easy .cd-gsub{font-size:14px}
+/* narrow halves (small phones, and the 240px side column on computers): the ball sits over the name; the small
+   "Play free" line is left out there (the link's spoken label still says it) */
+@media (max-width:359px),(min-width:640px){
+  .cd-game{flex-direction:column;gap:3px;margin:-5px 0;padding:2px}
+  .ld-ball{width:30px}
+  .ld-ball span{font-size:11.5px}
+  .cd-gtxt{align-items:center}
+  .cd-gname,html.easy .cd-gname{font-size:13.5px;letter-spacing:.06em}
+  .cd-gsub{display:none}
+}
+@media (prefers-reduced-motion:reduce){.cd-game{transition:none}}

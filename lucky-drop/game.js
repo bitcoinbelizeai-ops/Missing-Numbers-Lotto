@@ -5,6 +5,10 @@
 (() => {
   'use strict';
   const COLS = 5, ROWS = 7, GAP = 6, POP_EVERY = 2500, KEY = 'luckydrop-v1';
+  // Spanish page (/es/lucky-drop/) loads es.js first: T() swaps each line for Spanish; {x} parts are filled in.
+  const ES = document.documentElement.lang === 'es' && window.LD_ES || null;
+  const T = (s, v) => { let o = (ES && ES[s]) || s; if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m)); return o; };
+  window.__ldT = T;
 
   // Ball colours: 1-4 are the site's four lottery balls; the rest extend the set.
   const PAL = {
@@ -167,7 +171,7 @@
     const tb = $('topBall');                      // the top ball, drawn as a real ball (owner, 7 Dec 2026)
     if (+tb.dataset.v !== top) {
       tb.dataset.v = top; tb.classList.toggle('empty', !top);
-      tb.setAttribute('aria-label', top ? 'Top ball: ' + top : 'Top ball: none yet');
+      tb.setAttribute('aria-label', top ? T('Top ball: {v}', { v: top }) : T('Top ball: none yet'));
       if (top) { paint(tb, top); if (bump) { tb.classList.remove('merged'); tb.offsetWidth; tb.classList.add('merged'); } }
       else tb.querySelector('span').textContent = '';
     }
@@ -179,7 +183,7 @@
       grooves[c].classList.toggle('full', full);
       const top = col[col.length - 1];
       lanes[c].setAttribute('aria-label',
-        `Column ${c + 1}: ${col.length} of ${ROWS} balls${top ? ', top ball ' + top.v : ''}${full ? ', full' : ''}`);
+        T('Column {c}: {n} of {r} balls', { c: c + 1, n: col.length, r: ROWS }) + (top ? T(', top ball {v}', { v: top.v }) : '') + (full ? T(', full') : ''));
     });
   }
   function aim(c, instant) {
@@ -344,7 +348,7 @@
   }
 
   /* ---------- core moves ---------- */
-  const waitTicket = () => { if (S.pending) { say('Getting your leaderboard game ready…'); return true; } return false; };
+  const waitTicket = () => { if (S.pending) { say(T('Getting your leaderboard game ready…')); return true; } return false; };
   async function drop(c) {
     if (busy || S.over || waitTicket()) return;
     if (popMode) { const col = S.cols[c]; if (col.length) popBall(col[col.length - 1].id); return; }
@@ -353,7 +357,7 @@
     if (col.length >= ROWS && !(top && top.v === v)) {
       held.classList.remove('shake'); held.offsetWidth; held.classList.add('shake');
       SFX.full(); buzz(30);
-      say(`Column ${c + 1} is full. It only takes a ${top.v}.`);
+      say(T('Column {c} is full. It only takes a {v}.', { c: c + 1, v: top.v }));
       return;
     }
     if (S.log) S.log.push(c);                 // the move list the server replays
@@ -398,16 +402,16 @@
     S.score += pts;
     const p = find(b.id);
     floatText(x(p.c), y(p.i) - 4, '+' + pts, false);
-    if (chain > 1) floatText(x(p.c) - 6, y(p.i) - 26, 'Chain ×' + Math.pow(2, chain - 1), true);
+    if (chain > 1) floatText(x(p.c) - 6, y(p.i) - 26, T('Chain ×{n}', { n: Math.pow(2, chain - 1) }), true);
     SFX.merge(b.v, count, chain); SFX.coins(pts);
     burst(x(p.c) + cell / 2, y(p.i) + cell / 2, 8 + Math.min(8, (chain - 1) * 3 + (count - 1) * 2), b.v >= 10);
     buzz(15);
     updateHUD(true);
-    say(`Merged into ${b.v}. Score ${S.score}.`);
+    say(T('Merged into {v}. Score {s}.', { v: b.v, s: S.score }));
     if (b.v > S.made) {
       const was = S.made; S.made = b.v;
-      if (b.v >= 10 && was < 10) { toast(b.v === 10 ? 'Jackpot! Gold 10' : 'Jackpot! Gold ' + b.v); SFX.jackpot(); burst(x(p.c) + cell / 2, y(p.i) + cell / 2, 16, true); }
-      else if (b.v >= 6) { toast('New top ball: ' + b.v); SFX.newTop(b.v); }
+      if (b.v >= 10 && was < 10) { toast(T('Jackpot! Gold {v}', { v: b.v })); SFX.jackpot(); burst(x(p.c) + cell / 2, y(p.i) + cell / 2, 16, true); }
+      else if (b.v >= 6) { toast(T('New top ball: {v}', { v: b.v })); SFX.newTop(b.v); }
     }
   }
 
@@ -442,7 +446,7 @@
     setTimeout(() => el.remove(), ms(200));
     S.pops--; setPopMode(false);
     SFX.pop(); buzz(12);
-    say(`Popped a ${b.v} from column ${p.c + 1}.`);
+    say(T('Popped a {v} from column {c}.', { v: b.v, c: p.c + 1 }));
     await wait(120);
     const moved = settleLayout();
     if (moved.length) { await wait(190); await resolve(moved); }
@@ -452,10 +456,10 @@
   function canPlace(v) { return S.cols.some(col => col.length < ROWS || col[col.length - 1].v === v); }
   function afterMove() {
     while (S.score >= S.nextPopAt) {
-      S.pops++; S.nextPopAt += POP_EVERY; toast('+1 Pop earned'); SFX.earned();
+      S.pops++; S.nextPopAt += POP_EVERY; toast(T('+1 Pop earned')); SFX.earned();
     }
     if (!canPlace(S.cur)) {
-      if (S.pops > 0 || (S.swaps > 0 && canPlace(S.next))) toast('No room for a ' + S.cur + ': use Pop or Swap');
+      if (S.pops > 0 || (S.swaps > 0 && canPlace(S.next))) toast(T('No room for a {v}: use Pop or Swap', { v: S.cur }));
       else S.over = true;
     }
     busy = false;
@@ -466,7 +470,7 @@
   function gameOver() {
     const top = Math.max(0, ...S.cols.flat().map(b => b.v), S.made > 4 ? S.made : 0);
     $('overScore').textContent = S.score.toLocaleString();
-    $('overLine').textContent = (S.score >= best && S.score > 0 ? 'New best score! ' : `Best: ${best.toLocaleString()}. `) + `Top ball: ${top}.`;
+    $('overLine').textContent = (S.score >= best && S.score > 0 ? T('New best score!') + ' ' : T('Best: {b}.', { b: best.toLocaleString() }) + ' ') + T('Top ball: {v}.', { v: top });
     SFX.over();
     $('overBoard').hidden = true;
     $('overDlg').showModal();
@@ -475,7 +479,7 @@
   function newGame() {
     clearTimeout(overT);
     S = fresh(); S.cur = spawn(); S.next = spawn();
-    setPopMode(false); renderAll(); save(); say('New game.'); SFX.start();
+    setPopMode(false); renderAll(); save(); say(T('New game.')); SFX.start();
     nextScene();
     document.dispatchEvent(new CustomEvent('ld:newgame'));
   }
@@ -485,7 +489,7 @@
     popMode = on && S.pops > 0;
     field.classList.toggle('popmode', popMode);
     $('popBtn').setAttribute('aria-pressed', String(popMode));
-    if (popMode) say('Pop: tap a ball to remove it, or pick a column to pop its top ball.');
+    if (popMode) say(T('Pop: tap a ball to remove it, or pick a column to pop its top ball.'));
     aim(sel, true); updateHUD();
   }
   $('swapBtn').addEventListener('click', () => {
@@ -494,7 +498,7 @@
     if (S.log) S.log.push(9);
     [S.cur, S.next] = [S.next, S.cur]; S.swaps--;
     SFX.swap(); buzz(10);
-    paintQueue(); updateHUD(); aim(sel, true); save(); say(`Swapped. Now ${S.cur}, next ${S.next}.`);
+    paintQueue(); updateHUD(); aim(sel, true); save(); say(T('Swapped. Now {a}, next {b}.', { a: S.cur, b: S.next }));
   });
   $('popBtn').addEventListener('click', () => { if (demo) { leaveDemo(); return; } if (busy || waitTicket()) return; setPopMode(!popMode); SFX.arm(popMode); });
   board.addEventListener('click', e => {
@@ -505,7 +509,7 @@
     mode = mode === 'all' ? 'fx' : mode === 'fx' ? 'off' : 'all';
     muted = mode === 'off'; store.set(KEY + '-sound', mode);
     paintSound(); music(); SFX.tap();
-    say(mode === 'all' ? 'Music and sounds on' : mode === 'fx' ? 'Sounds only' : 'Sound off');
+    say(T(mode === 'all' ? 'Music and sounds on' : mode === 'fx' ? 'Sounds only' : 'Sound off'));
   });
   $('helpBtn').addEventListener('click', () => $('helpDlg').showModal());
   // general button taps: a soft click for every button without a sound of its own
@@ -522,9 +526,9 @@
   /* ---------- Belize scenes (scenes.json: place, area, photo credit) ---------- */
   function paintSound() {
     $('soundIc').src = 'img/ui/ic-' + (muted ? 'mute' : 'sound') + '.webp';
-    $('soundLabel').textContent = mode === 'all' ? 'Music' : mode === 'fx' ? 'Sounds' : 'Off';
+    $('soundLabel').textContent = T(mode === 'all' ? 'Music' : mode === 'fx' ? 'Sounds' : 'Off');
     $('soundBtn').setAttribute('aria-pressed', String(mode !== 'off'));
-    $('soundBtn').setAttribute('aria-label', 'Sound: ' + (mode === 'all' ? 'music and sounds' : mode === 'fx' ? 'sounds only' : 'off') + '. Tap to change.');
+    $('soundBtn').setAttribute('aria-label', T('Sound: {m}. Tap to change.', { m: T(mode === 'all' ? 'music and sounds' : mode === 'fx' ? 'sounds only' : 'off') }));
   }
   /* background music: the owner's two free-licence beach tracks, alternating, only after the first tap */
   const TRACKS = ['music/tropical-beach-loop.mp3', 'music/caribbean-beach.mp3'], MUSIC_VOL = 0.15;
@@ -575,8 +579,9 @@
     };
     img.src = url;
     const t = $('placeText'); t.textContent = '';
-    const b = document.createElement('b'); b.textContent = sc.place; t.append(b, ' · ' + sc.area);
-    $('placeBtn').setAttribute('aria-label', `Scene: ${sc.place}, ${sc.area}. Tap for the next place.`);
+    const place = T(sc.place), area = T(sc.area);   // descriptive names in Spanish on /es/; proper names stay
+    const b = document.createElement('b'); b.textContent = place; t.append(b, ' · ' + area);
+    $('placeBtn').setAttribute('aria-label', T('Scene: {p}, {a}. Tap for the next place.', { p: place, a: area }));
   }
   function nextScene() {
     if (!scenes.length) return;
@@ -586,14 +591,6 @@
     fetch('scenes.json').then(r => r.json()).then(list => {
       scenes = Array.isArray(list) ? list.filter(s => /^[a-z0-9-]+$/.test(s.id)) : [];
       showScene(true);
-      const ul = $('creditList');
-      scenes.forEach(sc => {
-        const li = document.createElement('li');
-        const a = document.createElement('a'); a.href = sc.source; a.target = '_blank'; a.rel = 'noopener'; a.textContent = sc.place + ', ' + sc.area;
-        const lic = document.createElement('a'); lic.href = sc.license_url; lic.target = '_blank'; lic.rel = 'noopener'; lic.textContent = sc.license;
-        li.append(a, ' — photo by ' + sc.author + ' (', lic, ')');
-        ul.appendChild(li);
-      });
     }).catch(() => {});
   }
   $('placeBtn').addEventListener('click', () => { nextScene(); SFX.scene(); });
@@ -633,7 +630,7 @@
     const canContinue = saved && !saved.over && saved.cols.some(c => c.length);
     demo = true; document.body.classList.add('demo');
     $('contBtn').hidden = !canContinue;
-    $('playBtn').textContent = canContinue ? 'New game' : 'Tap to play';
+    $('playBtn').textContent = T(canContinue ? 'New game' : 'Tap to play');
     $('playBtn').classList.toggle('ghost', canContinue);
     $('attract').hidden = false;
     demoBoard(); demoLoop();
@@ -643,7 +640,7 @@
     if (busy) { setTimeout(() => leaveDemo(how), 60); return; }      // let the moving ball land
     const cont = how !== 'new' && !$('contBtn').hidden;
     demo = false; document.body.classList.remove('demo'); $('attract').hidden = true;
-    if (cont) { S = saved; renderAll(); save(); say('Welcome back. Your game is ready.'); document.dispatchEvent(new CustomEvent('ld:resume')); }
+    if (cont) { S = saved; renderAll(); save(); say(T('Welcome back. Your game is ready.')); document.dispatchEvent(new CustomEvent('ld:resume')); }
     else newGame();
     if (!store.get(KEY + '-seen')) $('helpDlg').showModal();
     lanes[sel] && lanes[sel].focus({ preventScroll: true });

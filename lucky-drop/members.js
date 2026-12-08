@@ -7,6 +7,8 @@
   const CFG = window.MN_SUPABASE || {};
   const $ = id => document.getElementById(id);
   const G = () => window.__luckyDrop;
+  const T = (s, v) => (window.__ldT ? window.__ldT(s, v) : s);   // Spanish on /es/lucky-drop/ (see game.js)
+  const HOME = document.documentElement.lang === 'es' ? '/es/' : '/';
   let sb = null, member = null, period = 'week', ready = false;
 
   // same ball look as the board (palette from game.js via a tiny painted clone)
@@ -68,40 +70,40 @@
     const g = G(); const S = g.state; const line = $('overBoard');
     if (!sb) return;
     if (!member) {
-      line.hidden = false; line.textContent = 'Members get on the Leaders board. Sign in or join free from the home page.';
+      line.hidden = false; line.textContent = T('Members get on the Leaders board. Sign in or join free from the home page.');
       return;
     }
-    if (S.saved) { line.hidden = false; line.textContent = 'This game is already on the board.'; return; }
+    if (S.saved) { line.hidden = false; line.textContent = T('This game is already on the board.'); return; }
     if (!S.ticket || !Array.isArray(S.log)) {
       line.hidden = false;
-      line.textContent = S.noTicket ? 'We couldn\'t reach the leaderboard when this game began, so it isn\'t on the board. Your next game counts!'
-                                    : 'This game started before you signed in, so it isn\'t on the board. Your next game counts!';
+      line.textContent = T(S.noTicket ? 'We couldn\'t reach the leaderboard when this game began, so it isn\'t on the board. Your next game counts!'
+                                      : 'This game started before you signed in, so it isn\'t on the board. Your next game counts!');
       return;
     }
-    line.hidden = false; line.textContent = 'Saving your score…';
+    line.hidden = false; line.textContent = T('Saving your score…');
     // only the moves are sent: the server replays them and works out the score itself
     const { data, error } = await sb.rpc('ld_finish', { p_game: S.ticket, p_log: S.log });
-    if (error) { line.textContent = 'Score not saved: ' + (error.message || 'please try again later'); return; }
+    if (error) { line.textContent = T('Score not saved: {m}', { m: error.message ? T(error.message) : T('please try again later') }); return; }
     const r = Array.isArray(data) ? data[0] : data;
     // no row back = the server's replay didn't accept this game (it keeps count; 3 tries per game)
-    if (!r) { line.textContent = 'Score not accepted. Your next game counts!'; return; }
+    if (!r) { line.textContent = T('Score not accepted. Your next game counts!'); return; }
     S.saved = true; g.save();
-    line.textContent = `Saved: ${fmt(r.score)} points! You're #${r.rank_week} this week and #${r.rank_all} of all time.`;
+    line.textContent = T('Saved: {s} points! You\'re #{w} this week and #{a} of all time.', { s: fmt(r.score), w: r.rank_week, a: r.rank_all });
   }
 
   /* ---------- board dialog ---------- */
   function fmt(n) { return Number(n || 0).toLocaleString(); }
   async function showBoard() {
     const list = $('lbList'); list.textContent = '';
-    const wait = document.createElement('li'); wait.className = 'lb-empty'; wait.textContent = 'Loading the leaders…'; list.appendChild(wait);
+    const wait = document.createElement('li'); wait.className = 'lb-empty'; wait.textContent = T('Loading the leaders…'); list.appendChild(wait);
     paintFoot();
-    if (!sb) { wait.textContent = ready ? 'The leaderboard can\'t load right now. Check your connection.' : 'Loading the leaders…'; return; }
+    if (!sb) { wait.textContent = T(ready ? 'The leaderboard can\'t load right now. Check your connection.' : 'Loading the leaders…'); return; }
     const { data, error } = await sb.rpc('ld_board', { p_period: period, p_limit: 20 });
     list.textContent = '';
-    if (error) { const li = document.createElement('li'); li.className = 'lb-empty'; li.textContent = 'The leaderboard can\'t load right now. Please try again.'; list.appendChild(li); return; }
+    if (error) { const li = document.createElement('li'); li.className = 'lb-empty'; li.textContent = T('The leaderboard can\'t load right now. Please try again.'); list.appendChild(li); return; }
     if (!data || !data.length) {
       const li = document.createElement('li'); li.className = 'lb-empty';
-      li.textContent = period === 'week' ? 'No scores yet this week. Be the first!' : 'No scores yet. Be the first!';
+      li.textContent = T(period === 'week' ? 'No scores yet this week. Be the first!' : 'No scores yet. Be the first!');
       list.appendChild(li); return;
     }
     data.forEach(r => {
@@ -110,10 +112,10 @@
       if (r.rank <= 3) { const m = document.createElement('img'); m.src = `img/ui/medal-${r.rank}.webp`; m.alt = '#' + r.rank; m.width = 34; m.height = 34; rk.appendChild(m); }
       else rk.textContent = r.rank;
       const nm = document.createElement('span'); nm.className = 'lb-name'; nm.textContent = r.nickname;
-      if (r.is_me) { const y = document.createElement('small'); y.textContent = 'You'; nm.appendChild(y); }
-      const ball = miniBall(r.top_ball); ball.setAttribute('aria-hidden', 'true'); ball.title = 'Top ball ' + r.top_ball;
+      if (r.is_me) { const y = document.createElement('small'); y.textContent = T('You'); nm.appendChild(y); }
+      const ball = miniBall(r.top_ball); ball.setAttribute('aria-hidden', 'true'); ball.title = T('Top ball: {v}', { v: r.top_ball });
       const sc = document.createElement('span'); sc.className = 'lb-score'; sc.textContent = fmt(r.score);
-      li.setAttribute('aria-label', `Rank ${r.rank}, ${r.nickname}${r.is_me ? ' (you)' : ''}, ${fmt(r.score)} points, top ball ${r.top_ball}`);
+      li.setAttribute('aria-label', T('Rank {r}, {n}{me}, {s} points, top ball {t}', { r: r.rank, n: r.nickname, me: r.is_me ? T(' (you)') : '', s: fmt(r.score), t: r.top_ball }));
       li.append(rk, nm, ball, sc); list.appendChild(li);
     });
   }
@@ -122,11 +124,11 @@
     const p = document.createElement('p'); p.style.margin = '0';
     if (member) {
       const b = document.createElement('b'); b.textContent = member.nickname;
-      p.append('Playing as ', b, '. Your best game counts. The week starts Monday.');
+      p.append(T('Playing as') + ' ', b, T('. Your best game counts. The week starts Monday.'));
       f.appendChild(p);
     } else {
-      p.textContent = 'Anyone can play. Members (free) get their name on the board.';
-      const a = document.createElement('a'); a.className = 'btn'; a.href = '/#signin'; a.textContent = 'Sign in or join';
+      p.textContent = T('Anyone can play. Members (free) get their name on the board.');
+      const a = document.createElement('a'); a.className = 'btn'; a.href = HOME + '#signin'; a.textContent = T('Sign in or join');
       a.style.textDecoration = 'none'; a.style.textAlign = 'center';
       f.append(p, a);
     }
