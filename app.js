@@ -751,6 +751,15 @@ $('shareBox').addEventListener('click',e=>{if(e.target.id==='shareBox')$('shareB
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shareBox').hidden)$('shareBox').hidden=true});
 $('shareGo').addEventListener('click',async()=>{if(!shareBlob)return;try{await navigator.share({files:[new File([shareBlob],'belize-result.png',{type:'image/png'})]})}catch(e){}});
 
+/* ---------- Lucky Drop game link (Dec 7, 2026) ----------
+   Icon (owner): the site's own ball, in lime (a colour no other ball on the site uses), with "LD" in the white centre. */
+const LD_ICON='<span class="tile ld-ball" aria-hidden="true" data-no-i18n><span>LD</span></span>';
+// Spanish pages get Spanish words here directly (the game's name stays in English)
+const LD_ES=document.documentElement.lang==='es';
+function ldLink(){
+  return '<a class="cd-game" href="'+(LD_ES?'/es/lucky-drop/':'/lucky-drop/')+'" aria-label="'+(LD_ES?'Juega Lucky Drop, un juego gratis':'Play Lucky Drop, a free game')+'" data-no-i18n>'+LD_ICON+
+    '<span class="cd-gtxt"><span class="cd-gname">Lucky Drop</span><span class="cd-gsub">'+(LD_ES?'Juega gratis':'Play free')+'</span></span></a>'}
+
 /* ---------- live countdown to the next draw (Belize time, UTC-6) ---------- */
 let cdTimer=null;
 function drawEpoch(g,iso){const [y,m,d]=iso.split('-').map(Number);return Date.UTC(y,m-1,d)+(atMin(g)+360)*60000}
@@ -1116,8 +1125,10 @@ function render(){
     document.dispatchEvent(new Event('bz:draw')) }
   { const nx=nextDrawDate(state.game),S=SCHEDULE[state.game],tonight=nx===bzNow().iso;
     // one box, two equal halves (owner, Nov 27, 2026): countdown on the left, the draw's day and time on the right
-    $('drawNext').innerHTML='<span class="cd" id="cdChip"><span class="cd-main"><span class="cd-lbl"><span class="cd-dot" aria-hidden="true"></span><span id="cdLbl">Next draw in</span></span> <b id="cdTime">--:--:--</b></span>'+
-      ' <span class="cd-when">'+cdWhen(nx,state.game)+'</span></span>'+jackpotLine(all)+holidayLine(state.game);
+    // Lucky Drop link (owner, Dec 7, 2026): the left half shows the game link; around draw time it switches back to
+    // "Drawing now" / "Results soon" (the timer below keeps running either way, so result polling is unchanged)
+    $('drawNext').innerHTML='<span class="cd" id="cdChip"><span class="cd-main"><span class="cd-lbl"><span class="cd-dot" aria-hidden="true"></span><span id="cdLbl">Next draw in</span></span> <b id="cdTime">--:--:--</b>'+ldLink()+'</span>'+
+      ' <span class="cd-when"><span class="cd-cap">'+(LD_ES?'Próximo sorteo':'Next draw')+'</span>'+cdWhen(nx,state.game)+'</span></span>'+jackpotLine(all)+holidayLine(state.game);
     startCountdown();jackpotRoll();
     const jd=jackpotDraw(all);
     $('drawFine').textContent=G.label+' is drawn '+S.text+', Belize time.'+(S.extra?' '+S.extra:'')+(S.pays?' '+S.pays:'')+(jd?' Next jackpot as shown on BBN Belize\'s '+fmtDay(jd.date).replace(/,? \d{4}$/,'')+' result.':''); }
@@ -2312,6 +2323,9 @@ whenLibrary(async ok=>{
   if(window.bzLucky)window.bzLucky.onChange=onAnyChange;
   const {data:{session}}=await sb.auth.getSession();
   if(session&&session.user){user=session.user;await afterSignIn(false)}else drawStrip();
+  // links like /#signin or /#join (from Lucky Drop) open the account pop-up straight away (7 Dec 2026)
+  const want={'#signin':'in','#join':'up'}[location.hash];
+  if(want){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}if(!user)openSheet(want)}
 });
 })();
 
