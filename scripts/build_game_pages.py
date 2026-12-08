@@ -148,6 +148,25 @@ def set_alternates(page, path):
     return new
 
 
+def og_picture(page, game, lang):
+    """Point og:image at the latest-result picture made by build_share_images.py, if it exists."""
+    try:
+        ver = json.loads((ROOT / "og" / "versions.json").read_text(encoding="utf-8")).get(game)
+    except (OSError, ValueError):
+        ver = None
+    name = game + ("-es" if lang == "es" else "") + ".jpg"
+    # only a plain date goes into the page (versions.json is our own file, but never trust it blindly)
+    if not isinstance(ver, str) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", ver) or not (ROOT / "og" / name).exists():
+        return page
+    label = GAMES[game]["label"]
+    alt = (f"Último resultado de {label}, Belice" if lang == "es" else f"Latest {label} result, Belize lottery")
+    page = sub_once(r'<meta property="og:image" content="[^"]*">',
+                    f'<meta property="og:image" content="{SITE}/og/{name}?v={ver}">', page, "og:image")
+    page = sub_once(r'<meta property="og:image:alt" content="[^"]*">',
+                    f'<meta property="og:image:alt" content="{esc(alt)}">', page, "og:image:alt")
+    return page
+
+
 def build(home, game, draws):
     G = GAMES[game]
     url = f"{SITE}/{G['slug']}/"
@@ -169,6 +188,7 @@ def build(home, game, draws):
                     f'<meta property="og:description" content="{esc(G["desc"])}">', page, "og:description")
     page = sub_once(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">',
                     page, "og:url")
+    page = og_picture(page, game, "en")
     ld = {
         "@context": "https://schema.org",
         "@graph": [
@@ -301,6 +321,8 @@ def build_es(home, game, draws, es, i18n_ver):
     page = sub_once(r'<meta property="og:title" content="[^"]*">', f'<meta property="og:title" content="{esc(og_title)}">', page, "og:title")
     page = sub_once(r'<meta property="og:description" content="[^"]*">', f'<meta property="og:description" content="{esc(og_desc)}">', page, "og:description")
     page = sub_once(r'<meta property="og:url" content="[^"]*">', f'<meta property="og:url" content="{url}">', page, "og:url")
+    if G:
+        page = og_picture(page, game, "es")
     page = sub_once(r'(<meta property="og:site_name" content="[^"]*">)', r'\1\n<meta property="og:locale" content="es_419">', page, "og:site_name")
     page = set_alternates(page, path)
     if G:
@@ -374,6 +396,13 @@ def build_spanish(home, draws):
 
 
 def main():
+    # link-preview pictures with the latest result first, so the pages can point at them (8 Dec 2026)
+    try:
+        sys.path.insert(0, str(ROOT / "scripts"))
+        import build_share_images
+        print("pictures:", build_share_images.build())
+    except Exception as e:      # never let a picture problem stop the pages
+        print("Link-preview pictures not rebuilt:", e)
     home = (ROOT / "index.html").read_text(encoding="utf-8")
     draws = json.loads((ROOT / "draws.json").read_text(encoding="utf-8")).get("draws", [])
     for game in ORDER:

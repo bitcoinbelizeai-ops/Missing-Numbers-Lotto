@@ -10,7 +10,7 @@ name: Refresh game pages
 on:
   push:
     branches: [main]
-    paths: [draws.json, index.html, scripts/build_game_pages.py, scripts/i18n_runtime.js, data/i18n/es.json]
+    paths: [draws.json, index.html, scripts/build_game_pages.py, scripts/build_share_images.py, scripts/i18n_runtime.js, data/i18n/es.json]
   workflow_dispatch:      # adds a "Run workflow" button on the Actions tab
 
 permissions:
@@ -28,14 +28,20 @@ jobs:
       - name: Get the site files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned to its exact version
 
+      - name: Get the picture tool for link previews (a few seconds; the result is saved even if this fails)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: "python3 -m venv /tmp/og && /tmp/og/bin/pip install --quiet --disable-pip-version-check --only-binary=:all: pillow==13.0.0"
+
       - name: Rebuild the game pages and save
         run: |
+          PY=python3; [ -x /tmp/og/bin/python ] && PY=/tmp/og/bin/python   # has the picture tool when the step above worked
           git config user.name "results-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main   # newest files (another job may have saved meanwhile)
-            python3 scripts/build_game_pages.py
-            git add boledo fantasy-5 pick-3 sunday-jackpot es
+            "$PY" scripts/build_game_pages.py
+            git add boledo fantasy-5 pick-3 sunday-jackpot es og
             if git diff --cached --quiet; then
               echo "Game pages already up to date."
               exit 0
