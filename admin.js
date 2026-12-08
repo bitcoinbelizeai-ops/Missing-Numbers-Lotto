@@ -366,6 +366,8 @@ function waitInfo(start,now,bbn){
   return{mag:bbn?'Not on the site yet: add it below, or enter it by hand.':now-start<BBN_USUAL_MIN*60000?'Waiting for BBN (usually posts within minutes).':'BBN hasn\'t sent it. Enter it by hand, or check Make.com → "BBN results (main)" → History.'}}
 function bbnFor(id){if(!bbnData)return null;const r=(bbnData.results||[]).filter(e=>e.draw&&e.draw.id===id);return r.length?r[r.length-1]:null}
 const numTxt=d=>ord(d).join(' ')+(d.letter?' '+d.letter:'');
+// same result = same numbers + letter, whatever order they were drawn in (Fantasy 5 draw order, Dec 8, 2026)
+const sameKey=d=>{const n=(d.nums||[]).map(String);return(d.game==='fantasy5'?n.map(x=>x.padStart(2,'0')).sort():n).join(' ')+'|'+(d.letter||'')}; // Pick 3 order still counts
 
 function waitRow(w,compact){
   const red=w.mins>=LATE_MIN,it=document.createElement('div');it.className='item '+(red?'red':'gold');
@@ -415,7 +417,7 @@ function otherWarnings(){
   // BBN: disagreements, bad reads, and draws BBN never sent
   if(bbnData&&current){const site=new Map((current.data.draws||[]).map(d=>[d.id,d])),from=addDays(today,-WAIT_DAYS),recent=addDays(today,-3);
     (bbnData.results||[]).forEach(e=>{
-      if(e.draw&&e.draw.date>=from){const s=site.get(e.draw.id);if(s&&!s.nodraw&&numTxt(s)!==numTxt(e.draw))
+      if(e.draw&&e.draw.date>=from){const s=site.get(e.draw.id);if(s&&!s.nodraw&&sameKey(s)!==sameKey(e.draw))
         out.push([true,srcName(e)+' and the site disagree: '+LABEL[e.draw.game]+' '+fmtDay(e.draw.date),srcName(e)+' read '+numTxt(e.draw)+', the site has '+numTxt(s)+'. Check which is right; fix it with "Post a result" if the site is wrong.'])}
       else if(!e.draw&&(e.status==='unreadable'||e.status==='invalid')&&(e.received||'').slice(0,10)>=recent)
         out.push([false,(e.source==='lovefm'?'Love FM post ':'BBN picture ')+(e.status==='unreadable'?'unclear':'read wrongly')+(e.date?': '+(LABEL[e.game]||e.game||'')+' '+e.date:''),'See the BBN & Love FM box below.'])});
