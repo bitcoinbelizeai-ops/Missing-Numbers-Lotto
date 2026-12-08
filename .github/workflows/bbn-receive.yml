@@ -30,11 +30,17 @@ jobs:
       - name: Get the site files
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1, pinned to its exact version
 
+      - name: Get the picture tool for link previews (a few seconds; the result is saved even if this fails)
+        continue-on-error: true
+        timeout-minutes: 2
+        run: "python3 -m venv /tmp/og && /tmp/og/bin/pip install --quiet --disable-pip-version-check --only-binary=:all: pillow==13.0.0"
+
       - name: Check the result, add it to the site if it passes, and save
         env:
           PAYLOAD_JSON: ${{ toJson(github.event.client_payload) }}
           TEST_ANSWER: ${{ github.event.inputs.answer }}
         run: |
+          PY=python3; [ -x /tmp/og/bin/python ] && PY=/tmp/og/bin/python   # has the picture tool when the step above worked
           git config user.name "results-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           # name the source in the commit message: "Love FM result ..." or "BBN result ..."
@@ -42,8 +48,8 @@ jobs:
           for i in 1 2 3; do
             python3 scripts/receive_bbn.py
             # game pages (/boledo/ etc.) carry the latest result in their HTML for Google: rebuild them too
-            python3 scripts/build_game_pages.py || echo "Game pages not rebuilt (the result is still saved)."
-            git add data/bbn-results.json draws.json boledo fantasy-5 pick-3 sunday-jackpot es 2>/dev/null || true
+            "$PY" scripts/build_game_pages.py || echo "Game pages not rebuilt (the result is still saved)."
+            git add data/bbn-results.json draws.json boledo fantasy-5 pick-3 sunday-jackpot es og 2>/dev/null || true
             if git diff --cached --quiet; then
               echo "Nothing new to save."
               exit 0

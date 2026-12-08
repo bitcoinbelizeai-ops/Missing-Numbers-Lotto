@@ -734,13 +734,19 @@ async function makeShareImage(){
   ctx.fillStyle='#c9d5ea';ctx.font='500 28px Barlow, sans-serif';ctx.fillText('Every draw is random. Independent tracker.',S/2,S-88);
   return new Promise(res=>cv.toBlob(b=>res(b),'image/png'));
 }
+function shareText(d){
+  const es=document.documentElement.lang==='es',G=GAMES[state.game];
+  const link='https://missingnumbers.bz/'+(es?'es/':'')+SLUG[state.game]+'/';
+  const nums=state.game==='lottery'?d.nums.map((n,i)=>(es?['1er','2do','3er']:['1st','2nd','3rd'])[i]+' '+pad(n,4)).join(', '):G.show(d);
+  return G.label+', '+fmtDay(d.date)+': '+nums+' \u{1F1E7}\u{1F1FF}\n'+(es?'Resultados anteriores y números que faltan: ':'Past results and missing numbers: ')+link}
 $('shareBtn').addEventListener('click',async()=>{
   const sb=$('shareBtn');if(sb.classList.contains('busy'))return;
   sb.classList.add('busy');sb.setAttribute('aria-busy','true');
   let blob;try{await new Promise(r=>afterPaint(r));blob=await makeShareImage()}finally{sb.classList.remove('busy');sb.removeAttribute('aria-busy')}
   if(!blob){toast('Nothing to share yet');return}
   shareBlob=blob;const file=new File([blob],'belize-'+state.game+'-result.png',{type:'image/png'});
-  const text=GAMES[state.game].label+' result · Belize Lottery Missing Numbers · https://missingnumbers.bz';
+  // owner's pick (8 Dec 2026): the numbers + the game's own page, so WhatsApp shows the latest-result preview card
+  const text=shareText(drawsFor().slice(-1)[0]);
   try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],text});return}}catch(e){if(e&&e.name==='AbortError')return}
   const url=URL.createObjectURL(blob),img=$('shareImg');if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);img.src=url;img.dataset.url=url;img.alt=text;
   $('shareGo').hidden=!(navigator.canShare&&navigator.canShare({files:[file]}));
