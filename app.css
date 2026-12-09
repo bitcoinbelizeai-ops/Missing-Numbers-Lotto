@@ -1996,12 +1996,15 @@ html.easy .acctbtn.me{font-size:19px}
 .cd-game:hover .cd-gsub,.cd-game:focus-visible .cd-gsub{opacity:1}
 html.easy .cd-gname{font-size:16px}
 html.easy .cd-gsub{font-size:14px}
+/* Easy reading makes every ball number 20-24px (html.easy .tile span); "LD" must stay inside its small white disc */
+html.easy .tile.ld-ball span{font-size:15px}
 /* narrow halves (small phones, and the 240px side column on computers): the ball sits over the name; the small
    "Play free" line is left out there (the link's spoken label still says it) */
 @media (max-width:359px),(min-width:640px){
   .cd-game{flex-direction:column;gap:3px;margin:-5px 0;padding:2px}
   .ld-ball{width:30px}
   .ld-ball span{font-size:11.5px}
+  html.easy .tile.ld-ball span{font-size:12.5px}
   .cd-gtxt{align-items:center}
   .cd-gname,html.easy .cd-gname{font-size:13.5px;letter-spacing:.06em}
   .cd-gsub{display:none}
