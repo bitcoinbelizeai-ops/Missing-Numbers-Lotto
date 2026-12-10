@@ -1545,7 +1545,35 @@
     ],
     "letter": null
    }
+  },
+  {
+   "received": "2026-12-10T02:33:18Z",
+   "source": "bbn",
+   "post_id": "300184130690312_2128705848082203",
+   "post_time": "2026-12-10T02:32:06.000Z",
+   "game": "pick3",
+   "date": "2026-12-09",
+   "read_as": {
+    "nums": [
+     "1",
+     "0",
+     "4"
+    ],
+    "letter": null
+   },
+   "draw": {
+    "id": "pick3-2026-12-09",
+    "game": "pick3",
+    "date": "2026-12-09",
+    "nums": [
+     "1",
+     "0",
+     "4"
+    ]
+   },
+   "status": "only-bbn",
+   "published": true
   }
  ],
- "updated": "2026-12-09T03:16:16Z"
+ "updated": "2026-12-10T02:33:18Z"
 }
