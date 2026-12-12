@@ -11,7 +11,9 @@
 -- 2) Alert sign-ups:
 --    - each new sign-up remembers its connection (hashed, never the address itself);
 --    - when the confirm job (confirm-alerts.yml) finds a made-up sign-up, that connection gets a strike;
---      3 strikes in a day = no new sign-ups from it for the rest of the day;
+--      it is blocked for the rest of the day only when its made-up sign-ups clearly outnumber its real ones
+--      (3+ strikes AND more strikes than twice its sign-ups confirmed that day), so a shared mobile-network address
+--      with real users keeps working; the shared "no address" bucket never gets strikes;
 --    - the site-wide "busy" check now counts different connections (100 in an hour) instead of sign-ups, plus a high
 --      ceiling of 2000 waiting. Blocking everyone now takes ~100 connections instead of ~5.
 --    - per connection stays 20 an hour / 50 a day (many Belize phones share one mobile-network address).
@@ -78,7 +80,9 @@ begin
     -- this connection first: made-up sign-ups found by the confirm job (strikes), then 20 an hour / 50 a day
     delete from public.push_strikes where at < now() - interval '1 day';
     delete from public.push_rate where at < now() - interval '1 day';
-    if (select count(*) from public.push_strikes where ipkey = ipk) >= 3
+    if ((select count(*) from public.push_strikes where ipkey = ipk) >= 3
+        and (select count(*) from public.push_strikes where ipkey = ipk)
+            > 2 * (select count(*) from public.push_alerts where ipkey = ipk and ok_at > now() - interval '1 day'))
        or (select count(*) from public.push_rate where ipkey = ipk and at > now() - interval '1 hour') >= 20
        or (select count(*) from public.push_rate where ipkey = ipk) >= 50 then
       raise exception 'Alerts are busy, please try again later';
@@ -109,7 +113,8 @@ begin
   update public.push_alerts set ok_at = now(), fails = 0 where endpoint = any(coalesce(p_ok, '{}'));
   insert into public.push_strikes (ipkey)
     select a.ipkey from public.push_alerts a
-     where a.ok_at is null and a.ipkey is not null and a.endpoint = any(coalesce(p_refused, '{}'));
+     where a.ok_at is null and a.ipkey is not null and a.endpoint = any(coalesce(p_refused, '{}'))
+       and a.ipkey <> encode(extensions.digest(convert_to('noip', 'UTF8') || (select salt from public.push_salt), 'sha256'), 'hex');
   delete from public.push_alerts where ok_at is null and endpoint = any(coalesce(p_refused, '{}'));
 end $$;
 revoke all on function public.push_confirmed(text, text[], text[]) from public;
