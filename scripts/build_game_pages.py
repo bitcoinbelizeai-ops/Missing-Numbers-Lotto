@@ -167,6 +167,36 @@ def og_picture(page, game, lang):
     return page
 
 
+# Links like "terms.html" or "icons/icon-192.png" work in browsers thanks to <base href="/">, but some
+# link-preview apps and crawlers ignore <base> and asked for /es/boledo/es/terms.html (404). Built pages
+# therefore start every local link with "/" (12 Dec 2026). Script-made links still use <base>.
+LOCAL_LINK = re.compile(r'(\s(?:src|href)=")(?![/#]|[a-z][a-z0-9+.-]*:)([^"]+")', re.I)
+
+
+def absolute_links(page):
+    return LOCAL_LINK.sub(r"\1/\2", page)
+
+
+def update_sitemap(draws):
+    """Set each results page's <lastmod> to its game's latest draw (home pages: newest of all games)."""
+    path = ROOT / "sitemap.xml"
+    xml = path.read_text(encoding="utf-8")
+    days = {g: (latest_draw(draws, g) or {}).get("date") for g in ORDER}
+    newest = max((d for d in days.values() if d), default=None)
+    wanted = {"/": newest, "/es/": newest}
+    for g in ORDER:
+        wanted[f"/{GAMES[g]['slug']}/"] = wanted[f"/es/{GAMES[g]['slug']}/"] = days[g]
+
+    def fix(m):
+        loc, rest = m.group(1), m.group(2)
+        day = wanted.get(loc[len(SITE):])
+        if not day or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", day):
+            return m.group(0)
+        rest = re.sub(r"<lastmod>[^<]*</lastmod>", "", rest)
+        return f"<url><loc>{loc}</loc><lastmod>{day}</lastmod>{rest}</url>"
+    write_if_changed(path, re.sub(r"<url><loc>([^<]+)</loc>(.*?)</url>", fix, xml))
+
+
 def build(home, game, draws):
     G = GAMES[game]
     url = f"{SITE}/{G['slug']}/"
@@ -220,7 +250,7 @@ def build(home, game, draws):
     # footer links: mark this page instead of the home page
     page = sub_once(r'<a href="/" aria-current="page">', '<a href="/">', page, "home link")
     page = sub_once(rf'<a href="/{G["slug"]}/">', f'<a href="/{G["slug"]}/" aria-current="page">', page, "game link")
-    return page
+    return absolute_links(page)
 
 
 # ---------- Spanish pages: /es/ and /es/<game>/ (text from data/i18n/es.json) ----------
@@ -369,7 +399,7 @@ def build_es(home, game, draws, es, i18n_ver):
     page = page.replace('href="terms.html"', 'href="es/terms.html"').replace('href="privacy.html"', 'href="es/privacy.html"')
     # Spanish layer loads first, so app.js draws straight into Spanish
     page = sub_once(r'(<script src="app\.js[^"]*"></script>)', rf'<script src="es/i18n.js?v={i18n_ver}"></script>\n\1', page, "app.js tag")
-    return page
+    return absolute_links(page)
 
 
 def write_if_changed(out, html):
@@ -407,6 +437,10 @@ def main():
     draws = json.loads((ROOT / "draws.json").read_text(encoding="utf-8")).get("draws", [])
     for game in ORDER:
         write_if_changed(ROOT / GAMES[game]["slug"] / "index.html", build(home, game, draws))
+    try:
+        update_sitemap(draws)
+    except Exception as e:      # never let the sitemap stop the pages
+        print("WARNING: sitemap not updated:", e)
     # Spanish pages: a problem here must never stop the English pages above
     try:
         build_spanish(home, draws)

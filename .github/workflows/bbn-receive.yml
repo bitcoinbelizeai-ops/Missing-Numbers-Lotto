@@ -49,7 +49,7 @@ jobs:
             python3 scripts/receive_bbn.py
             # game pages (/boledo/ etc.) carry the latest result in their HTML for Google: rebuild them too
             "$PY" scripts/build_game_pages.py || echo "Game pages not rebuilt (the result is still saved)."
-            git add data/bbn-results.json draws.json boledo fantasy-5 pick-3 sunday-jackpot es og 2>/dev/null || true
+            git add data/bbn-results.json draws.json sitemap.xml boledo fantasy-5 pick-3 sunday-jackpot es og 2>/dev/null || true
             if git diff --cached --quiet; then
               echo "Nothing new to save."
               exit 0
