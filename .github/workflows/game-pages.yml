@@ -41,7 +41,7 @@ jobs:
           for i in 1 2 3; do
             git fetch -q origin main && git reset -q --hard origin/main   # newest files (another job may have saved meanwhile)
             "$PY" scripts/build_game_pages.py
-            git add boledo fantasy-5 pick-3 sunday-jackpot es og
+            git add sitemap.xml boledo fantasy-5 pick-3 sunday-jackpot es og
             if git diff --cached --quiet; then
               echo "Game pages already up to date."
               exit 0
