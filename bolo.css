@@ -1,0 +1,28 @@
+/* "Merry Christmas from Bolo" strip + video sheet (12 Dec 2026, sample B). Seasonal, see bolo.js. */
+.bolo{position:relative;border-radius:18px;border:1px solid rgba(254,194,7,.45);background:linear-gradient(100deg,rgba(3,20,58,.55),rgba(3,20,58,.30))}
+.bolo-open{display:flex;gap:14px;align-items:center;width:100%;margin:0;padding:10px 56px 10px 10px;border:0;border-radius:18px;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bolo-open:focus-visible,.bolo-x:focus-visible,.bolo-close:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.bolo-thumb{position:relative;flex:none;width:92px;aspect-ratio:4/5;border-radius:10px;overflow:hidden;background:#07163a}
+.bolo-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.bolo-play{position:absolute;inset:0;margin:auto;width:34px;height:34px;border-radius:50%;background:rgba(5,16,44,.62);border:1.5px solid rgba(255,214,90,.8);display:grid;place-items:center;transition:transform .15s}
+.bolo-play::before{content:"";margin-left:3px;border-style:solid;border-width:7px 0 7px 11px;border-color:transparent transparent transparent var(--logo-yellow)}
+.bolo-open:hover .bolo-play,.bolo-open:focus-visible .bolo-play{transform:scale(1.1)}
+.bolo-open:active .bolo-play{transform:scale(.94)}
+.bolo-txt{display:flex;flex-direction:column;min-width:0}
+.bolo-h{font:800 24px/1.05 var(--f-brand);color:var(--logo-yellow)}
+.bolo-from{font:800 19px/1.1 var(--f-brand);color:var(--cream);margin-top:2px}
+.bolo-hint{margin-top:6px;font-size:13.5px;line-height:1.3;color:var(--muted)}
+.bolo-x{position:absolute;top:50%;right:6px;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(5,16,44,.6);color:#fff;font:600 22px/44px var(--f-body);cursor:pointer;padding:0}
+
+/* full-screen sheet with the video */
+.bolo-dlg{border:0;padding:0;background:transparent;max-width:min(92vw,460px);width:100%;color:var(--cream);overflow:visible}
+.bolo-dlg::backdrop{background:rgba(2,10,30,.82)}
+.bolo-frame{aspect-ratio:4/5;max-height:80vh;margin:0 auto;border-radius:16px;overflow:hidden;background:#07163a;border:1px solid rgba(254,194,7,.45);box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.bolo-frame video{width:100%;height:100%;display:block;object-fit:contain;background:#07163a}
+.bolo-close{display:block;margin:14px auto 0;min-width:130px;font:700 16px var(--f-label);letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:11px 20px;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold-ink)}
+
+/* Easy reading (larger text) keeps the strip readable */
+html.easy .bolo-h{font-size:27px}
+html.easy .bolo-from{font-size:21px}
+html.easy .bolo-hint{font-size:16px}
+@media (prefers-reduced-motion:reduce){.bolo-play{transition:none}}
