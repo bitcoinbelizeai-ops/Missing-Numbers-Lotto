@@ -18,11 +18,11 @@
 
   var es = (document.documentElement.lang || '').slice(0, 2) === 'es';
   var T = es ? {
-    title: '¡Feliz Navidad', from: 'de Bolo!', hint: 'Toca para verlo bailar · 10 s',
+    title: '¡Feliz Navidad', from: 'de Bolo!', hint: 'Toca para verlo bailar · 10 s', cta: 'Ver',
     open: '¡Feliz Navidad de Bolo! Ver el video de 10 segundos', hide: 'Ocultar este saludo', close: 'Cerrar',
     video: 'Bolo, la bola dorada 00 con gorro de Santa, baila. Música: Coolie Rebels, Good Morning Miss Lady.'
   } : {
-    title: 'Merry Christmas', from: 'from Bolo!', hint: 'Tap to watch him dance · 10 s',
+    title: 'Merry Christmas', from: 'from Bolo!', hint: 'Tap to watch him dance · 10 s', cta: 'Watch',
     open: 'Merry Christmas from Bolo! Watch the 10 second video', hide: 'Hide this greeting', close: 'Close',
     video: 'Bolo, the gold 00 ball in a Santa hat, dances. Music: Coolie Rebels, Good Morning Miss Lady.'
   };
@@ -44,7 +44,8 @@
   var em = el('span', 'bolo-from'); em.textContent = T.from;
   var p = el('span', 'bolo-hint'); p.textContent = T.hint;
   txt.appendChild(h); txt.appendChild(em); txt.appendChild(p);
-  btn.appendChild(thumb); btn.appendChild(txt);
+  var cta = el('span', 'bolo-cta', { 'aria-hidden': 'true' }); cta.textContent = T.cta;   // wide screens only (bolo.css)
+  btn.appendChild(thumb); btn.appendChild(txt); btn.appendChild(cta);
   var x = el('button', 'bolo-x', { type: 'button', 'aria-label': T.hide });
   x.textContent = '×';
   box.appendChild(btn); box.appendChild(x);

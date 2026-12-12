@@ -25,4 +25,22 @@
 html.easy .bolo-h{font-size:27px}
 html.easy .bolo-from{font-size:21px}
 html.easy .bolo-hint{font-size:16px}
+/* wide screens (12 Dec 2026, owner: too much empty space): bigger picture, title on one line,
+   a gold Watch button fills the right side */
+.bolo-cta{display:none}
+@media (min-width:640px){
+  .bolo-open{gap:22px;padding:12px 64px 12px 12px}
+  .bolo-thumb{width:132px;border-radius:12px}
+  .bolo-play{width:46px;height:46px}
+  .bolo-play::before{border-width:9px 0 9px 14px;margin-left:4px}
+  .bolo-txt{flex:1}
+  .bolo-h{font-size:34px}
+  .bolo-from{font-size:26px;margin-top:4px}
+  .bolo-hint{font-size:15px;margin-top:10px}
+  .bolo-cta{display:inline-flex;align-items:center;gap:8px;flex:none;font:700 16px var(--f-label);letter-spacing:.08em;text-transform:uppercase;border-radius:10px;padding:11px 20px;border:1px solid var(--gold);background:linear-gradient(180deg,var(--gold-hi),var(--gold) 45%,var(--gold-deep));color:#2a1d00}
+  .bolo-cta::before{content:"";border-style:solid;border-width:6px 0 6px 10px;border-color:transparent transparent transparent #2a1d00}
+  .bolo-x{right:12px}
+  html.easy .bolo-h{font-size:38px}
+  html.easy .bolo-from{font-size:29px}
+}
 @media (prefers-reduced-motion:reduce){.bolo-play{transition:none}}
