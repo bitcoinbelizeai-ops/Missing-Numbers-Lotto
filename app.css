@@ -1681,6 +1681,9 @@ html.easy .game-hd p,html.easy .gamelinks a{font-size:17px}
   .lastdraw .prizerow{gap:6px}
   .lastdraw .prizelab,html.easy .lastdraw .prizelab{flex-basis:60px;font-size:12.5px;letter-spacing:.05em}
   .lastdraw .prizerow .tile{width:40px}
+  /* "Add a result by hand" rows too: they ran 3px off a 320px Android screen (12 Dec 2026 site scan) */
+  .slots .prizelab,html.easy .slots .prizelab{flex-basis:60px;font-size:12.5px;letter-spacing:.05em}
+  .slots .prizerow .tile{width:40px}
 }
 
 /* ---------- Next-draw box (27 Nov 2026, impeccable + ui-ux-pro-max) ----------
