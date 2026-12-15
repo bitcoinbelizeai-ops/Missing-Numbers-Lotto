@@ -1898,7 +1898,35 @@
    },
    "status": "only-bbn",
    "published": true
+  },
+  {
+   "received": "2026-12-15T02:33:20Z",
+   "source": "bbn",
+   "post_id": "300184130690312_2134995294119925",
+   "post_time": "2026-12-15T02:32:17.000Z",
+   "game": "pick3",
+   "date": "2026-12-14",
+   "read_as": {
+    "nums": [
+     "4",
+     "8",
+     "3"
+    ],
+    "letter": null
+   },
+   "draw": {
+    "id": "pick3-2026-12-14",
+    "game": "pick3",
+    "date": "2026-12-14",
+    "nums": [
+     "4",
+     "8",
+     "3"
+    ]
+   },
+   "status": "only-bbn",
+   "published": true
   }
  ],
- "updated": "2026-12-13T16:06:18Z"
+ "updated": "2026-12-15T02:33:20Z"
 }
