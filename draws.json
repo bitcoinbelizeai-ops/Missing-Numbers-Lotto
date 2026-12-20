@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-19",
+ "updated": "2026-12-20",
  "source": "BBN Belize",
  "draws": [
   {
@@ -2471,6 +2471,21 @@
    ],
    "source": "admin",
    "added": "2026-12-19T09:35:10Z"
+  },
+  {
+   "id": "fantasy5-2026-12-19",
+   "game": "fantasy5",
+   "date": "2026-12-19",
+   "nums": [
+    "04",
+    "07",
+    "13",
+    "25",
+    "39"
+   ],
+   "letter": "H",
+   "source": "admin",
+   "added": "2026-12-20T07:55:58Z"
   }
  ]
 }
