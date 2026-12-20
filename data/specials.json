@@ -1,6 +1,6 @@
 {
  "note": "Special games and limited-time offers. Each one shows as a round badge in the middle of the game buttons from 'showFrom' until 'removeAt' (Belize time), then the site goes back to normal by itself. The 'Remove expired specials' job also deletes expired entries from this file every morning. Edit from the Admin page.",
- "updated": "2026-12-05",
+ "updated": "2026-12-19",
  "specials": [
   {
    "id": "million-dalla-2026",
@@ -18,7 +18,7 @@
    "extra": "Christmas special, once a year. Last year's winning number was 4485 (9 winners, about $111,111 each). The draw is shown on the usual lottery channels.",
    "link": "https://fiweboledo.bz",
    "linkText": "Buy online at fiweboledo.bz",
-   "result": "",
+   "result": "5124",
    "prize_es": "BZ$1,000,000, libre de impuestos",
    "price_es": "$5 el boleto",
    "play_es": "Escoge cualquier número de 4 cifras, del 0000 al 9999. Cada número extra en el mismo boleto cuesta otros $5.",
