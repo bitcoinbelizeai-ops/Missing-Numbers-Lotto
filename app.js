@@ -2166,6 +2166,12 @@ $('acIn').addEventListener('submit',async e=>{e.preventDefault();const email=$('
 /* ---------- code ---------- */
 $('acCodeIn').addEventListener('input',e=>{const v=$('acCodeIn').value.replace(/\D/g,'').slice(0,10);$('acCodeIn').value=v;
   const whole=e.inputType==='insertFromPaste'||e.inputType==='insertReplacementText'||!e.inputType;if(whole&&v.length>=6)$('acCode').requestSubmit()});
+/* "Paste code": takes the code out of what was copied, even a whole email; stays hidden where the browser can't do it */
+if(navigator.clipboard&&navigator.clipboard.readText){$('acPaste').hidden=false;$('acPaste').onclick=async()=>{let t;const m=$('acCodeMsg');
+  try{t=(await navigator.clipboard.readText()).trim()}catch(e){$('acCodeIn').focus();msg(m,'Press and hold the box, then tap Paste.','bad');return}
+  const bare=t.replace(/[\s-]/g,''),code=/^\d{6,10}$/.test(bare)?bare:(/(?:^|\D)(\d{6,10})(?!\d)/.exec(t)||[])[1];
+  if(!code){msg(m,'No code copied yet. Copy it from the email first.','bad');return}
+  $('acCodeIn').value=code;$('acCode').requestSubmit()}}
 $('acCode').addEventListener('submit',async e=>{
   e.preventDefault();const code=$('acCodeIn').value,m=$('acCodeMsg');
   if(!/^\d{6,10}$/.test(code)){msg(m,'Enter all the digits from the email.','bad');return}
