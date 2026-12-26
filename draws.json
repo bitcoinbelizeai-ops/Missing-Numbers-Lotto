@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-24",
+ "updated": "2026-12-26",
  "source": "BBN Belize",
  "draws": [
   {
@@ -2623,6 +2623,26 @@
    ],
    "source": "admin",
    "added": "2026-12-25T03:58:21Z"
+  },
+  {
+   "id": "boledo-2026-12-25",
+   "game": "boledo",
+   "date": "2026-12-25",
+   "nums": [],
+   "nodraw": true,
+   "source": "holiday",
+   "holiday": "Christmas Day",
+   "added": "2026-12-26T09:56:09Z"
+  },
+  {
+   "id": "pick3-2026-12-25",
+   "game": "pick3",
+   "date": "2026-12-25",
+   "nums": [],
+   "nodraw": true,
+   "source": "holiday",
+   "holiday": "Christmas Day",
+   "added": "2026-12-26T09:56:09Z"
   }
  ]
 }
