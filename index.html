@@ -282,6 +282,7 @@
       <form class="ac-form" id="acCode" novalidate hidden>
         <p class="ac-lead">We sent a code to <b id="acCodeTo"></b>. It works for 10 minutes.</p>
         <input class="ac-code" id="acCodeIn" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]*" maxlength="10" aria-label="Code from the email">
+        <button type="button" class="btn ghost" id="acPaste" hidden>Paste code</button>
         <p class="ac-msg" id="acCodeMsg" aria-live="polite"></p>
         <button type="submit" class="btn" id="acCodeBtn">Confirm</button>
         <p class="ac-links"><button type="button" class="linkbtn" id="acResend" disabled>Send a new code (60)</button> · <button type="button" class="linkbtn" id="acBack">Use a different email</button></p>
@@ -403,7 +404,7 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="app.js?v=a3914f88"></script>
+<script src="app.js?v=f18cd01c"></script>
 <script src="alerts.js?v=08e82d38"></script>
 <script src="talk.js?v=7"></script>
 <script src="/bolo.js?v=2"></script>
