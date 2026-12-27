@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-26",
+ "updated": "2026-12-27",
  "source": "BBN Belize",
  "draws": [
   {
@@ -2643,6 +2643,16 @@
    "source": "holiday",
    "holiday": "Christmas Day",
    "added": "2026-12-26T09:56:09Z"
+  },
+  {
+   "id": "fantasy5-2026-12-26",
+   "game": "fantasy5",
+   "date": "2026-12-26",
+   "nums": [],
+   "nodraw": true,
+   "source": "holiday",
+   "holiday": "Boxing Day",
+   "added": "2026-12-27T10:14:53Z"
   }
  ]
 }
