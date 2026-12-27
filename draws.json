@@ -2653,6 +2653,18 @@
    "source": "holiday",
    "holiday": "Boxing Day",
    "added": "2026-12-27T10:14:53Z"
+  },
+  {
+   "id": "lottery-2026-12-27",
+   "game": "lottery",
+   "date": "2026-12-27",
+   "nums": [
+    "4674",
+    "2522",
+    "7824"
+   ],
+   "source": "admin",
+   "added": "2026-12-27T19:45:19Z"
   }
  ]
 }
