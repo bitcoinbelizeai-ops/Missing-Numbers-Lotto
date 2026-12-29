@@ -126,14 +126,84 @@ grant execute on function public.talk_post(text, text) to authenticated;
 
 -- ---------- 4) a phone that changed its push address is checked again ----------
 -- It gets "alerts are on" once more from the confirm job. A made-up address is refused there, removed, and counts as a strike.
--- created_at moves too: sign-ups that wait longer than 2 days are deleted.
-create or replace function public.push_move(p_old text, p_endpoint text, p_p256dh text, p_auth text)
+-- Moving counts against the same limits as signing up, so one sign-up can't be moved around without end.
+-- The limits, in one place for both (from limits-2026-12-12.sql, unchanged). Returns this connection's scrambled code.
+create or replace function public.push_gate()
+returns text language plpgsql security definer set search_path = '' as $$
+declare ipk text;
+begin
+  -- unconfirmed sign-ups older than 2 days were never reachable: forget them
+  delete from public.push_alerts where ok_at is null and created_at < now() - interval '2 days';
+  ipk := public.req_ipkey();
+  -- this connection first: made-up sign-ups found by the confirm job (strikes), then 20 an hour / 50 a day
+  delete from public.push_strikes where at < now() - interval '1 day';
+  delete from public.push_rate where at < now() - interval '1 day';
+  if (select count(*) from public.push_strikes where ipkey = ipk) >= 10
+     or ((select count(*) from public.push_strikes where ipkey = ipk) >= 3
+         and (select count(*) from public.push_strikes where ipkey = ipk)
+             > 2 * (select count(*) from public.push_alerts
+                     where ipkey = ipk and ok_at is not null and created_at > now() - interval '1 day'))
+     or (select count(*) from public.push_rate where ipkey = ipk and at > now() - interval '1 hour') >= 20
+     or (select count(*) from public.push_rate where ipkey = ipk) >= 50 then
+    raise exception 'Alerts are busy, please try again later';
+  end if;
+  -- site-wide: many different connections waiting (not many sign-ups from a few), a high ceiling, 5000 in total
+  if (select count(distinct a.ipkey) from public.push_alerts a
+       where a.ok_at is null and a.created_at > now() - interval '1 hour') >= 100
+     or (select count(*) from public.push_alerts where ok_at is null) >= 2000
+     or (select count(*) from public.push_alerts) >= 5000 then
+    raise exception 'Alerts are busy, please try again later';
+  end if;
+  insert into public.push_rate (ipkey) values (ipk);
+  return ipk;
+end $$;
+revoke all on function public.push_gate() from public, anon, authenticated;
+
+create or replace function public.push_save(p_endpoint text, p_p256dh text, p_auth text, p_games text[],
+                                            p_mine jsonb default '{}'::jsonb, p_lang text default 'en')
 returns void language plpgsql security definer set search_path = '' as $$
+declare
+  m jsonb := coalesce(p_mine, '{}'::jsonb);
+  l text := case when p_lang = 'es' then 'es' else 'en' end;
+  k text;
+  v jsonb;
+  ipk text;
 begin
   if not public.push_keys_ok(p_p256dh, p_auth) then raise exception 'bad keys'; end if;
-  if p_old = p_endpoint then return; end if;
-  update public.push_alerts set endpoint = p_endpoint, p256dh = p_p256dh, auth = p_auth, updated_at = now(),
-         ok_at = null, fails = 0, created_at = now(), ipkey = public.req_ipkey()
+  if jsonb_typeof(m) <> 'object' then raise exception 'bad lucky numbers'; end if;
+  for k, v in select * from jsonb_each(m) loop
+    if not (k = any(array['boledo','lottery','fantasy5','pick3']))
+       or jsonb_typeof(v) <> 'array'
+       or jsonb_array_length(v) > 12
+       or exists (select 1 from jsonb_array_elements(v) e
+                  where jsonb_typeof(e) <> 'string' or not (e #>> '{}') ~ '^([0-9]{1,4}|[0-2]:[0-9])$') then
+      raise exception 'bad lucky numbers';
+    end if;
+  end loop;
+  if not exists (select 1 from public.push_alerts where endpoint = p_endpoint) then
+    ipk := public.push_gate();
+  end if;
+  insert into public.push_alerts (endpoint, p256dh, auth, games, mine, lang, ipkey)
+  values (p_endpoint, p_p256dh, p_auth, p_games, m, l, ipk)
+  on conflict (endpoint) do update
+    set p256dh = excluded.p256dh, auth = excluded.auth, games = excluded.games, mine = excluded.mine,
+        lang = excluded.lang, mode = 'each', unopened = 0, updated_at = now();
+end $$;
+revoke all on function public.push_save(text, text, text, text[], jsonb, text) from public;
+grant execute on function public.push_save(text, text, text, text[], jsonb, text) to anon, authenticated;
+
+create or replace function public.push_move(p_old text, p_endpoint text, p_p256dh text, p_auth text)
+returns void language plpgsql security definer set search_path = '' as $$
+declare ipk text;
+begin
+  if not public.push_keys_ok(p_p256dh, p_auth) then raise exception 'bad keys'; end if;
+  if p_old = p_endpoint or not exists (select 1 from public.push_alerts where endpoint = p_old) then return; end if;
+  ipk := public.push_gate();
+  -- still waiting for its first check: keeps its own date and connection, so waiting time and strikes can't be reset
+  update public.push_alerts set endpoint = p_endpoint, p256dh = p_p256dh, auth = p_auth, updated_at = now(), fails = 0,
+         created_at = case when ok_at is null then created_at else now() end,
+         ipkey = case when ok_at is null then ipkey else ipk end,
+         ok_at = null
   where endpoint = p_old;
 end $$;
 revoke all on function public.push_move(text, text, text, text) from public;
