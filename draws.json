@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-27",
+ "updated": "2026-12-28",
  "source": "BBN Belize",
  "draws": [
   {
@@ -2665,6 +2665,18 @@
    ],
    "source": "admin",
    "added": "2026-12-27T19:45:19Z"
+  },
+  {
+   "id": "pick3-2026-12-28",
+   "game": "pick3",
+   "date": "2026-12-28",
+   "nums": [
+    "3",
+    "1",
+    "5"
+   ],
+   "source": "admin",
+   "added": "2026-12-29T03:59:06Z"
   }
  ]
 }
