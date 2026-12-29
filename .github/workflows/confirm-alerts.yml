@@ -43,5 +43,5 @@ jobs:
           VAPID_PRIVATE_KEY: ${{ secrets.VAPID_PRIVATE_KEY }}
           PUSH_SENDER_TOKEN: ${{ secrets.PUSH_SENDER_TOKEN }}
         run: |
-          python3 -m venv /tmp/alerts && /tmp/alerts/bin/pip install --quiet --disable-pip-version-check pywebpush==2.0.3
+          python3 -m venv /tmp/alerts && /tmp/alerts/bin/pip install --quiet --disable-pip-version-check --only-binary=:all: --require-hashes -r scripts/requirements-alerts.txt
           /tmp/alerts/bin/python scripts/send_alerts.py --confirm

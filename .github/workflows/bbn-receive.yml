@@ -76,6 +76,6 @@ jobs:
           PUSH_SENDER_TOKEN: ${{ secrets.PUSH_SENDER_TOKEN }}
         run: |
           if [ -z "$PUSH_SENDER_TOKEN" ] || [ -z "$VAPID_PRIVATE_KEY" ]; then echo "Draw alerts: secrets not set yet."; exit 0; fi
-          python3 -m venv /tmp/alerts && /tmp/alerts/bin/pip install --quiet --disable-pip-version-check pywebpush==2.0.3
+          python3 -m venv /tmp/alerts && /tmp/alerts/bin/pip install --quiet --disable-pip-version-check --only-binary=:all: --require-hashes -r scripts/requirements-alerts.txt
           git pull --quiet --ff-only || true   # newest draws.json
           /tmp/alerts/bin/python scripts/send_alerts.py

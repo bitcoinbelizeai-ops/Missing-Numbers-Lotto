@@ -41,21 +41,21 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4
 <main>
   <a class="back" href="./">← Back to Missing Numbers</a>
   <h1>Privacy Policy</h1>
-  <p class="meta">Missing Numbers · Last updated 4 December 2026</p>
+  <p class="meta">Missing Numbers · Last updated 29 December 2026</p>
   <p class="meta"><a href="/es/privacy.html" hreflang="es" lang="es">Leer en español</a></p>
 
   <h2>The short version</h2>
   <div class="box"><ul>
     <li>Accounts are free and optional. Everything on the site works without one.</li>
     <li>An account keeps your Lucky Numbers on every device you sign in on.</li>
-    <li>We collect as little as possible, never sell it, and never show your email or first name to anyone.</li>
+    <li>We keep the details listed below to run the site. Other visitors see your nickname, not your email or first name.</li>
     <li>If you like a draw or post a comment, your comment, nickname and the time are public on the site.</li>
     <li>You can delete your account at any time from the Account screen.</li>
     <li>You must be 18 or older to create an account.</li>
   </ul></div>
 
   <h2>What we keep and where</h2>
-  <p><b>Without an account</b>, nothing about you leaves your phone. Your settings and Lucky Numbers are saved only on your own device. The one exception is draw alerts, if you turn them on (see below).</p>
+  <p><b>Without an account</b>, your settings and Lucky Numbers are saved on your own device. We do keep some details if you turn on draw alerts or like a draw (see below).</p>
   <p><b>With an account</b>, we keep these details in our database, which is run for us by Supabase, an online database service:</p>
   <ul>
     <li>your email address (to send your sign-in code)</li>
@@ -67,6 +67,8 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4
     <li>the draws you like, the comments you post and like, and any comments you report</li>
   </ul>
   <p>Comments are shown to everyone with your nickname and the time you posted. Likes are shown only as a total; nobody else can see which draws you liked. Reports are private.</p>
+  <p>If you like a draw without an account, we save a scrambled code for your browser, so you can take the like back and each browser counts once, and a scrambled code made from your internet address to stop fake likes. We clear the internet address code after 61 days.</p>
+  <p>When you ask for a sign-in code, Cloudflare Turnstile may check that you are a person. It sees your internet address and details about your browser.</p>
   <p>The site itself is hosted on GitHub Pages, and its fonts come from Google Fonts. Like any website, these services see your device's internet address when pages load. They don't get your account details.</p>
   <p>To count visits, we use Cloudflare Web Analytics. It tells us things like how many people visited, which pages they opened, and roughly which country they were in. It uses no cookies, doesn't follow you to other websites, and doesn't tell us who you are.</p>
 
@@ -77,7 +79,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4
     <li>which games you picked, and your Lucky Numbers for those games, so alerts can tell you when yours play</li>
     <li>which language you want your alerts in (English or Spanish)</li>
     <li>when you turned alerts on, when we last sent one, and how many alerts in a row weren't opened (after 10, we switch you to a weekly roundup)</li>
-    <li>to stop people flooding the sign-up with fake phones: a scrambled code made from your internet address when you first turn alerts on. It can't be turned back into the address, isn't linked to your alert record, and is deleted after 1 day</li>
+    <li>to stop people flooding the sign-up with fake phones: a scrambled code made from your internet address when you turn alerts on or your phone's push address changes. It is saved with your alert record and cleared after 1 day</li>
   </ul>
   <p>Alerts travel through your browser's own push service. Tapping <b>Alerts on</b> and then <b>Turn off alerts</b> deletes this record straight away. If you block notifications in your phone's settings instead, alerts stop and we delete the record once your phone's push service tells us it no longer works.</p>
 
@@ -99,7 +101,7 @@ a:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:4
     <li>Sign-ups that never enter their code are removed after 24 hours; unfinished accounts after 7 days.</li>
     <li>Accounts not used for 2 years are deleted, with a reminder email 30 days before. Opening the site while signed in counts as using it.</li>
     <li>Draw alert records are deleted when you turn alerts off, or as soon as your phone's push service tells us the address no longer works.</li>
-    <li>When you delete your account, or we delete it for breaking our <a href="terms.html">Terms of Service</a>, your profile, saved Lucky Numbers, comments and likes are removed straight away.</li>
+    <li>When you delete your account, or we delete it for breaking our <a href="terms.html">Terms of Service</a>, your profile, saved Lucky Numbers, comments and likes are removed straight away. If the account was suspended, we keep a scrambled code of its email, so the same email can't be used to open a new account.</li>
     <li>You can delete any of your comments yourself at any time. Comments we hide for breaking the rules are kept, hidden, until we review them.</li>
   </ul>
 
