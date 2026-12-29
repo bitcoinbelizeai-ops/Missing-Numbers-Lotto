@@ -40,9 +40,9 @@
 <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-600.woff2" crossorigin>
 <link rel="preload" as="font" type="font/woff2" href="/fonts/barlow-500.woff2" crossorigin>
 <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="/app.css?v=e2d20e31">
+<link rel="stylesheet" href="/app.css?v=a29dec01">
 <link rel="stylesheet" href="/bolo.css?v=2"><!-- Christmas Bolo strip, Dec 15-26 (seasonal) -->
-<script src="/supabase-config.js?v=1"></script>
+<script src="/supabase-config.js?v=2"></script>
 <script async src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 </head>
 <body>
@@ -267,6 +267,7 @@
         <label class="ac-check"><input type="checkbox" id="acAgree"> <span>I am 18 or older and agree to the <a href="/terms.html" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy.html" target="_blank" rel="noopener">Privacy Policy</a>.</span></label>
         <label class="ac-check"><input type="checkbox" id="acNews"> <span>Send me occasional news about the site (optional).</span></label>
         <p class="ac-msg bad" id="acUpMsg" aria-live="polite"></p>
+        <div class="ac-human" data-human="up"></div>
         <button type="submit" class="btn" id="acUpBtn">Send my code</button>
       </form>
 
@@ -275,6 +276,7 @@
         <label class="ac-f" for="acInEmail">Email</label>
         <input type="email" id="acInEmail" autocomplete="email" inputmode="email">
         <p class="ac-msg bad" id="acInMsg" aria-live="polite"></p>
+        <div class="ac-human" data-human="in"></div>
         <button type="submit" class="btn" id="acInBtn">Send my code</button>
       </form>
 
@@ -285,6 +287,7 @@
         <button type="button" class="btn ghost" id="acPaste" hidden>Paste code</button>
         <p class="ac-msg" id="acCodeMsg" aria-live="polite"></p>
         <button type="submit" class="btn" id="acCodeBtn">Confirm</button>
+        <div class="ac-human" data-human="code"></div>
         <p class="ac-links"><button type="button" class="linkbtn" id="acResend" disabled>Send a new code (60)</button> · <button type="button" class="linkbtn" id="acBack">Use a different email</button></p>
       </form>
 
@@ -298,7 +301,7 @@
           <dt>Member since</dt><dd id="acMeSince"></dd>
         </dl>
         <p class="ac-sync" id="acMeSync"></p>
-        <div class="ac-btns"><button type="button" class="btn ghost small" id="acOut">Sign out</button></div>
+        <div class="ac-btns"><button type="button" class="btn ghost small" id="acOut">Sign out</button><button type="button" class="btn ghost small" id="acOutAll">Sign out everywhere</button></div>
         <div class="ac-btns ac-end"><button type="button" class="linkbtn" id="acDel">Delete my account</button></div>
         <div class="ac-confirm" id="acDelBox" hidden>
           <p>Delete your account <b id="acDelNick"></b> and the Lucky Numbers saved to it? This can't be undone. The numbers on this device stay.</p>
@@ -410,7 +413,7 @@
 </template>
 </div>
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
-<script src="/app.js?v=f18cd01c"></script>
+<script src="/app.js?v=a29dec01"></script>
 <script src="/alerts.js?v=08e82d38"></script>
 <script src="/talk.js?v=7"></script>
 <script src="/bolo.js?v=2"></script>

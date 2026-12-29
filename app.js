@@ -2051,6 +2051,7 @@ function explain(err){
   if(/expired|invalid.*(otp|token)|token.*(invalid|expired)/i.test(m))return 'That code didn\'t match or has expired.';
   if(/fetch|network|failed to load|load failed/i.test(m))return 'No connection. Check your internet and try again.';
   if(/profiles_nickname_unique|duplicate key/i.test(m))return 'That nickname was just taken. Please choose another.';
+  if(/captcha/i.test(m))return 'We could not check that you are a person. Please try again.';
   if(/banned|suspended/i.test(m))return 'This account is suspended.';
   return m;
 }
@@ -2102,7 +2103,7 @@ function view(v){
   $('acSub').textContent={up:'Keep your Lucky Numbers on every device.',in:'We\'ll email you a code. No password needed.',finish:'Just a few details and you\'re done.',code:'Type or paste the code from the email.',me:'Your Lucky Numbers are saved to this account.'}[v];
   const fin=v==='finish';$('acEmail').disabled=fin;$('acUpBtn').textContent=fin?'Save my details':'Send my code';
   if(fin&&user)$('acEmail').value=user.email||'';
-  if(v==='me')fillMe();
+  if(v==='me')fillMe();else humanShow(v);
 }
 function openSheet(v){opener=document.activeElement;sheet.hidden=false;const inn=sheet.querySelector('.sheet-in');inn.classList.remove('up');void inn.offsetWidth;inn.classList.add('up');view(v);
   setTimeout(()=>{const f={up:'acNick',finish:'acNick',in:'acInEmail',code:'acCodeIn',me:'acClose'}[v];$(f)&&$(f).focus({preventScroll:true})},60)}
@@ -2135,9 +2136,27 @@ $('acSuggest').onclick=()=>{$('acNick').value=W1[Math.floor(Math.random()*W1.len
 let codeEmail='',tries=0,resendTimer=0;
 function startResend(){let t=60;const b=$('acResend');b.disabled=true;clearInterval(resendTimer);b.textContent='Send a new code ('+t+')';
   resendTimer=setInterval(()=>{t--;if(t<=0){clearInterval(resendTimer);b.disabled=false;b.textContent='Send a new code'}else b.textContent='Send a new code ('+t+')'},1000)}
+/* "you are a person" check (Cloudflare Turnstile, 29 Dec 2026). Supabase checks the answer; off while the key is empty.
+   Loaded only when the account pop-up opens. Each answer works once, so a fresh one is made for every code. */
+const HUMAN={key:String(CFG.turnstile||'').trim(),ids:{},load:null};
+function humanLoad(){
+  if(!HUMAN.key)return Promise.resolve(false);
+  return HUMAN.load||(HUMAN.load=new Promise(done=>{
+    const s=document.createElement('script');s.src='https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';s.async=true;
+    s.onload=()=>done(!!window.turnstile);s.onerror=()=>{s.remove();HUMAN.load=null;done(false)};document.head.appendChild(s)}))}
+const humanBox=v=>sheet.querySelector('[data-human="'+v+'"]');
+async function humanShow(v){
+  if(v==='finish'||!humanBox(v)||!(await humanLoad())||HUMAN.ids[v]!=null)return;
+  const id=window.turnstile.render(humanBox(v),{sitekey:HUMAN.key,theme:'dark',size:'flexible',language:document.documentElement.lang==='es'?'es':'en'});
+  if(id!=null)HUMAN.ids[v]=id}
+function humanToken(v){const id=HUMAN.ids[v];return id!=null&&window.turnstile?window.turnstile.getResponse(id)||'':''}
+function humanReset(v){const id=HUMAN.ids[v];if(id!=null&&window.turnstile)try{window.turnstile.reset(id)}catch(e){}}
 async function sendCode(email,btn,m){
+  const from=!$('acCode').hidden?'code':!$('acIn').hidden?'in':'up';let captchaToken;
+  if(HUMAN.key){captchaToken=humanToken(from);if(!captchaToken){humanShow(from);msg(m,'Wait a moment for the check that you are a person, then try again.','bad');return false}}
   btn.disabled=true;const old=btn.textContent;btn.textContent='Sending…';
-  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true}});
+  const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:true,...(captchaToken?{captchaToken}:{})}});
+  humanReset(from);
   btn.disabled=false;btn.textContent=old;
   if(error){msg(m,explain(error),'bad');return false}
   codeEmail=email;tries=0;$('acCodeTo').textContent=email;$('acCodeIn').value='';msg($('acCodeMsg'),'');view('code');startResend();
@@ -2258,6 +2277,11 @@ async function signOut(scope){
   window.bzToast&&window.bzToast('Signed out. Your Lucky Numbers stay on this device.');
 }
 $('acOut').onclick=()=>signOut('local');
+// a lost phone: ends the sign-in on every device. Says so if it didn't work, and then stays signed in here.
+$('acOutAll').onclick=async()=>{const b=$('acOutAll');b.disabled=true;msg($('acMeMsg'),'');
+  const {error}=await sb.auth.signOut({scope:'global'}).catch(e=>({error:e}));b.disabled=false;
+  if(error){msg($('acMeMsg'),explain(error),'bad');return}
+  await signOut('local')};
 // delete needs two taps on the red button (the first tap arms it for 3 seconds), like removing a Lucky Number
 let delArmed=false,delTimer=0;
 function delDisarm(){delArmed=false;clearTimeout(delTimer);const b=$('acDelGo');b.textContent='Double-tap to delete';b.classList.remove('armed')}

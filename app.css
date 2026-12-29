@@ -1374,6 +1374,8 @@ body{margin:0;min-height:100%;padding-top:env(safe-area-inset-top,0px);padding-b
 .ac-msg.bad{color:#ffb0a8}.ac-msg.good{color:var(--ok)}
 .ac-lead{margin:0;font-size:15px}
 .ac-code{font:800 30px/1 var(--f-brand)!important;letter-spacing:.4em;text-align:center;padding-left:.4em!important;min-height:58px}
+.ac-human:empty{display:none}
+.ac-human{min-height:65px}
 .ac-links{margin:0;text-align:center;font-size:13px;color:var(--muted)}
 .ac-links .linkbtn:disabled{opacity:.6;cursor:default;text-decoration:none}
 .ac-dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:15px}
