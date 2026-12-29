@@ -127,7 +127,7 @@ grant execute on function public.talk_post(text, text) to authenticated;
 -- ---------- 4) a phone that changed its push address is checked again ----------
 -- It gets "alerts are on" once more from the confirm job. A made-up address is refused there, removed, and counts as a strike.
 -- Moving counts against the same limits as signing up, so one sign-up can't be moved around without end.
--- The limits, in one place for both (from limits-2026-12-12.sql, unchanged). Returns this connection's scrambled code.
+-- The limits, in one place for both (the numbers from limits-2026-12-12.sql). Returns this connection's scrambled code.
 create or replace function public.push_gate()
 returns text language plpgsql security definer set search_path = '' as $$
 declare ipk text;
@@ -135,6 +135,8 @@ begin
   -- unconfirmed sign-ups older than 2 days were never reachable: forget them
   delete from public.push_alerts where ok_at is null and created_at < now() - interval '2 days';
   ipk := public.req_ipkey();
+  -- one at a time per connection, so requests sent at the same moment are all counted
+  perform pg_advisory_xact_lock(hashtextextended('push_gate:' || ipk, 0));
   -- this connection first: made-up sign-ups found by the confirm job (strikes), then 20 an hour / 50 a day
   delete from public.push_strikes where at < now() - interval '1 day';
   delete from public.push_rate where at < now() - interval '1 day';
