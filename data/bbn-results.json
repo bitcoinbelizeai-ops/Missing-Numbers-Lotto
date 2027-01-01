@@ -2373,7 +2373,31 @@
    },
    "status": "only-bbn",
    "published": true
+  },
+  {
+   "received": "2027-01-01T03:13:18Z",
+   "source": "bbn",
+   "post_id": "300184130690312_2155029172116537",
+   "post_time": "2027-01-01T03:12:09.000Z",
+   "game": "boledo",
+   "date": "2026-12-31",
+   "read_as": {
+    "nums": [
+     "51"
+    ],
+    "letter": null
+   },
+   "draw": {
+    "id": "boledo-2026-12-31",
+    "game": "boledo",
+    "date": "2026-12-31",
+    "nums": [
+     "51"
+    ]
+   },
+   "status": "only-bbn",
+   "published": true
   }
  ],
- "updated": "2027-01-01T02:33:14Z"
+ "updated": "2027-01-01T03:13:18Z"
 }
