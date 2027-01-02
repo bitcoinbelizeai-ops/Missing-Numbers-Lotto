@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31",
+ "updated": "2027-01-02",
  "source": "BBN Belize",
  "draws": [
   {
@@ -2798,6 +2798,26 @@
    ],
    "source": "bbn",
    "added": "2027-01-01T02:33:14Z"
+  },
+  {
+   "id": "boledo-2027-01-01",
+   "game": "boledo",
+   "date": "2027-01-01",
+   "nums": [],
+   "nodraw": true,
+   "source": "holiday",
+   "holiday": "New Year's Day",
+   "added": "2027-01-02T10:20:53Z"
+  },
+  {
+   "id": "pick3-2027-01-01",
+   "game": "pick3",
+   "date": "2027-01-01",
+   "nums": [],
+   "nodraw": true,
+   "source": "holiday",
+   "holiday": "New Year's Day",
+   "added": "2027-01-02T10:20:53Z"
   }
  ]
 }
